@@ -2,21 +2,11 @@
   "version": 3,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "dimanche 29 novembre 2026 à 05:30",
-  "updatedAtIso": "2026-11-29T10:42:17.760Z",
-  "fetchedAt": 1795948937760,
-  "totalPortRows": 42,
-  "otherValeroTankers": [
-    {
-      "berth": "51",
-      "name": "SARAH DESGAGNES",
-      "flag": "CA",
-      "loa": 148,
-      "etd": "29 nov. 06:00",
-      "agent": "PETRO",
-      "cargo": "Déchargement"
-    }
-  ],
+  "portUpdatedLabel": "dimanche 29 novembre 2026 à 13:45",
+  "updatedAtIso": "2026-11-29T18:59:52.929Z",
+  "fetchedAt": 1795978792929,
+  "totalPortRows": 41,
+  "otherValeroTankers": [],
   "berth86": {
     "berth": "86",
     "occupied": false,
