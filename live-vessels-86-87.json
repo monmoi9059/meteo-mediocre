@@ -2,19 +2,19 @@
   "version": 3,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "samedi 28 novembre 2026 à 16:15",
-  "updatedAtIso": "2026-11-28T21:18:04.393Z",
-  "fetchedAt": 1795900684393,
-  "totalPortRows": 42,
+  "portUpdatedLabel": "samedi 28 novembre 2026 à 21:15",
+  "updatedAtIso": "2026-11-29T02:20:01.117Z",
+  "fetchedAt": 1795918801117,
+  "totalPortRows": 41,
   "otherValeroTankers": [
     {
       "berth": "51",
-      "name": "ARVIK I",
+      "name": "SARAH DESGAGNES",
       "flag": "CA",
-      "loa": 189,
-      "etd": "28 nov. 18:00",
-      "agent": "FDNQC",
-      "cargo": "Vrac liquide"
+      "loa": 148,
+      "etd": "29 nov. 06:00",
+      "agent": "PETRO",
+      "cargo": "Déchargement"
     }
   ],
   "berth86": {
