@@ -1795,6 +1795,53 @@
         pointer-events: none !important;
         visibility: hidden !important;
       }
+      /* --- STYLE VISUEL 3D v3.9 (Cinéma / Aquarelle / Heure dorée / Original) --- */
+      .scene-style-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        display: none;
+      }
+      #animation-window.mode-3d-active .scene-style-overlay {
+        display: block;
+      }
+      body[data-scene-style="cine"] #webgl-3d-canvas {
+        filter: contrast(1.07) saturate(1.2) brightness(1.02);
+      }
+      body[data-scene-style="cine"] .scene-style-overlay {
+        background:
+          radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 52%, rgba(6, 12, 26, 0.38) 100%),
+          linear-gradient(180deg, rgba(255, 190, 120, 0.06) 0%, rgba(0, 0, 0, 0) 38%, rgba(10, 40, 70, 0.07) 100%);
+      }
+      body[data-scene-style="pastel"] #webgl-3d-canvas {
+        filter: saturate(0.82) contrast(0.95) brightness(1.08) sepia(0.12);
+      }
+      body[data-scene-style="pastel"] .scene-style-overlay {
+        background:
+          radial-gradient(ellipse at 50% 50%, rgba(255, 244, 230, 0) 55%, rgba(255, 236, 214, 0.28) 100%),
+          linear-gradient(180deg, rgba(190, 220, 255, 0.12) 0%, rgba(255, 240, 220, 0.08) 100%);
+      }
+      body[data-scene-style="dusk"] #webgl-3d-canvas {
+        filter: contrast(1.1) saturate(1.3) sepia(0.22) hue-rotate(-8deg) brightness(1.0);
+      }
+      body[data-scene-style="dusk"] .scene-style-overlay {
+        background:
+          radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 50%, rgba(40, 14, 10, 0.36) 100%),
+          linear-gradient(180deg, rgba(255, 150, 60, 0.16) 0%, rgba(255, 120, 60, 0.05) 45%, rgba(40, 20, 60, 0.1) 100%);
+      }
+      body[data-scene-style="off"] #webgl-3d-canvas,
+      body[data-scene-lite="1"] #webgl-3d-canvas {
+        filter: none !important;
+      }
+      body[data-scene-style="off"] .scene-style-overlay {
+        background: none;
+      }
+      body[data-scene-lite="1"][data-scene-style="cine"] .scene-style-overlay,
+      body[data-scene-lite="1"][data-scene-style="pastel"] .scene-style-overlay,
+      body[data-scene-lite="1"][data-scene-style="dusk"] .scene-style-overlay {
+        opacity: 0.85;
+      }
       #animation-window.mode-3d-active #sky-fx {
         z-index: 3 !important;
         pointer-events: none;
@@ -6436,6 +6483,9 @@
                 <button type="button" class="hud-pill-btn active" id="hud-toggle-quality" title="R&eacute;solution 3D Lite — Basculer Lite (0.70x) &rarr; Ultra-&Eacute;co (0.50x) &rarr; Net (1.0x)">
                   &#x26A1; Qualit&eacute;: Lite
                 </button>
+                <button type="button" class="hud-pill-btn" id="hud-toggle-style" title="Style visuel du paysage 3D — Cinéma → Aquarelle → Heure dorée → Original">
+                  &#x1F39E;&#xFE0F; Style: Cin&eacute;ma
+                </button>
                 <button type="button" class="hud-pill-btn" id="hud-reset-cam" title="Recentrer sur le p&eacute;trolier au Quai Sec. 87">
                   &#x1F3AF; Centrer
                 </button>
@@ -6988,6 +7038,7 @@
               </div>
             </div>
             <canvas id="webgl-3d-canvas" class="webgl-3d-canvas"></canvas>
+            <div id="scene-style-overlay" class="scene-style-overlay" aria-hidden="true"></div>
             <div id="dynamic-bg" class="dynamic-bg"></div>
     <canvas id="sky-fx" class="sky-fx"></canvas>
 
@@ -38683,57 +38734,149 @@
 
         // --- TEXTURES PROCÉDURALES GÉOLOGIQUES & FORESTIÈRES (Niveaux de gris neutres compatibles saisons/hiver) ---
         function createStratifiedShaleTexture() {
+          // v3.9 — falaise de schiste plus naturelle : strates ondulées ombrées, fractures, coulées d'eau et lichens (niveaux de gris)
+          const N = 512;
           const cnv = document.createElement("canvas");
-          cnv.width = 256;
-          cnv.height = 256;
+          cnv.width = N;
+          cnv.height = N;
           const ctx = cnv.getContext("2d");
-          ctx.fillStyle = "#d8dde3";
-          ctx.fillRect(0, 0, 256, 256);
-          // Strates obliques de schiste ordovicien & grauwacke (Formation de Lévis / Promontoire de Québec)
-          for (let y = -32; y < 288; y += 5) {
-            const lum = 182 + ((y * 37) % 58);
-            ctx.strokeStyle = `rgb(${lum}, ${lum + 2}, ${lum + 5})`;
-            ctx.lineWidth = 2 + (y % 3);
+          let sd = 90210;
+          const r = () => {
+            sd = (sd * 16807) % 2147483647;
+            return sd / 2147483647;
+          };
+          ctx.fillStyle = "#c9ced4";
+          ctx.fillRect(0, 0, N, N);
+          // Strates ondulées (période exacte = N pour un raccord parfait)
+          for (let y = -24, k = 0; y < N + 24; y += 6 + Math.floor(r() * 9), k++) {
+            const lum = 150 + Math.floor(r() * 80);
+            const ph = r() * Math.PI * 2;
+            const amp = 3 + r() * 7;
+            const th = 2 + r() * 6;
+            ctx.strokeStyle = `rgb(${lum}, ${lum + 2}, ${lum + 6})`;
+            ctx.lineWidth = th;
             ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.bezierCurveTo(85, y + 10, 170, y - 8, 256, y + 6);
+            for (let x = 0; x <= N; x += 16) {
+              const yy = y + Math.sin((x / N) * Math.PI * 2 + ph) * amp + Math.sin((x / N) * Math.PI * 6 + ph * 2) * amp * 0.4;
+              if (x === 0) ctx.moveTo(x, yy);
+              else ctx.lineTo(x, yy);
+            }
+            ctx.stroke();
+            // liseré d'ombre sous la strate (relief)
+            ctx.strokeStyle = "rgba(60,66,76,0.28)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let x = 0; x <= N; x += 16) {
+              const yy = y + th * 0.6 + 1 + Math.sin((x / N) * Math.PI * 2 + ph) * amp + Math.sin((x / N) * Math.PI * 6 + ph * 2) * amp * 0.4;
+              if (x === 0) ctx.moveTo(x, yy);
+              else ctx.lineTo(x, yy);
+            }
             ctx.stroke();
           }
-          // Diaclases verticales et micro-fractures rocheuses
-          for (let k = 0; k < 90; k++) {
-            const fx = (k * 53) % 256;
-            const fy = (k * 79) % 256;
-            const fh = 12 + (k % 24);
-            const flum = 148 + (k % 38);
-            ctx.fillStyle = `rgba(${flum}, ${flum}, ${flum + 4}, 0.42)`;
-            ctx.fillRect(fx, fy, 1.6, fh);
+          // Blocs & plaques irrégulières
+          for (let i = 0; i < 140; i++) {
+            const x = r() * N, y = r() * N, w = 14 + r() * 50, h = 6 + r() * 20;
+            const l = 130 + Math.floor(r() * 110);
+            ctx.fillStyle = `rgba(${l}, ${l + 1}, ${l + 4}, 0.30)`;
+            ctx.fillRect(x, y, w, h);
+            ctx.fillRect(x - N, y, w, h);
+          }
+          // Diaclases verticales (fractures sombres)
+          for (let i = 0; i < 70; i++) {
+            const x = r() * N, y = r() * N, h = 20 + r() * 70;
+            ctx.strokeStyle = `rgba(48, 52, 60, ${0.18 + r() * 0.25})`;
+            ctx.lineWidth = 0.8 + r() * 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + (r() - 0.5) * 8, y + h);
+            ctx.stroke();
+          }
+          // Coulées d'eau (traînées claires/humides verticales)
+          for (let i = 0; i < 26; i++) {
+            const x = r() * N, y = r() * N, h = 60 + r() * 150;
+            const g = ctx.createLinearGradient(0, y, 0, y + h);
+            g.addColorStop(0, "rgba(255,255,255,0)");
+            g.addColorStop(0.35, "rgba(70,76,86,0.20)");
+            g.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, 2 + r() * 5, h);
+          }
+          // Lichens/mousses (taches claires douces) & granulation
+          for (let i = 0; i < 90; i++) {
+            const x = r() * N, y = r() * N, rad = 3 + r() * 11;
+            const gr = ctx.createRadialGradient(x, y, 0, x, y, rad);
+            gr.addColorStop(0, "rgba(236,240,232,0.32)");
+            gr.addColorStop(1, "rgba(236,240,232,0)");
+            ctx.fillStyle = gr;
+            ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          }
+          for (let i = 0; i < 5200; i++) {
+            const l = Math.floor(r() * 255);
+            ctx.fillStyle = `rgba(${l},${l},${l},0.10)`;
+            ctx.fillRect(r() * N, r() * N, 1.5, 1.5);
           }
           const tex = new THREE.CanvasTexture(cnv);
           tex.wrapS = THREE.RepeatWrapping;
           tex.wrapT = THREE.RepeatWrapping;
+          tex.anisotropy = 4;
           return tex;
         }
 
         function createForestCanopyTexture() {
+          // v3.9 — canopée dense : couronnes d'arbres ombrées (lumière en haut-gauche), trouées sombres, nuances feuillus/conifères
+          const N = 512;
           const cnv = document.createElement("canvas");
-          cnv.width = 256;
-          cnv.height = 256;
+          cnv.width = N;
+          cnv.height = N;
           const ctx = cnv.getContext("2d");
-          ctx.fillStyle = "#dce3dc";
-          ctx.fillRect(0, 0, 256, 256);
-          for (let i = 0; i < 420; i++) {
-            const cx = (i * 73 + 19) % 256;
-            const cy = (i * 137 + 31) % 256;
-            const r = 4 + (i % 9);
-            const lum = 168 + ((i * 29) % 78);
-            ctx.fillStyle = `rgba(${lum}, ${Math.min(255, lum + 5)}, ${lum}, 0.52)`;
+          let sd = 4417;
+          const r = () => {
+            sd = (sd * 16807) % 2147483647;
+            return sd / 2147483647;
+          };
+          ctx.fillStyle = "#9aa39a";
+          ctx.fillRect(0, 0, N, N);
+          const crown = (cx, cy, rad, lum) => {
+            for (const ox of [-N, 0, N]) {
+              for (const oy of [-N, 0, N]) {
+                const x = cx + ox, y = cy + oy;
+                if (x < -rad * 2 || x > N + rad * 2 || y < -rad * 2 || y > N + rad * 2) continue;
+                const g = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad);
+                g.addColorStop(0, `rgba(${Math.min(255, lum + 48)}, ${Math.min(255, lum + 54)}, ${Math.min(255, lum + 44)}, 0.95)`);
+                g.addColorStop(0.55, `rgba(${lum}, ${lum + 4}, ${lum - 2}, 0.92)`);
+                g.addColorStop(1, `rgba(${Math.max(0, lum - 70)}, ${Math.max(0, lum - 66)}, ${Math.max(0, lum - 72)}, 0.88)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(x, y, rad, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          };
+          // trouées sombres (sous-bois)
+          for (let i = 0; i < 160; i++) {
+            ctx.fillStyle = `rgba(40,46,40,${0.25 + r() * 0.3})`;
             ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.arc(r() * N, r() * N, 6 + r() * 14, 0, Math.PI * 2);
             ctx.fill();
+          }
+          for (let layer = 0; layer < 3; layer++) {
+            const count = layer === 0 ? 380 : layer === 1 ? 330 : 240;
+            const rmin = layer === 0 ? 14 : layer === 1 ? 10 : 6;
+            for (let i = 0; i < count; i++) {
+              const lum = 118 + Math.floor(r() * 76) + layer * 14;
+              crown(r() * N, r() * N, rmin + r() * (rmin * 0.9), lum);
+            }
+          }
+          // grain fin
+          for (let i = 0; i < 6000; i++) {
+            const l = Math.floor(r() * 255);
+            ctx.fillStyle = `rgba(${l},${l},${l},0.08)`;
+            ctx.fillRect(r() * N, r() * N, 1.5, 1.5);
           }
           const tex = new THREE.CanvasTexture(cnv);
           tex.wrapS = THREE.RepeatWrapping;
           tex.wrapT = THREE.RepeatWrapping;
+          tex.anisotropy = 4;
           return tex;
         }
 
@@ -45121,6 +45264,38 @@
           });
         }
 
+        // Bouton « Style visuel » v3.9 : Cinéma (défaut) -> Aquarelle -> Heure dorée -> Original (filtre + vignette, mémorisé)
+        (function initSceneStyle() {
+          const styles = [
+            { id: "cine", label: "Cin&eacute;ma", ico: "&#x1F39E;&#xFE0F;" },
+            { id: "pastel", label: "Aquarelle", ico: "&#x1F3A8;" },
+            { id: "dusk", label: "Heure dor&eacute;e", ico: "&#x1F305;" },
+            { id: "off", label: "Original", ico: "&#x1F5BC;&#xFE0F;" },
+          ];
+          let saved = "cine";
+          try { saved = localStorage.getItem("stromuald.sceneStyle") || "cine"; } catch (e) {}
+          let idx = Math.max(0, styles.findIndex((s) => s.id === saved));
+          const btn = document.getElementById("hud-toggle-style");
+          const apply = () => {
+            const st = styles[idx];
+            document.body.dataset.sceneStyle = st.id;
+            if (window.__LITE_PC_EDITION) document.body.dataset.sceneLite = "1";
+            if (btn) {
+              btn.innerHTML = st.ico + " Style: " + st.label;
+              btn.classList.toggle("active-cam", st.id !== "off");
+            }
+            try { localStorage.setItem("stromuald.sceneStyle", st.id); } catch (e) {}
+          };
+          apply();
+          if (btn) {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              idx = (idx + 1) % styles.length;
+              apply();
+            });
+          }
+        })();
+
         // Bouton de bascule de qualité / résolution 3D à 3 paliers : HD (1.65x) -> Ultra (2.0x + Ombres 2K) -> Éco (0.75x)
         const qualityToggleBtn = document.getElementById("hud-toggle-quality");
         if (qualityToggleBtn) {
@@ -45240,6 +45415,431 @@
           { mat: levisRoofBlue, role: "roof", base: 0x1e3a8a, autumn: 0x1e3a8a, dormant: 0x1e367d, frost: 0x5670b0, winter: 0xa5b8de },
           { mat: waterMat, role: "water", base: 0x0369a1, autumn: 0x04588a, dormant: 0x07466e, frost: 0x0b3555, winter: 0x0c2438 }
         ];
+
+        // =====================================================================================
+        // 🏙️ PACK BÂTIMENTS RÉELS v3.9 — Québec, Sainte-Foy, Lévis & Saint-Romuald + quartiers résidentiels
+        // Édifice Marie-Guyart (Observatoire de la Capitale), Hôtel Le Concorde, Basilique-cathédrale Notre-Dame,
+        // Gare du Palais, Musée de la civilisation, Centre Vidéotron, Hôpital de l'Enfant-Jésus, Université Laval,
+        // Place de la Cité, Collège de Lévis, Siège social Desjardins, Hôtel-Dieu de Lévis, Église de Saint-Romuald,
+        // Carrefour Saint-Romuald + maisons/immeubles instanciés (éclairés la nuit, toits enneigés l'hiver).
+        // =====================================================================================
+        (function buildRealBuildingsPack() {
+          const LITE = !!window.__LITE_PC_EDITION;
+          const pack = new THREE.Group();
+          pack.name = "realBuildingsPack";
+          scene.add(pack);
+          window.__realBuildingsPack = pack;
+          const toRad = Math.PI / 180;
+          let seed = 7319;
+          const rnd = () => {
+            seed = (seed * 16807) % 2147483647;
+            return seed / 2147483647;
+          };
+          const lerp = (a, b, t) => a + (b - a) * t;
+          const maxAniso = Math.min(4, renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+
+          function profile(pts, x) {
+            if (x <= pts[0][0]) return pts[0][1];
+            for (let i = 0; i < pts.length - 1; i++) {
+              if (x <= pts[i + 1][0]) return lerp(pts[i][1], pts[i + 1][1], (x - pts[i][0]) / (pts[i + 1][0] - pts[i][0]));
+            }
+            return pts[pts.length - 1][1];
+          }
+          // Altitude du sol (reprise des profils de rubans de terrain Rive-Nord / Rive-Sud)
+          function northGround(az, off) {
+            const cH = getNorthCliffHeight(az);
+            const low = az >= 8.5 && az <= 18.5;
+            const mid = low ? Math.max(cH, 11.5) : cH + 2.0;
+            const esc = low ? 52.0 : 76.0;
+            return profile([[24, cH], [190, mid], [460, esc], [860, 88]], off);
+          }
+          function southGround(az, off) {
+            const hillH = getSouthCliffHeight(az);
+            return profile([[48, hillH], [175, Math.max(hillH + 1.2, 41.0)], [440, 45.5], [820, 50.0]], off);
+          }
+          function northPoint(az, off) {
+            return azDistToVec3(az, getNorthShoreDist(az) + off, northGround(az, off) - 0.4);
+          }
+          function southPoint(az, off) {
+            return azDistToVec3(az, getSouthShoreDist(az) + off, southGround(az, off) - 0.4);
+          }
+          function placeGroup(g, p, yawExtraDeg) {
+            g.position.copy(p);
+            g.rotation.y = Math.atan2(-p.x, -p.z) + (yawExtraDeg || 0) * toRad;
+            pack.add(g);
+            return g;
+          }
+
+          // --- Textures de façades modernes (jour + fenêtres éclairées la nuit) ---
+          const facadeCache = {};
+          function pow2(n) {
+            let p = 16;
+            while (p < n && p < 512) p *= 2;
+            return p;
+          }
+          function getFacadeMat(cols, rows, kind, tint) {
+            cols = Math.max(2, Math.min(40, cols));
+            rows = Math.max(2, Math.min(60, rows));
+            const key = `${cols}x${rows}_${kind}_${tint}`;
+            if (facadeCache[key]) return facadeCache[key];
+            const W = pow2(cols * 8);
+            const H = pow2(rows * 8);
+            const cd = document.createElement("canvas");
+            cd.width = W;
+            cd.height = H;
+            const cx = cd.getContext("2d");
+            const ce = document.createElement("canvas");
+            ce.width = W;
+            ce.height = H;
+            const ex = ce.getContext("2d");
+            const glassA = kind === "glass" ? "#5f8db0" : (kind === "stone" ? "#3a4552" : "#46607a");
+            cx.fillStyle = kind === "glass" ? "#9fb7c9" : (kind === "stone" ? "#d8d0c2" : "#cfd5db");
+            cx.fillRect(0, 0, W, H);
+            ex.fillStyle = "#000";
+            ex.fillRect(0, 0, W, H);
+            const cw = W / cols;
+            const ch = H / rows;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const x = c * cw + cw * (kind === "glass" ? 0.06 : 0.17);
+                const y = r * ch + ch * (kind === "glass" ? 0.1 : 0.2);
+                const w = cw * (kind === "glass" ? 0.88 : 0.66);
+                const h = ch * (kind === "glass" ? 0.74 : 0.58);
+                const grd = cx.createLinearGradient(x, y, x, y + h);
+                grd.addColorStop(0, "#b9d4e8");
+                grd.addColorStop(0.45, glassA);
+                grd.addColorStop(1, "#27384a");
+                cx.fillStyle = grd;
+                cx.fillRect(x, y, w, h);
+                if (rnd() < 0.4) {
+                  ex.fillStyle = rnd() < 0.55 ? "#ffd98a" : "#fff1c2";
+                  ex.fillRect(x, y, w, h);
+                }
+              }
+            }
+            const dayTex = new THREE.CanvasTexture(cd);
+            const emTex = new THREE.CanvasTexture(ce);
+            dayTex.anisotropy = maxAniso;
+            const mat = new THREE.MeshPhongMaterial({
+              color: tint,
+              map: dayTex,
+              emissive: 0xffffff,
+              emissiveMap: emTex,
+              emissiveIntensity: 0.0,
+              shininess: 38,
+            });
+            heritageLitMats3D.push(mat);
+            facadeCache[key] = mat;
+            return mat;
+          }
+
+          const stoneMat = new THREE.MeshLambertMaterial({ color: 0xd9d2c5 });
+          const brickPackMat = new THREE.MeshLambertMaterial({ color: 0xb9836a });
+          const concreteMat = new THREE.MeshLambertMaterial({ color: 0xbfc5cc });
+          const darkMat = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
+          const glassBandMat = new THREE.MeshPhongMaterial({ color: 0x7db4d8, shininess: 90, emissive: 0x0b1e30 });
+          const asphaltMat = new THREE.MeshLambertMaterial({ color: 0x3b414a });
+          const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+          const roofFlat = qcRoofTin;
+
+          const unitPyramid = new THREE.ConeGeometry(1, 1, 4);
+          unitPyramid.rotateY(Math.PI / 4);
+          const unitOctSpire = new THREE.ConeGeometry(1, 1, 8);
+
+          function box(g, w, h, d, mat, x, y, z) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function facadeBox(g, w, h, d, kind, tint, x, y, z) {
+            const fW = getFacadeMat(Math.round(w / 3.8), Math.round(h / 4.0), kind, tint);
+            const fD = getFacadeMat(Math.round(d / 3.8), Math.round(h / 4.0), kind, tint);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [fD, fD, roofFlat, roofFlat, fW, fW]);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function pyramid(g, w, d, h, mat, x, y, z) {
+            const m = new THREE.Mesh(unitPyramid, mat);
+            m.scale.set(w * 0.7071, h, d * 0.7071);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function spire(g, r, h, mat, x, y, z) {
+            const m = new THREE.Mesh(unitOctSpire, mat);
+            m.scale.set(r, h, r);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function gableGeo(w, rise, len) {
+            const hw = w / 2;
+            const hl = len / 2;
+            const geo = new THREE.BufferGeometry();
+            const v = [-hw, 0, -hl, hw, 0, -hl, 0, rise, -hl, -hw, 0, hl, hw, 0, hl, 0, rise, hl];
+            geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+            geo.setIndex([3, 4, 5, 1, 0, 2, 4, 1, 2, 4, 2, 5, 0, 3, 5, 0, 5, 2]);
+            geo.computeVertexNormals();
+            return geo;
+          }
+          function gable(g, w, rise, len, mat, x, y, z, rotY) {
+            const m = new THREE.Mesh(gableGeo(w, rise, len), mat);
+            m.position.set(x, y, z);
+            m.rotation.y = rotY || 0;
+            g.add(m);
+            return m;
+          }
+
+          // --- Modèles ---
+          function buildChurch(o) {
+            const g = new THREE.Group();
+            box(g, o.w, o.wallH, o.len, o.wall || stoneMat, 0, 0, 0);
+            gable(g, o.w + 1.4, o.rise, o.len + 1.2, qcRoofTin, 0, o.wallH, 0, 0);
+            const tw = o.tw;
+            const towers = o.twin ? [-(o.w / 2 - tw / 2), o.w / 2 - tw / 2] : [0];
+            towers.forEach((tx) => {
+              box(g, tw, o.towerH, tw, o.wall || stoneMat, tx, 0, o.len / 2 + tw / 2 - 0.5);
+              box(g, tw * 0.5, o.towerH * 0.16, tw + 0.3, darkMat, tx, o.towerH * 0.62, o.len / 2 + tw / 2 - 0.5);
+              spire(g, tw * 0.74, o.spireH, qcRoofTin, tx, o.towerH, o.len / 2 + tw / 2 - 0.5);
+            });
+            return g;
+          }
+          function buildSlab(o) {
+            const g = new THREE.Group();
+            facadeBox(g, o.w, o.h, o.d, o.kind || "mid", o.tint || 0xffffff, 0, 0, 0);
+            if (o.podium) facadeBox(g, o.w * 1.25, o.podium, o.d * 1.35, "mid", 0xffffff, 0, 0, 3);
+            if (o.wing) facadeBox(g, o.wing.w, o.wing.h, o.wing.d, o.kind || "mid", o.tint || 0xffffff, o.wing.x, 0, o.wing.z);
+            return g;
+          }
+          function buildTower(o) {
+            const g = new THREE.Group();
+            let y = 0;
+            o.sections.forEach((s) => {
+              facadeBox(g, s.w, s.h, s.d, o.kind || "glass", o.tint || 0xffffff, 0, y, 0);
+              y += s.h;
+            });
+            if (o.crown === "observatory") {
+              box(g, o.sections[o.sections.length - 1].w + 2.2, 5.5, o.sections[o.sections.length - 1].d + 2.2, glassBandMat, 0, y, 0);
+              box(g, o.sections[o.sections.length - 1].w + 3.2, 1.2, o.sections[o.sections.length - 1].d + 3.2, whiteMat, 0, y + 5.5, 0);
+              box(g, 0.7, 24, 0.7, concreteMat, 0, y + 6.7, 0);
+            } else if (o.crown === "mast") {
+              box(g, 0.8, 18, 0.8, concreteMat, 0, y, 0);
+            }
+            return g;
+          }
+          function buildConcorde() {
+            const g = new THREE.Group();
+            facadeBox(g, 24, 56, 20, "mid", 0xe5e7eb, 0, 0, 0);
+            const disc = new THREE.Mesh(new THREE.CylinderGeometry(15, 12.5, 6.5, 24), glassBandMat);
+            disc.position.set(0, 56 + 3.5, 0);
+            g.add(disc);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 14.5, 2.2, 24), whiteMat);
+            cap.position.set(0, 56 + 7.5, 0);
+            g.add(cap);
+            const lobe = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 8, 16), concreteMat);
+            lobe.position.set(0, 56 + 12, 0);
+            g.add(lobe);
+            box(g, 0.7, 14, 0.7, concreteMat, 0, 56 + 16, 0);
+            return g;
+          }
+          function buildGareDuPalais() {
+            const g = new THREE.Group();
+            box(g, 52, 13, 16, brickPackMat, 0, 0, 0);
+            pyramid(g, 54, 18, 9, qcRoofCopper, 0, 13, 0);
+            box(g, 9, 30, 9, brickPackMat, 0, 0, 0);
+            box(g, 6, 5.5, 0.4, whiteMat, 0, 21, 4.8);
+            pyramid(g, 11, 11, 17, qcRoofCopper, 0, 30, 0);
+            [-24, 24].forEach((x) => {
+              box(g, 10, 20, 12, brickPackMat, x, 0, 1);
+              pyramid(g, 11, 13, 8, qcRoofCopper, x, 20, 1);
+            });
+            return g;
+          }
+          function buildMusee() {
+            const g = new THREE.Group();
+            facadeBox(g, 46, 17, 26, "stone", 0xffffff, 0, 0, 0);
+            facadeBox(g, 22, 25, 18, "glass", 0xffffff, 14, 0, -3);
+            const tower = new THREE.Mesh(new THREE.BoxGeometry(5, 36, 5), concreteMat);
+            tower.position.set(-12, 18, 6);
+            g.add(tower);
+            const slope = new THREE.Mesh(new THREE.BoxGeometry(24, 1.4, 20), qcRoofTin);
+            slope.position.set(-9, 17.7, -2);
+            slope.rotation.z = 0.16;
+            g.add(slope);
+            return g;
+          }
+          function buildVideotron() {
+            const g = new THREE.Group();
+            const drum = new THREE.Mesh(new THREE.CylinderGeometry(38, 40, 20, 28), concreteMat);
+            drum.position.y = 10;
+            g.add(drum);
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(39, 39, 6, 28), glassBandMat);
+            band.position.y = 15;
+            g.add(band);
+            const roof = new THREE.Mesh(new THREE.CylinderGeometry(30, 38.5, 6, 28), whiteMat);
+            roof.position.y = 23;
+            g.add(roof);
+            return g;
+          }
+          function buildCollegeLevis() {
+            const g = new THREE.Group();
+            box(g, 70, 17, 18, stoneMat, 0, 0, 0);
+            [-31, 31].forEach((x) => {
+              box(g, 15, 22, 21, stoneMat, x, 0, 0.5);
+              pyramid(g, 17, 22, 10, qcRoofCopper, x, 22, 0.5);
+            });
+            pyramid(g, 68, 17, 7, qcRoofTin, 0, 17, 0);
+            box(g, 10, 12, 10, stoneMat, 0, 17, 0);
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(5.6, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), qcRoofCopper);
+            dome.position.set(0, 29, 0);
+            g.add(dome);
+            spire(g, 1.4, 9, qcRoofCopper, 0, 34, 0);
+            return g;
+          }
+          function buildDesjardins() {
+            const g = new THREE.Group();
+            facadeBox(g, 44, 34, 20, "glass", 0xdbe7f0, 0, 0, 0);
+            facadeBox(g, 26, 44, 18, "glass", 0xdbe7f0, -30, 0, -8);
+            facadeBox(g, 30, 26, 18, "glass", 0xdbe7f0, 34, 0, 6);
+            facadeBox(g, 92, 7, 36, "mid", 0xffffff, 0, 0, 3);
+            return g;
+          }
+          function buildBigBox(o) {
+            const g = new THREE.Group();
+            box(g, o.w, 10, o.d, concreteMat, 0, 0, 0);
+            box(g, o.w + 1.2, 1.1, o.d + 1.2, darkMat, 0, 10, 0);
+            box(g, o.w * 0.34, 4.8, 0.5, new THREE.MeshLambertMaterial({ color: 0xdc2626 }), -o.w * 0.2, 4.4, o.d / 2 + 0.3);
+            const lot = new THREE.Mesh(new THREE.BoxGeometry(o.w * 1.15, 0.25, o.d * 1.6), asphaltMat);
+            lot.position.set(0, 0.12, o.d / 2 + o.d * 0.8);
+            g.add(lot);
+            box(g, 1.2, 22, 1.2, concreteMat, o.w * 0.62, 0, o.d * 0.9);
+            box(g, 7, 6, 0.8, new THREE.MeshLambertMaterial({ color: 0x2563eb }), o.w * 0.62, 17, o.d * 0.9);
+            return g;
+          }
+
+          // --- Rive-Nord : Québec & Sainte-Foy ---
+          const NORTH = [
+            { n: "Édifice Marie-Guyart / Observatoire de la Capitale", az: 3.6, off: 380, y: 0, b: () => buildTower({ sections: [{ w: 32, h: 70, d: 22 }, { w: 26, h: 50, d: 18 }, { w: 21, h: 16, d: 15 }], kind: "glass", tint: 0xe6edf3, crown: "observatory" }) },
+            { n: "Hôtel Le Concorde", az: 1.7, off: 330, b: buildConcorde },
+            { n: "Basilique-cathédrale Notre-Dame de Québec", az: 7.9, off: 60, b: () => buildChurch({ w: 20, len: 40, wallH: 17, rise: 12, tw: 8, towerH: 29, spireH: 17, twin: true }) },
+            { n: "Musée de la civilisation", az: 9.1, off: 30, b: buildMusee },
+            { n: "Gare du Palais", az: 10.5, off: 78, b: buildGareDuPalais },
+            { n: "Centre Vidéotron", az: 12.4, off: 250, b: buildVideotron },
+            { n: "Hôpital de l'Enfant-Jésus", az: 14.8, off: 330, b: () => buildSlab({ w: 66, h: 46, d: 20, kind: "mid", podium: 12, wing: { w: 24, h: 30, d: 36, x: 38, z: 14 } }) },
+            { n: "CHU / Hôtel-Dieu de Québec", az: 5.2, off: 150, b: () => buildSlab({ w: 40, h: 28, d: 17, kind: "stone", tint: 0xe8e0d2 }) },
+            { n: "Université Laval — Pavillon Alexandre-Vachon", az: 344.5, off: 520, b: () => buildTower({ sections: [{ w: 34, h: 56, d: 16 }], kind: "mid", tint: 0xe5e7eb, crown: "mast" }) },
+            { n: "Université Laval — Pavillon Charles-De Koninck", az: 341.2, off: 470, b: () => buildSlab({ w: 54, h: 24, d: 22, kind: "mid", tint: 0xd1d5db }) },
+            { n: "Place de la Cité / Sainte-Foy", az: 350.4, off: 420, b: () => buildTower({ sections: [{ w: 28, h: 54, d: 20 }, { w: 22, h: 14, d: 16 }], kind: "glass", tint: 0xdbe7f0, crown: "mast" }) },
+            { n: "Église Saint-Jean-Baptiste", az: 358.2, off: 150, b: () => buildChurch({ w: 18, len: 34, wallH: 15, rise: 10, tw: 7.5, towerH: 25, spireH: 20, twin: true }) },
+            { n: "Hôtel du Capitole / Grande Allée", az: 2.4, off: 140, b: () => buildSlab({ w: 36, h: 24, d: 16, kind: "stone", tint: 0xe3d9c7 }) },
+            { n: "Église Notre-Dame-de-Jacques-Cartier", az: 357.2, off: 360, b: () => buildChurch({ w: 16, len: 30, wallH: 13, rise: 9, tw: 6.5, towerH: 22, spireH: 17, twin: false }) },
+          ];
+          NORTH.forEach((e) => {
+            const g = e.b();
+            g.userData.name = e.n;
+            placeGroup(g, northPoint(e.az, e.off), 0);
+          });
+
+          // --- Rive-Sud : Lévis & Saint-Romuald ---
+          const SOUTH = [
+            { n: "Collège de Lévis", az: 31.4, off: 70, b: buildCollegeLevis },
+            { n: "Siège social Desjardins (Lévis)", az: 34.6, off: 160, b: buildDesjardins },
+            { n: "Hôtel-Dieu de Lévis", az: 47.8, off: 260, b: () => buildSlab({ w: 58, h: 34, d: 18, kind: "mid", podium: 10, wing: { w: 22, h: 24, d: 30, x: -34, z: 12 } }) },
+            { n: "Église Saint-David de Lévis", az: 52.5, off: 110, b: () => buildChurch({ w: 17, len: 32, wallH: 14, rise: 9, tw: 7, towerH: 24, spireH: 22, twin: false }) },
+            { n: "Église de Saint-Romuald", az: 171.5, off: 84, b: () => buildChurch({ w: 19, len: 36, wallH: 15, rise: 11, tw: 8, towerH: 26, spireH: 24, twin: true }) },
+            { n: "Carrefour Saint-Romuald", az: 188.5, off: 250, b: () => buildBigBox({ w: 88, d: 46 }) },
+            { n: "Cégep Lévis-Lauzon", az: 203.5, off: 190, b: () => buildSlab({ w: 74, h: 18, d: 24, kind: "mid", tint: 0xe5e7eb }) },
+            { n: "Hôpital / Complexe Chaudière-Appalaches", az: 62.5, off: 310, b: () => buildSlab({ w: 50, h: 36, d: 20, kind: "mid", podium: 9 }) },
+          ];
+          SOUTH.forEach((e) => {
+            const g = e.b();
+            g.userData.name = e.n;
+            placeGroup(g, southPoint(e.az, e.off), 0);
+          });
+
+          // --- Quartiers résidentiels instanciés (maisons à toit pyramidal + immeubles) ---
+          const houseGeo = new THREE.BoxGeometry(1, 1, 1);
+          const wallPalette = [0xf5efe6, 0xe9dcc3, 0xd9c7a8, 0xcfd8dc, 0xe7e5e4, 0xc08a6a, 0xa8b8c8, 0xf0e0b5, 0xb86f5a, 0xd7e3d2];
+          const wallColor = new THREE.Color();
+          function scatter(cfg) {
+            const items = [];
+            const want = Math.round(cfg.count * (LITE ? 0.45 : 1));
+            let tries = 0;
+            while (items.length < want && tries < want * 12) {
+              tries++;
+              const az = lerp(cfg.az0, cfg.az1, rnd());
+              const off = lerp(cfg.off0, cfg.off1, rnd());
+              if (cfg.avoid && cfg.avoid.some((a) => az >= a[0] && az <= a[1])) continue;
+              if (cfg.skip && cfg.skip(az, off)) continue;
+              const p = cfg.side === "N" ? northPoint(az % 360, off) : southPoint(az, off);
+              items.push({ p, az });
+            }
+            return items;
+          }
+          function buildHouses(items, big) {
+            if (!items.length) return;
+            const n = items.length;
+            const body = new THREE.InstancedMesh(houseGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), n);
+            const roofs = [levisRoofRed, levisRoofBlue, qcRoofTin, qcRoofCopper].map((m) => new THREE.InstancedMesh(unitPyramid, m, n));
+            const roofCount = [0, 0, 0, 0];
+            const lights = new THREE.InstancedMesh(houseGeo, cityLightsMat, n);
+            const dummy = new THREE.Object3D();
+            items.forEach((it, i) => {
+              const w = big ? 18 + rnd() * 10 : 9 + rnd() * 5;
+              const d = big ? 14 + rnd() * 7 : 8 + rnd() * 4;
+              const h = big ? 16 + rnd() * 16 : 6 + rnd() * 3.5;
+              const yaw = Math.atan2(-it.p.x, -it.p.z) + (rnd() < 0.5 ? 0 : Math.PI / 2) * 0 + (rnd() - 0.5) * 0.25;
+              dummy.position.set(it.p.x, it.p.y + h / 2, it.p.z);
+              dummy.rotation.set(0, yaw, 0);
+              dummy.scale.set(w, h, d);
+              dummy.updateMatrix();
+              body.setMatrixAt(i, dummy.matrix);
+              wallColor.setHex(wallPalette[Math.floor(rnd() * wallPalette.length) % wallPalette.length]);
+              body.setColorAt(i, wallColor);
+              const ri = Math.floor(rnd() * 4) % 4;
+              const rh = big ? 3.0 : 3.4 + rnd() * 2.4;
+              dummy.position.set(it.p.x, it.p.y + h + rh / 2, it.p.z);
+              dummy.scale.set(w * 1.06 * 0.7071, rh, d * 1.06 * 0.7071);
+              dummy.updateMatrix();
+              roofs[ri].setMatrixAt(roofCount[ri]++, dummy.matrix);
+              // fenêtre éclairée la nuit (face avant, côté fleuve)
+              const fx = Math.sin(yaw) * (d / 2 + 0.15);
+              const fz = Math.cos(yaw) * (d / 2 + 0.15);
+              dummy.position.set(it.p.x + fx, it.p.y + h * 0.55, it.p.z + fz);
+              dummy.rotation.set(0, yaw, 0);
+              dummy.scale.set(w * 0.5, h * 0.22, 0.3);
+              dummy.updateMatrix();
+              lights.setMatrixAt(i, dummy.matrix);
+            });
+            body.instanceMatrix.needsUpdate = true;
+            if (body.instanceColor) body.instanceColor.needsUpdate = true;
+            lights.instanceMatrix.needsUpdate = true;
+            body.frustumCulled = false;
+            lights.frustumCulled = false;
+            pack.add(body);
+            roofs.forEach((r, ri) => {
+              r.count = roofCount[ri];
+              r.instanceMatrix.needsUpdate = true;
+              r.frustumCulled = false;
+              pack.add(r);
+            });
+            pack.add(lights);
+            cityLightsList.push(lights);
+          }
+
+          // Québec : Sainte-Foy / Sillery / Haute-Ville / Limoilou / Beauport
+          buildHouses(scatter({ side: "N", az0: 322, az1: 359, off0: 90, off1: 560, count: 260, skip: (az, off) => off < 110 && az > 354 }), false);
+          buildHouses(scatter({ side: "N", az0: 359, az1: 368, off0: 170, off1: 480, count: 90, avoid: [[1.2, 3.1], [3.0, 4.4]] }), false);
+          buildHouses(scatter({ side: "N", az0: 11, az1: 26, off0: 120, off1: 520, count: 170 }), false);
+          buildHouses(scatter({ side: "N", az0: 322, az1: 384, off0: 140, off1: 560, count: 38 }), true);
+          // Lévis (Terrasse, Lauzon) & Saint-Romuald
+          buildHouses(scatter({ side: "S", az0: 28.5, az1: 66, off0: 80, off1: 440, count: 230 }), false);
+          buildHouses(scatter({ side: "S", az0: 160, az1: 218, off0: 70, off1: 430, count: 260, skip: (az, off) => off < 90 && (az > 223 || az < 163) }), false);
+          buildHouses(scatter({ side: "S", az0: 28.5, az1: 66, off0: 140, off1: 460, count: 26 }), true);
+          buildHouses(scatter({ side: "S", az0: 164, az1: 218, off0: 120, off1: 440, count: 28 }), true);
+        })();
 
         // --- BOUCLE D'ANIMATION TEMPS RÉEL 3D (60 FPS) ---
         // Activer les ombres portees et reflets metalliques photo-realistes sur les navires (Postes 86 & 87) et le quai en T
