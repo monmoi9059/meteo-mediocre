@@ -17740,20 +17740,21 @@
             <div class="mob-stack-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
               <div class="input-group">
                 <label>Port en lourd — DWT (Tonnes métriques)</label>
-                <input type="number" id="l-dwt" value="50000" step="1000" />
+                <input type="number" id="l-dwt" placeholder="Ex: 50000" step="1000" min="0" inputmode="decimal" />
               </div>
               <div class="input-group">
                 <label>Type de produit</label>
                 <select id="l-product-type">
+                  <option value="" selected disabled>— Choisir un produit —</option>
                   <option value="0.74">Essence (0.740 kg/L)</option>
-                  <option value="0.85" selected>Diesel / Mazout léger (0.850 kg/L)</option>
+                  <option value="0.85">Diesel / Mazout léger (0.850 kg/L)</option>
                   <option value="0.98">Mazout lourd / Brut (0.980 kg/L)</option>
                   <option value="custom">Personnalisé</option>
                 </select>
               </div>
               <div class="input-group">
                 <label>Densité (kg/L ou SG)</label>
-                <input type="number" id="l-density" value="0.850" step="0.001" disabled />
+                <input type="number" id="l-density" placeholder="Choisir un produit" step="0.001" min="0.4" max="2" disabled />
               </div>
             </div>
 
@@ -17782,11 +17783,11 @@
             <div class="mob-stack-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
               <div class="input-group">
                 <label>Hauteur des réservoirs du navire (m)</label>
-                <input type="number" id="l-tank-height" value="18.2" step="0.1" />
+                <input type="number" id="l-tank-height" placeholder="Ex: 18.2" step="0.1" min="0" inputmode="decimal" />
               </div>
               <div class="input-group">
                 <label>Nombre de réservoirs du navire</label>
-                <input type="number" id="l-num-tanks" value="12" step="1" min="1" />
+                <input type="number" id="l-num-tanks" placeholder="Ex: 12" step="1" min="1" inputmode="numeric" />
               </div>
             </div>
           </div>
@@ -17851,15 +17852,15 @@
               </div>
               <div class="input-group" style="margin-bottom: 0">
                 <label>Débit de pompage du navire (m³/h)</label>
-                <input type="number" id="l-unload-rate" value="1000" step="50" />
+                <input type="number" id="l-unload-rate" placeholder="Ex: 1000" step="50" min="0" inputmode="decimal" />
               </div>
               <div class="input-group" style="margin-bottom: 0">
                 <label>Volume initial à bord (m³)</label>
-                <input type="number" id="l-unload-init-vol" value="50000" step="1000" />
+                <input type="number" id="l-unload-init-vol" placeholder="Ex: 50000" step="1000" min="0" inputmode="decimal" />
               </div>
               <div class="input-group" style="margin-bottom: 0">
                 <label>Volume déjà déchargé (m³)</label>
-                <input type="number" id="l-unload-done-vol" value="0" step="100" />
+                <input type="number" id="l-unload-done-vol" placeholder="0 (laisser vide si aucun)" step="100" min="0" inputmode="decimal" />
               </div>
             </div>
 
@@ -34547,11 +34548,6 @@
 
       lOpenBtn?.addEventListener("click", () => {
         lModal.classList.add("active");
-        const nowStr = toLocalISOString(new Date());
-        if (!document.getElementById("l-load-start").value)
-          document.getElementById("l-load-start").value = nowStr;
-        if (!document.getElementById("l-unload-start").value)
-          document.getElementById("l-unload-start").value = nowStr;
         updateLanglois1m();
       });
       lCloseBtn?.addEventListener("click", () =>
@@ -34665,41 +34661,64 @@
 
       document.getElementById("l-btn-estimate-h").addEventListener("click", () => {
         const dwt = parseFloat(document.getElementById("l-dwt").value) || 0;
-        const dens = parseFloat(lDensity.value) || 0.85;
+        const dens = parseFloat(lDensity.value) || 0;
         const loa = parseFloat(document.getElementById("l-loa").value) || 0;
         const beam = parseFloat(document.getElementById("l-beam").value) || 0;
 
-        if (dwt > 0 && loa > 0 && beam > 0) {
+        if (dwt > 0 && dens > 0 && loa > 0 && beam > 0) {
           const totalVol = (dwt * 0.98) / dens;
           const estHeight = totalVol / (loa * beam * 0.85);
           document.getElementById("l-tank-height").value = estHeight.toFixed(1);
           updateLanglois1m();
         } else {
-          alert("Veuillez entrer le DWT, la longueur (LOA) et la largeur (Beam).");
+          alert("Veuillez entrer le DWT, choisir un produit (densité), puis la longueur (LOA) et la largeur (Beam).");
         }
       });
 
       function updateLanglois1m() {
-        const dwt = Math.max(0, parseFloat(document.getElementById("l-dwt").value) || 0);
-        const dens = Math.max(0.4, parseFloat(lDensity.value) || 0.85);
-        const h = Math.max(0.1, parseFloat(document.getElementById("l-tank-height").value) || 1);
-        const numTanks =
-          Math.max(1, parseInt(document.getElementById("l-num-tanks").value) || 1);
+        const dwt = parseFloat(document.getElementById("l-dwt").value);
+        const dens = parseFloat(lDensity.value);
+        const h = parseFloat(document.getElementById("l-tank-height").value);
+        const numTanks = parseInt(document.getElementById("l-num-tanks").value, 10);
+        const setTxt = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        const valid =
+          Number.isFinite(dwt) && dwt > 0 &&
+          Number.isFinite(dens) && dens >= 0.4 && dens <= 2 &&
+          Number.isFinite(h) && h > 0 &&
+          Number.isFinite(numTanks) && numTanks >= 1;
+
+        if (!valid) {
+          setTxt("l-res-total-vol", "-- m³");
+          setTxt("l-res-height", Number.isFinite(h) && h > 0 ? `${h.toFixed(1)} m` : "-- m");
+          setTxt("l-res-1m-single", "-- m³");
+          setTxt("l-res-1m-all", "-- m³");
+          return null;
+        }
 
         const totalVol = (dwt * 0.98) / dens;
         const vol1mAll = totalVol / h;
         const vol1mSingle = vol1mAll / numTanks;
 
-        document.getElementById("l-res-total-vol").textContent =
-          `${Math.round(totalVol).toLocaleString("fr-CA")} m³`;
-        document.getElementById("l-res-height").textContent =
-          `${h.toFixed(1)} m`;
-        document.getElementById("l-res-1m-single").textContent =
-          `${Math.round(vol1mSingle).toLocaleString("fr-CA")} m³`;
-        document.getElementById("l-res-1m-all").textContent =
-          `${Math.round(vol1mAll).toLocaleString("fr-CA")} m³`;
+        setTxt("l-res-total-vol", `${Math.round(totalVol).toLocaleString("fr-CA")} m³`);
+        setTxt("l-res-height", `${h.toFixed(1)} m`);
+        setTxt("l-res-1m-single", `${Math.round(vol1mSingle).toLocaleString("fr-CA")} m³`);
+        setTxt("l-res-1m-all", `${Math.round(vol1mAll).toLocaleString("fr-CA")} m³`);
 
         return { totalVol, h, numTanks, vol1mSingle, vol1mAll };
+      }
+
+      function showLangloisCalcError(boxId, messages) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        box.innerHTML =
+          `<div style="border-left:3px solid #f59e0b; background:rgba(245,158,11,0.1); padding:0.7rem 0.85rem; border-radius:4px; font-size:0.85rem;">` +
+          `<strong style="color:#f59e0b;">⚠️ Informations manquantes</strong>` +
+          `<ul style="margin:0.4rem 0 0 1.1rem; padding:0;">${messages.map((m) => `<li>${m}</li>`).join("")}</ul></div>`;
+        box.style.display = "block";
       }
 
       ["l-dwt", "l-density", "l-tank-height", "l-num-tanks"].forEach((id) => {
@@ -34718,7 +34737,7 @@
           "background: var(--surface-subtle); padding: 1rem; border-radius: 0.55rem; border: 1px solid var(--border); position: relative;";
 
         const numTanks =
-          parseInt(document.getElementById("l-num-tanks").value) || 12;
+          parseInt(document.getElementById("l-num-tanks").value) || 0;
 
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
@@ -34728,19 +34747,19 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
             <div class="input-group" style="margin:0;">
               <label>Nom du produit</label>
-              <input type="text" class="lp-name" value="Produit ${loadProdCount}" />
+              <input type="text" class="lp-name" placeholder="Ex: Diesel (Produit ${loadProdCount})" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Quantité cible (m³)</label>
-              <input type="number" class="lp-target" value="10000" step="500" />
+              <input type="number" class="lp-target" placeholder="Ex: 10000" step="500" min="0" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Déjà à bord (m³)</label>
-              <input type="number" class="lp-current" value="0" step="100" />
+              <input type="number" class="lp-current" placeholder="0" step="100" min="0" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Débit (m³/h)</label>
-              <input type="number" class="lp-rate" value="1000" step="50" />
+              <input type="number" class="lp-rate" placeholder="Ex: 1000" step="50" min="0" />
             </div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: center; background: var(--card-bg); padding: 0.75rem; border-radius: 0.45rem; border: 1px solid var(--border)">
@@ -34751,7 +34770,7 @@
               </label>
               <div class="lp-1m-details" style="display:none; margin-top:0.5rem;">
                 <label style="font-size:0.75rem;">Nb. réservoirs pour ce produit :</label>
-                <input type="number" class="lp-1m-tanks" value="${Math.max(1, Math.floor(numTanks / 2))}" min="1" max="${numTanks}" style="padding:0.25rem; font-size:0.85rem; margin-top:0.25rem;" />
+                <input type="number" class="lp-1m-tanks" placeholder="Ex: ${Math.max(1, Math.floor(numTanks / 2))}" min="1"${numTanks > 0 ? ` max="${numTanks}"` : ""} style="padding:0.25rem; font-size:0.85rem; margin-top:0.25rem;" />
               </div>
             </div>
             <div>
@@ -34762,17 +34781,17 @@
               <div class="lp-shift-details" style="display:none; margin-top:0.5rem; gap:0.5rem; grid-template-columns: 1fr 1fr;">
                 <div>
                   <label style="font-size:0.7rem;">Quand il reste (m³):</label>
-                  <input type="number" class="lp-shift-rem" value="2000" step="100" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="lp-shift-rem" placeholder="Ex: 2000" step="100" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
                 <div>
                   <label style="font-size:0.7rem;">Durée (min):</label>
-                  <input type="number" class="lp-shift-dur" value="60" step="5" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="lp-shift-dur" placeholder="Ex: 60" step="5" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
               </div>
             </div>
             <div class="input-group" style="margin:0;">
               <label style="font-size:0.75rem;">Délai APRÈS ce produit (min)</label>
-              <input type="number" class="lp-delay-after" value="0" step="5" style="padding:0.35rem; font-size:0.85rem;" />
+              <input type="number" class="lp-delay-after" placeholder="0" step="5" min="0" style="padding:0.35rem; font-size:0.85rem;" />
             </div>
           </div>
         `;
@@ -34805,11 +34824,42 @@
         if (!startVal) {
           const defaultDate = typeof getEffectiveDate === "function" ? getEffectiveDate() : new Date();
           startVal = toLocalISOString(defaultDate);
-          document.getElementById("l-load-start").value = startVal;
         }
         let currentTime = new Date(startVal);
+        if (isNaN(currentTime.getTime())) {
+          showLangloisCalcError("l-load-results", ["Date/heure de début invalide."]);
+          return;
+        }
         const startTimeMs = currentTime.getTime();
         const calc1mData = updateLanglois1m();
+
+        const loadErrors = [];
+        const loadItemsPre = loadContainer.querySelectorAll(".load-prod-item");
+        if (!loadItemsPre.length) loadErrors.push("Ajoutez au moins un produit.");
+        loadItemsPre.forEach((item, i) => {
+          const label = item.querySelector(".lp-name").value.trim() || `Produit #${i + 1}`;
+          const tgt = parseFloat(item.querySelector(".lp-target").value);
+          const cur = parseFloat(item.querySelector(".lp-current").value) || 0;
+          const rt = parseFloat(item.querySelector(".lp-rate").value);
+          if (!(tgt > 0)) loadErrors.push(`${label} : entrez la quantité cible (m³).`);
+          else if (cur >= tgt) loadErrors.push(`${label} : la quantité déjà à bord (${cur} m³) atteint ou dépasse la cible (${tgt} m³).`);
+          if (!(rt > 0)) loadErrors.push(`${label} : entrez le débit (m³/h).`);
+          if (item.querySelector(".lp-1m-check").checked) {
+            const t1 = parseInt(item.querySelector(".lp-1m-tanks").value, 10);
+            if (!calc1mData) loadErrors.push(`${label} : l'arrêt 1m requiert DWT, produit, hauteur et nombre de réservoirs (onglet Configuration).`);
+            else if (!(t1 >= 1)) loadErrors.push(`${label} : entrez le nombre de réservoirs pour l'arrêt 1m.`);
+            else if (t1 > calc1mData.numTanks) loadErrors.push(`${label} : ${t1} réservoirs demandés pour l'arrêt 1m, mais le navire n'en a que ${calc1mData.numTanks}.`);
+          }
+          if (item.querySelector(".lp-shift-check").checked) {
+            if (!(parseFloat(item.querySelector(".lp-shift-rem").value) > 0) || !(parseFloat(item.querySelector(".lp-shift-dur").value) > 0)) {
+              loadErrors.push(`${label} : entrez le volume restant et la durée de l'arrêt déplacement.`);
+            }
+          }
+        });
+        if (loadErrors.length) {
+          showLangloisCalcError("l-load-results", loadErrors);
+          return;
+        }
 
         let html = `<h4 style="margin-bottom:0.75rem; color:var(--accent);">📋 Résumé de la séquence de chargement</h4>`;
         const items = loadContainer.querySelectorAll(".load-prod-item");
@@ -34820,10 +34870,10 @@
             parseFloat(item.querySelector(".lp-target").value) || 0;
           const current =
             parseFloat(item.querySelector(".lp-current").value) || 0;
-          const rate = Math.max(1, parseFloat(item.querySelector(".lp-rate").value) || 1);
+          const rate = parseFloat(item.querySelector(".lp-rate").value);
           const has1m = item.querySelector(".lp-1m-check").checked;
           const tanks1m =
-            parseInt(item.querySelector(".lp-1m-tanks").value) || 1;
+            parseInt(item.querySelector(".lp-1m-tanks").value, 10) || 0;
           const hasShift = item.querySelector(".lp-shift-check").checked;
           const shiftRem =
             parseFloat(item.querySelector(".lp-shift-rem").value) || 0;
@@ -34939,15 +34989,15 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
             <div class="input-group" style="margin:0;">
               <label>Nom du réservoir</label>
-              <input type="text" class="ut-name" value="Réservoir ${unloadTankCount}" />
+              <input type="text" class="ut-name" placeholder="Ex: Réservoir ${unloadTankCount}" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Quantité à recevoir (m³)</label>
-              <input type="number" class="ut-qty" value="15000" step="500" />
+              <input type="number" class="ut-qty" placeholder="Ex: 15000" step="500" min="0" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Délai AVANT ce rés. (min)</label>
-              <input type="number" class="ut-delay-before" value="0" step="5" />
+              <input type="number" class="ut-delay-before" placeholder="0" step="5" min="0" />
             </div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; align-items: center; background: var(--card-bg); padding: 0.75rem; border-radius: 0.45rem; border: 1px solid var(--border)">
@@ -34972,11 +35022,11 @@
               <div class="ut-slowdown-details" style="display:none; margin-top:0.5rem; gap:0.5rem; grid-template-columns: 1fr 1fr;">
                 <div>
                   <label style="font-size:0.7rem;">Débit réduit (m³/h):</label>
-                  <input type="number" class="ut-slow-rate" value="500" step="50" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="ut-slow-rate" placeholder="Ex: 500" step="50" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
                 <div>
                   <label style="font-size:0.7rem;">Durée (min):</label>
-                  <input type="number" class="ut-slow-dur" value="60" step="5" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="ut-slow-dur" placeholder="Ex: 60" step="5" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
               </div>
             </div>
@@ -35024,18 +35074,39 @@
         if (!startVal) {
           const defaultDate = typeof getEffectiveDate === "function" ? getEffectiveDate() : new Date();
           startVal = toLocalISOString(defaultDate);
-          const startInput = document.getElementById("l-unload-start");
-          if (startInput) startInput.value = startVal;
         }
         let currentTime = new Date(startVal);
+        if (isNaN(currentTime.getTime())) {
+          showLangloisCalcError("l-unload-results", ["Date/heure de début invalide."]);
+          return;
+        }
         const startTimeMs = currentTime.getTime();
 
-        const baseRate =
-          Math.max(1, parseFloat(document.getElementById("l-unload-rate")?.value) || 1000);
-        const initVol =
-          parseFloat(document.getElementById("l-unload-init-vol")?.value) || 0;
-        const doneVol =
-          parseFloat(document.getElementById("l-unload-done-vol")?.value) || 0;
+        const baseRate = parseFloat(document.getElementById("l-unload-rate")?.value);
+        const initVol = parseFloat(document.getElementById("l-unload-init-vol")?.value);
+        const doneVol = parseFloat(document.getElementById("l-unload-done-vol")?.value) || 0;
+
+        const unloadErrors = [];
+        if (!(baseRate > 0)) unloadErrors.push("Entrez le débit de pompage du navire (m³/h).");
+        if (!(initVol > 0)) unloadErrors.push("Entrez le volume initial à bord (m³).");
+        else if (doneVol > initVol) unloadErrors.push(`Le volume déjà déchargé (${doneVol} m³) dépasse le volume initial (${initVol} m³).`);
+        const unloadItemsPre = unloadContainer.querySelectorAll(".unload-tank-item");
+        if (!unloadItemsPre.length) unloadErrors.push("Ajoutez au moins un réservoir à terre.");
+        unloadItemsPre.forEach((item, i) => {
+          const label = item.querySelector(".ut-name")?.value.trim() || `Réservoir ${i + 1}`;
+          if (!(parseFloat(item.querySelector(".ut-qty")?.value) > 0)) {
+            unloadErrors.push(`${label} : entrez la quantité à recevoir (m³).`);
+          }
+          if (item.querySelector(".ut-slowdown-check")?.checked) {
+            if (!(parseFloat(item.querySelector(".ut-slow-rate")?.value) > 0) || !(parseFloat(item.querySelector(".ut-slow-dur")?.value) > 0)) {
+              unloadErrors.push(`${label} : entrez le débit réduit et la durée du ralentissement manuel.`);
+            }
+          }
+        });
+        if (unloadErrors.length) {
+          showLangloisCalcError("l-unload-results", unloadErrors);
+          return;
+        }
         const remShipVol = Math.max(0, initVol - doneVol);
 
         let html = `<h4 style="margin-bottom:0.75rem; color:var(--accent);">📋 Résumé de la séquence de déchargement</h4>`;
@@ -35058,7 +35129,7 @@
             ".ut-slowdown-check"
           )?.checked;
           const manualSlowRate =
-            Math.max(1, parseFloat(item.querySelector(".ut-slow-rate")?.value) || 500);
+            parseFloat(item.querySelector(".ut-slow-rate")?.value) || 0;
           const manualSlowDur =
             parseFloat(item.querySelector(".ut-slow-dur")?.value) || 0;
 
@@ -51071,6 +51142,35 @@
         const lastDiag3D = {};
         window.__get3DWeatherDiagnostics = () => lastDiag3D;
 
+        // Modèle de tenue à la mer : périodes de roulis / tangage réalistes (pétrolier ~11,5 s / 7,4 s,
+        // remorqueur ~4,6 s / 3,6 s), deux composantes non synchrones (mouvement jamais répétitif),
+        // amplitude proportionnelle à la mer (vent) et réduite de moitié à quai (navire amarré),
+        // avec transition amortie entre « en route » et « amarré ».
+        const seaMotionOut = { roll: 0, pitch: 0 };
+        function createSeaState(phase, isShip) {
+          return { phase, isShip, moored: 0 };
+        }
+        function computeSeakeeping(st, t, dt, windKn, speedKn, moored) {
+          const TAU = Math.PI * 2;
+          const sea = Math.min(Math.max(windKn, 0) / 30, 1);
+          const target = moored ? 1 : 0;
+          st.moored += (target - st.moored) * Math.min(1, dt * 0.7);
+          const damp = 1 - 0.5 * st.moored;
+          const wRoll = TAU / (st.isShip ? 11.5 : 4.6);
+          const wPitch = TAU / (st.isShip ? 7.4 : 3.6);
+          const scale = st.isShip ? 1 : 1.55;
+          const rollAmp = (0.012 + sea * 0.055) * scale * damp;
+          const pitchAmp = (0.006 + sea * 0.028) * scale * damp;
+          seaMotionOut.roll = rollAmp * (Math.sin(t * wRoll + st.phase) * 0.8 + Math.sin(t * wRoll * 1.73 + st.phase * 2.1) * 0.2);
+          seaMotionOut.pitch = pitchAmp * (Math.cos(t * wPitch + st.phase * 1.3) * 0.75 + Math.sin(t * wPitch * 0.61 + st.phase) * 0.25);
+          return seaMotionOut;
+        }
+        const seaState87 = createSeaState(0.0, true);
+        const seaState86 = createSeaState(0.9, true);
+        const seaStateTugBow = createSeaState(0.4, false);
+        const seaStateTugStern = createSeaState(1.7, false);
+        let wake87Fade = 0;
+
         function render3DLoop(nowMs) {
           requestAnimationFrame(render3DLoop);
           const curTimeMs = typeof nowMs === "number" ? nowMs : performance.now();
@@ -52073,8 +52173,11 @@
           tankerGroup.position.z = pos87NowZ;
           tankerGroup.rotation.y = rot87Now;
           tankerGroup.position.y = waterLevelY + shipWaveY * 0.45;
-          tankerGroup.rotation.x = Math.sin(t * 1.45) * rollAmp;
-          tankerGroup.rotation.z = Math.cos(t * 1.1) * pitchAmp;
+          {
+            const sm87 = computeSeakeeping(seaState87, t, dt3D, windKnots, sec87SpeedKnots, sec87SpeedKnots <= 0.3);
+            tankerGroup.rotation.x = sm87.roll;
+            tankerGroup.rotation.z = sm87.pitch;
+          }
           if (showShip87 && ship87Flag && ship87Flag.mesh) {
             const cF87 = Math.cos(tankerGroup.rotation.y);
             const sF87 = Math.sin(tankerGroup.rotation.y);
@@ -52109,8 +52212,9 @@
             vessel86Group.position.z = pos86NowZ;
             vessel86Group.rotation.y = rot86Now;
             vessel86Group.position.y = waterLevelY + ship86WaveY * 0.45;
-            vessel86Group.rotation.x = Math.sin(t * 1.62 + 0.9) * rollAmp * 1.08;
-            vessel86Group.rotation.z = Math.cos(t * 1.24 + 0.5) * pitchAmp * 1.08;
+            const sm86 = computeSeakeeping(seaState86, t, dt3D, windKnots, sec86SpeedKnots, sec86SpeedKnots <= 0.3);
+            vessel86Group.rotation.x = sm86.roll;
+            vessel86Group.rotation.z = sm86.pitch;
             const spd86Boost = sec86SpeedKnots > 0.3 ? Math.min(0.45, sec86SpeedKnots * 0.055) : 0;
             wake86RingMesh.scale.x = 1.62 + spd86Boost + Math.sin(t * 2.85 + 0.7) * 0.06;
             wake86RingMesh.scale.z = 0.30 + spd86Boost * 0.25 + Math.cos(t * 2.85 + 0.7) * 0.025;
@@ -52157,14 +52261,20 @@
           const bowWave = sampleWaveHeight(bowTugTarget.x, bowTugTarget.z, t, windKnots, flowSign);
           tugBow.group.position.set(bowTugTarget.x, waterLevelY + bowWave * 0.45, bowTugTarget.z);
           tugBow.group.rotation.y = bowTugRot;
-          tugBow.group.rotation.z = Math.sin(t * 2.2) * 0.035;
-          tugBow.group.rotation.x = Math.cos(t * 1.8) * 0.02;
+          {
+            const smTb = computeSeakeeping(seaStateTugBow, t, dt3D, windKnots, 0, false);
+            tugBow.group.rotation.z = smTb.pitch;
+            tugBow.group.rotation.x = smTb.roll;
+          }
 
           const sternWave = sampleWaveHeight(sternTugTarget.x, sternTugTarget.z, t, windKnots, flowSign);
           tugStern.group.position.set(sternTugTarget.x, waterLevelY + sternWave * 0.45, sternTugTarget.z);
           tugStern.group.rotation.y = sternTugRot;
-          tugStern.group.rotation.z = Math.sin(t * 2.0 + 1.2) * 0.035;
-          tugStern.group.rotation.x = Math.cos(t * 1.6 + 0.8) * 0.02;
+          {
+            const smTs = computeSeakeeping(seaStateTugStern, t, dt3D, windKnots, 0, false);
+            tugStern.group.rotation.z = smTs.pitch;
+            tugStern.group.rotation.x = smTs.roll;
+          }
 
           for (let tr = 0; tr < tugRadars3D.length; tr++) {
             tugRadars3D[tr].rotation.y = t * (3.6 + tr * 0.4);
@@ -52172,10 +52282,14 @@
 
           // Mettre à jour l'écume des propulseurs Z-Drive
           const washPulse = 0.8 + Math.sin(t * 12) * 0.25;
-          tugBow.wash.scale.set(washPulse * thrustIntensity * 2.0, 1, washPulse * thrustIntensity * 1.5);
-          tugBow.wash.material.opacity = Math.min(0.85, thrustIntensity * 0.9);
-          tugStern.wash.scale.set(washPulse * thrustIntensity * 2.0, 1, washPulse * thrustIntensity * 1.5);
-          tugStern.wash.material.opacity = Math.min(0.85, thrustIntensity * 0.9);
+          // Poussée lissée (les hélices Z-Drive montent/descendent en régime progressivement, sans à-coups visuels)
+          if (typeof window.__smoothThrust !== "number") window.__smoothThrust = thrustIntensity;
+          window.__smoothThrust += (thrustIntensity - window.__smoothThrust) * Math.min(1, dt3D * 2.2);
+          const washThrust = window.__smoothThrust;
+          tugBow.wash.scale.set(washPulse * washThrust * 2.0, 1, washPulse * washThrust * 1.5);
+          tugBow.wash.material.opacity = Math.min(0.85, washThrust * 0.9);
+          tugStern.wash.scale.set(washPulse * washThrust * 2.0, 1, washPulse * washThrust * 1.5);
+          tugStern.wash.material.opacity = Math.min(0.85, washThrust * 0.9);
 
           // Mettre à jour les lignes de remorquage 3D en chaînette 11 points (Poste 87 ou Poste 86!)
           const activeTowShipVis = isTm86 ? showShip86 : showShip87;
@@ -52223,11 +52337,13 @@
           }
           if (tankerKelvinWakeMesh && tankerKelvinWakeMat) {
             const shipSpd = sec87SpeedKnots;
-            const showWake87 = showShip87 && shipSpd > 0.30;
+            const wantWake87 = showShip87 && shipSpd > 0.30;
+            wake87Fade += ((wantWake87 ? 1 : 0) - wake87Fade) * Math.min(1, dt3D * 2.4);
+            const showWake87 = wake87Fade > 0.02;
             tankerKelvinWakeMesh.visible = showWake87;
             if (showWake87) {
               const spdNorm = Math.min(1.0, shipSpd / 7.5);
-              tankerKelvinWakeMat.opacity = 0.14 + spdNorm * 0.44;
+              tankerKelvinWakeMat.opacity = (0.14 + spdNorm * 0.44) * wake87Fade;
               const wScaleX = 0.55 + spdNorm * 0.65 + Math.sin(t * 2.9) * 0.03;
               tankerKelvinWakeMesh.scale.set(wScaleX, 1, 0.72 + spdNorm * 0.34);
             }
