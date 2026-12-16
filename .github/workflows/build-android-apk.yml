@@ -90,13 +90,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v3.0-android"
-          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v3.8 — Calculateurs vierges, 3D plus fluide & réaliste)\n\n- **Calculateur Chargement / Déchargement sans valeurs pré-remplies** : DWT, produit, hauteur & nombre de réservoirs, débits, volumes, quantités et durées sont maintenant vides (exemples en gris) ; plus aucune valeur par défaut cachée — les résultats restent à `--` tant que les données ne sont pas saisies\n- **Calculs plus précis** : validation complète des entrées avec messages clairs (plus de résultats faussés par un débit ou une densité par défaut), contrôle de cohérence (volume déjà à bord/déchargé, nb de réservoirs 1m), date de début vide = maintenant\n- **Aperçu 3D plus agréable à regarder** : roulis/tangage réalistes (périodes ~11 s pétrolier, ~4,5 s remorqueur, mouvement non répétitif, amplitude selon le vent, navire amarré plus stable), sillage et écume des remorqueurs qui montent/descendent en douceur\n- **Approches du Quai 1h30 avant l\'ETA (`v3.7`)**, **Moteur Atmosphérique Continu (`v3.6`)**, **Règles Arrivées & Départs 86 & 87 (`v3.5`)** + signature persistante (mise à jour directe)'
+          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v3.9 — Paysage plus beau & bâtiments réels)\n\n- **Nouveau style visuel** : bouton « Style » dans la barre 3D (Cinéma par défaut, Aquarelle, Heure dorée, Original) avec étalonnage des couleurs et vignette ; mémorisé sur l\'appareil.\n- **Paysage plus naturel** : falaises de schiste avec strates ondulées, fractures et coulées d\'eau ; canopée forestière dense avec couronnes ombrées.\n- **Plus de vrais bâtiments** : Édifice Marie-Guyart, Hôtel Le Concorde, Basilique-cathédrale Notre-Dame, Gare du Palais, Musée de la civilisation, Centre Vidéotron, Hôpital de l\'Enfant-Jésus, Université Laval, Place de la Cité, Collège de Lévis, siège Desjardins, Hôtel-Dieu de Lévis, église et Carrefour de Saint-Romuald, plus des quartiers de maisons et d\'immeubles (fenêtres éclairées la nuit, toits enneigés l\'hiver).\n- Version Lite : bâtiments allégés (densité réduite), sans filtre coûteux.\n\nRappel v3.8 : calculateurs sans valeurs pré-remplies, 3D plus fluide & réaliste.'
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" StRomuald-Terminal-Android.apk --clobber
-            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v3.8)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v3.9)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" StRomuald-Terminal-Android.apk \
-              --title "Terminal St-Romuald 360° — Android APK (v3.8)" \
+              --title "Terminal St-Romuald 360° — Android APK (v3.9)" \
               --notes "$NOTES" \
               --latest
           fi
