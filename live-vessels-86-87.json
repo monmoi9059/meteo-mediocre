@@ -2,10 +2,10 @@
   "version": 3,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "jeudi 17 décembre 2026 à 10:45",
-  "updatedAtIso": "2026-12-17T15:53:31.323Z",
-  "fetchedAt": 1797522811323,
-  "totalPortRows": 47,
+  "portUpdatedLabel": "jeudi 17 décembre 2026 à 15:15",
+  "updatedAtIso": "2026-12-17T20:18:12.495Z",
+  "fetchedAt": 1797538692495,
+  "totalPortRows": 48,
   "otherValeroTankers": [],
   "berth86": {
     "berth": "86",
@@ -26,8 +26,8 @@
     "origin": "CA OAK",
     "dest": "CA PCA",
     "opCode": "",
-    "operation": "Chargement",
-    "cargo": "Chargement",
+    "operation": "Vrac liquide",
+    "cargo": "Vrac liquide",
     "expected": {
       "berth": "86",
       "name": "ROSSI A. DESGAGNES",
@@ -47,8 +47,8 @@
       "origin": "CA OAK",
       "dest": "CA PCA",
       "opCode": "",
-      "operation": "Chargement",
-      "cargo": "Chargement"
+      "operation": "Vrac liquide",
+      "cargo": "Vrac liquide"
     },
     "upcoming": [
       {
@@ -70,8 +70,8 @@
         "origin": "CA OAK",
         "dest": "CA PCA",
         "opCode": "",
-        "operation": "Chargement",
-        "cargo": "Chargement"
+        "operation": "Vrac liquide",
+        "cargo": "Vrac liquide"
       },
       {
         "berth": "86",
@@ -129,10 +129,10 @@
       "beam": 40,
       "dwtApprox": "~112 000 TPL",
       "typeLabel": "Pétrolier Aframax / LR2",
-      "arrival": "17 déc. 15:30",
-      "eta": "17 déc. 15:30",
+      "arrival": "17 déc. 16:30",
+      "eta": "17 déc. 16:30",
       "etd": "",
-      "timeIso": "2026-12-17T20:30:00.000Z",
+      "timeIso": "2026-12-17T21:30:00.000Z",
       "agent": "PETRO",
       "origin": "CA MTR",
       "dest": "CA MTR",
@@ -152,10 +152,10 @@
         "beam": 40,
         "dwtApprox": "~112 000 TPL",
         "typeLabel": "Pétrolier Aframax / LR2",
-        "arrival": "17 déc. 15:30",
-        "eta": "17 déc. 15:30",
+        "arrival": "17 déc. 16:30",
+        "eta": "17 déc. 16:30",
         "etd": "",
-        "timeIso": "2026-12-17T20:30:00.000Z",
+        "timeIso": "2026-12-17T21:30:00.000Z",
         "agent": "PETRO",
         "origin": "CA MTR",
         "dest": "CA MTR",
@@ -184,6 +184,28 @@
         "opCode": "",
         "operation": "Déchargement",
         "cargo": "Déchargement"
+      },
+      {
+        "berth": "87",
+        "name": "LAURENTIA DESGAGNES",
+        "resNo": "102482",
+        "flag": "CA",
+        "flagName": "Canada",
+        "loa": 229,
+        "gt": 42810,
+        "beam": 40,
+        "dwtApprox": "~112 000 TPL",
+        "typeLabel": "Pétrolier Aframax / LR2",
+        "arrival": "22 déc. 07:30",
+        "eta": "22 déc. 07:30",
+        "etd": "",
+        "timeIso": "2026-12-22T12:30:00.000Z",
+        "agent": "PETRO",
+        "origin": "CA MTR",
+        "dest": "CA MTR",
+        "opCode": "",
+        "operation": "Vrac liquide",
+        "cargo": "Vrac liquide"
       }
     ]
   }
