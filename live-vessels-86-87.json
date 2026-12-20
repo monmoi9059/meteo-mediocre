@@ -2,9 +2,9 @@
   "version": 3,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "samedi 19 décembre 2026 à 20:15",
-  "updatedAtIso": "2026-12-20T01:24:42.549Z",
-  "fetchedAt": 1797729882549,
+  "portUpdatedLabel": "dimanche 20 décembre 2026 à 02:00",
+  "updatedAtIso": "2026-12-20T07:03:51.727Z",
+  "fetchedAt": 1797750231727,
   "totalPortRows": 49,
   "otherValeroTankers": [
     {
