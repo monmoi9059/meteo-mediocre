@@ -34407,217 +34407,69 @@
 
         // --- 2. REGISTRE TEMPS RÉEL DES NAVIRES (QUAIS 86 & 87 — PORT DE QUÉBEC) & UTILITAIRES 3D ---
         const DEFAULT_PORTQC_SNAPSHOT = {
-          version: 3,
-          source: "seed_portqc",
-          syncChannel: "seed",
-          portUpdatedLabel: "Port de Québec • Horaire des navires",
-          updatedAtIso: "2026-11-18T17:45:00.000Z",
-          fetchedAt: 1795023900000,
-          otherValeroTankers: [
-            {
-              berth: "50",
-              name: "PAUL A. DESGAGNES",
-              flag: "CA",
-              loa: 135,
-              etd: "18 nov. 16:00",
-              agent: "PETRO",
-              cargo: "Vrac liquide"
-            }
-          ],
+          version: 4,
+          source: "loading_portqc",
+          syncChannel: "loading",
+          portUpdatedLabel: "Synchronisation en cours...",
+          portUpdatedAtIso: null,
+          portUpdatedAtMs: null,
+          updatedAtIso: null,
+          fetchedAt: 0,
+          otherValeroTankers: [],
+          aisMeta: {
+            available: false,
+            activeCoverage: false,
+            activeHarbourVessels: 0,
+            fetchedAt: 0,
+            nearbyTankers: []
+          },
           berth86: {
             berth: "86",
             occupied: false,
-            name: "ALGOSCOTIA-VAAP",
+            name: "SYNCHRONISATION...",
             resNo: "",
             flag: "CA",
             flagName: "Canada",
             loa: 149,
-            gt: 13352,
+            gt: 0,
             beam: 25,
-            dwtApprox: "~18 500 TPL",
-            typeLabel: "Chimiquier / Produits Glace 1A",
+            dwtApprox: "",
+            typeLabel: "Poste 86",
             arrival: "",
             etd: "",
             etdIso: null,
-            agent: "MCKE",
-            origin: "CA SYD",
-            dest: "CA SEI",
-            opCode: "C",
-            operation: "Déchargement",
-            cargo: "Déchargement",
-            expected: {
-              berth: "86",
-              name: "ALGOSCOTIA-VAAP",
-              resNo: "102363",
-              flag: "CA",
-              flagName: "Canada",
-              loa: 149,
-              gt: 13352,
-              beam: 25,
-              dwtApprox: "~18 500 TPL",
-              typeLabel: "Chimiquier / Produits Glace 1A",
-              arrival: "19 nov. 20:45",
-              eta: "19 nov. 20:45",
-              timeIso: "2026-11-20T01:45:00.000Z",
-              agent: "MCKE",
-              origin: "CA SYD",
-              dest: "CA SEI",
-              opCode: "C",
-              operation: "Déchargement",
-              cargo: "Déchargement"
-            },
-            upcoming: [
-              {
-                berth: "86",
-                name: "ALGOSCOTIA-VAAP",
-                resNo: "102363",
-                flag: "CA",
-                flagName: "Canada",
-                loa: 149,
-                gt: 13352,
-                eta: "19 nov. 20:45",
-                timeIso: "2026-11-20T01:45:00.000Z",
-                agent: "MCKE",
-                origin: "CA SYD",
-                dest: "CA SEI",
-                cargo: "Déchargement"
-              },
-              {
-                berth: "86",
-                name: "CB PACIFIC",
-                resNo: "102371",
-                flag: "PT",
-                flagName: "Portugal",
-                loa: 183,
-                gt: 27250,
-                eta: "21 nov. 18:45",
-                timeIso: "2026-11-21T23:45:00.000Z",
-                agent: "OT",
-                origin: "US BOS",
-                dest: "US HVN",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "86",
-                name: "PAUL A. DESGAGNES",
-                resNo: "102354",
-                flag: "CA",
-                flagName: "Canada",
-                loa: 135,
-                gt: 12061,
-                eta: "23 nov. 09:00",
-                timeIso: "2026-11-23T14:00:00.000Z",
-                agent: "PETRO",
-                origin: "CA CMS",
-                dest: "CA RIM",
-                cargo: "Chargement"
-              }
-            ]
+            agent: "",
+            origin: "",
+            dest: "",
+            opCode: "",
+            operation: "",
+            cargo: "",
+            expected: null,
+            upcoming: []
           },
           berth87: {
             berth: "87",
-            occupied: true,
-            name: "ESPADA DESGAGNES",
-            resNo: "102336",
+            occupied: false,
+            name: "SYNCHRONISATION...",
+            resNo: "",
             flag: "CA",
             flagName: "Canada",
             loa: 229,
-            gt: 42810,
+            gt: 0,
             beam: 40,
-            dwtApprox: "~112 000 TPL",
-            typeLabel: "Pétrolier Aframax / LR2",
+            dwtApprox: "",
+            typeLabel: "Poste 87",
             arrival: "",
-            etd: "18 nov. 18:00",
-            etdIso: "2026-11-18T23:00:00.000Z",
-            agent: "PETRO",
-            origin: "CA MTR",
-            dest: "CA MTR",
-            opCode: "C",
-            operation: "Vrac liquide",
-            cargo: "Vrac liquide",
-            expected: {
-              berth: "87",
-              name: "CAP QUEBEC",
-              resNo: "102328",
-              flag: "GR",
-              flagName: "Grèce",
-              loa: 274,
-              gt: 82099,
-              beam: 48,
-              dwtApprox: "~158 000 TPL",
-              typeLabel: "Pétrolier Suezmax",
-              arrival: "19 nov. 04:15",
-              eta: "19 nov. 04:15",
-              timeIso: "2026-11-19T09:15:00.000Z",
-              agent: "OT",
-              origin: "US CRP",
-              dest: "US CRP",
-              opCode: "C",
-              operation: "Vrac liquide",
-              cargo: "Vrac liquide"
-            },
-            upcoming: [
-              {
-                berth: "87",
-                name: "CAP QUEBEC",
-                resNo: "102328",
-                flag: "GR",
-                flagName: "Grèce",
-                loa: 274,
-                gt: 82099,
-                eta: "19 nov. 04:15",
-                timeIso: "2026-11-19T09:15:00.000Z",
-                agent: "OT",
-                origin: "US CRP",
-                dest: "US CRP",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "87",
-                name: "ESPADA DESGAGNES",
-                resNo: "102368",
-                flag: "CA",
-                flagName: "Canada",
-                loa: 229,
-                gt: 42810,
-                eta: "22 nov. 19:15",
-                timeIso: "2026-11-23T00:15:00.000Z",
-                agent: "PETRO",
-                origin: "CA MTR",
-                dest: "CA MTR",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "87",
-                name: "DOLPHIN PEARL",
-                resNo: "102366",
-                flag: "PA",
-                flagName: "Panama",
-                loa: 246,
-                gt: 59408,
-                eta: "23 nov. 09:15",
-                timeIso: "2026-11-23T14:15:00.000Z",
-                agent: "LSL",
-                origin: "CA MTR",
-                dest: "OUT",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "87",
-                name: "CAP CORPUS CHRISTI",
-                resNo: "102344",
-                flag: "GR",
-                flagName: "Grèce",
-                loa: 277,
-                gt: 82099,
-                eta: "23 nov. 20:00",
-                timeIso: "2026-11-24T01:00:00.000Z",
-                agent: "OT",
-                origin: "US CRP",
-                dest: "US CRP",
-                cargo: "Vrac liquide"
-              }
-            ]
+            etd: "",
+            etdIso: null,
+            agent: "",
+            origin: "",
+            dest: "",
+            opCode: "",
+            operation: "",
+            cargo: "",
+            expected: null,
+            upcoming: []
           }
         };
         window.DEFAULT_PORTQC_SNAPSHOT = DEFAULT_PORTQC_SNAPSHOT;
@@ -34625,12 +34477,21 @@
         if (!window.livePortVessels) {
           let cachedSnap = null;
           try {
-            // Purger l'ancien cache v2 obsolète et lire uniquement le cache v3 horodaté
+            // Purger les anciens caches v2/v3 potentiellement obsolètes et lire uniquement v4 frais (< 24h)
             localStorage.removeItem("valero_live_portqc_v2");
-            const rawCache = localStorage.getItem("valero_live_portqc_v3");
+            localStorage.removeItem("valero_live_portqc_v3");
+            const rawCache = localStorage.getItem("valero_live_portqc_v4");
             if (rawCache) {
               const parsed = JSON.parse(rawCache);
-              if (parsed && parsed.version >= 3 && parsed.berth86 && parsed.berth87) {
+              const refMs = (parsed && (parsed.portUpdatedAtMs || parsed.fetchedAt)) || 0;
+              if (
+                parsed &&
+                parsed.version >= 4 &&
+                parsed.berth86 &&
+                parsed.berth87 &&
+                refMs > 0 &&
+                (Date.now() - refMs) < 24 * 3600 * 1000
+              ) {
                 cachedSnap = parsed;
               }
             }
@@ -50876,7 +50737,7 @@
             map.origin = idx;
           } else if (map.dest === undefined && h.startsWith("DEST")) {
             map.dest = idx;
-          } else if (map.opCode === undefined && (h === "C/D" || h === "CD")) {
+          } else if (map.opCode === undefined && (h === "C/D" || h === "CD" || h === "C / D" || h.startsWith("C/D"))) {
             map.opCode = idx;
           } else if (map.cargo === undefined && (h.includes("REMARQUE") || h.includes("REMARK") || h.includes("MARCHANDISE") || h.includes("CARGAISON") || h.includes("CARGO") || h.includes("PRODUIT") || h.includes("OPERAT"))) {
             map.cargo = idx;
@@ -51276,8 +51137,26 @@
 
         if (totalPortRows < 2) return null;
 
+        const portUpdatedAtIso = portUpdatedLabel ? parsePortQcDateToIso(portUpdatedLabel, refNowMs) : null;
+        const portUpdatedAtMs = portUpdatedAtIso ? Date.parse(portUpdatedAtIso) : null;
+        const refSortMs = (typeof portUpdatedAtMs === "number" && !isNaN(portUpdatedAtMs)) ? portUpdatedAtMs : refNowMs;
+
         const buildBerthState = (berthKey) => {
-          const live = inPortList[berthKey][0] || null;
+          const liveCandidates = [...inPortList[berthKey]];
+          if (liveCandidates.length > 1) {
+            liveCandidates.sort((a, b) => {
+              const aMs = a.timeIso ? Date.parse(a.timeIso) : NaN;
+              const bMs = b.timeIso ? Date.parse(b.timeIso) : NaN;
+              const aFuture = !isNaN(aMs) && aMs > refSortMs;
+              const bFuture = !isNaN(bMs) && bMs > refSortMs;
+              if (aFuture !== bFuture) return aFuture ? -1 : 1;
+              if (!isNaN(aMs) && !isNaN(bMs) && aMs !== bMs) return bMs - aMs;
+              const aRes = parseInt(String(a.resNo || "").replace(/\D/g, ""), 10) || 0;
+              const bRes = parseInt(String(b.resNo || "").replace(/\D/g, ""), 10) || 0;
+              return bRes - aRes;
+            });
+          }
+          const live = liveCandidates[0] || null;
           const upcoming = expectedList[berthKey];
           const exp = upcoming[0] || null;
           if (live) {
@@ -51333,10 +51212,12 @@
         };
 
         return {
-          version: 3,
+          version: 4,
           source: "live_portqc",
           syncChannel,
           portUpdatedLabel: portUpdatedLabel || "Port de Qu\u00e9bec \u2022 Horaire officiel",
+          portUpdatedAtIso,
+          portUpdatedAtMs: (typeof portUpdatedAtMs === "number" && !isNaN(portUpdatedAtMs)) ? portUpdatedAtMs : null,
           updatedAtIso: new Date(refNowMs).toISOString(),
           fetchedAt: refNowMs,
           totalPortRows,
@@ -51346,6 +51227,375 @@
         };
       }
       window.parsePortQuebecSchedule = parsePortQuebecSchedule;
+
+      // =========================================================================
+      // FUSION AIS TEMPS RÉEL (OPEN WATERS AIS) — POSTES 86 & 87 VALERO ST-ROMUALD
+      // =========================================================================
+      const VALERO_WHARF_LAT = 46.78183;
+      const VALERO_WHARF_LON = -71.21000;
+      const VALERO_AXIS_DEG = 38;
+      const OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=2h&kind=vessel";
+      window.latestAisSnapshot = window.latestAisSnapshot || null;
+
+      function projectToValeroLocalMeters(lat, lon) {
+        const cosLat = Math.cos((VALERO_WHARF_LAT * Math.PI) / 180);
+        const dNorthM = (lat - VALERO_WHARF_LAT) * 111320;
+        const dEastM = (lon - VALERO_WHARF_LON) * 111320 * cosLat;
+        const axRad = (VALERO_AXIS_DEG * Math.PI) / 180;
+        const alongM = dNorthM * Math.cos(axRad) + dEastM * Math.sin(axRad);
+        const crossM = -dNorthM * Math.sin(axRad) + dEastM * Math.cos(axRad);
+        const distM = Math.hypot(alongM, crossM);
+        return { alongM, crossM, distM };
+      }
+
+      function normalizeVesselNameKey(name) {
+        let s = stripDiacriticsSimple(String(name || "")).toUpperCase().trim();
+        if (!s) return "";
+        s = s.replace(/\s*-\s*[A-Z0-9]{0,6}\s*$/, "");
+        s = s.replace(/\s+(?=[A-Z0-9]{5,8}$)[A-Z0-9]*\d[A-Z0-9]*$/, "");
+        s = s.replace(/[^A-Z0-9]+/g, " ").trim();
+        return s;
+      }
+
+      function isCommercialTankerOrScheduled(feat, scheduledNameKeys) {
+        const props = (feat && feat.properties) || {};
+        const key = normalizeVesselNameKey(props.name);
+        if (key && scheduledNameKeys && scheduledNameKeys.has(key)) return true;
+        const type = Number(props.type);
+        const length = Number(props.length) || 0;
+        if (type === 31 || type === 32 || type === 50 || type === 52 || (type >= 60 && type <= 69)) {
+          return false;
+        }
+        if (type >= 80 && type <= 89) return true;
+        if (length >= 75) return true;
+        return false;
+      }
+
+      function classifyAisSnapshotForValero(aisGeoJson, portQcPayload, nowMs = Date.now()) {
+        const features = Array.isArray(aisGeoJson && aisGeoJson.features) ? aisGeoJson.features : [];
+        const scheduledNameKeys = new Map();
+        if (portQcPayload) {
+          ["86", "87"].forEach((k) => {
+            const b = k === "86" ? portQcPayload.berth86 : portQcPayload.berth87;
+            if (!b) return;
+            if (b.occupied && b.name) {
+              const key = normalizeVesselNameKey(b.name);
+              if (key) scheduledNameKeys.set(key, { berth: k, entry: b, isInPort: true });
+            }
+            const ups = Array.isArray(b.upcoming) ? b.upcoming : (b.expected ? [b.expected] : []);
+            ups.forEach((u) => {
+              if (!u || !u.name) return;
+              const key = normalizeVesselNameKey(u.name);
+              if (key && !scheduledNameKeys.has(key)) {
+                scheduledNameKeys.set(key, { berth: k, entry: u, isInPort: false });
+              }
+            });
+          });
+        }
+
+        let activeHarbourVessels = 0;
+        const mooredCandidates = { "86": [], "87": [] };
+        const nearbyTankers = [];
+        const vesselsByNameKey = new Map();
+
+        for (let i = 0; i < features.length; i++) {
+          const feat = features[i];
+          const coords = feat && feat.geometry && feat.geometry.coordinates;
+          if (!Array.isArray(coords) || coords.length < 2) continue;
+          const lon = Number(coords[0]);
+          const lat = Number(coords[1]);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+          const props = feat.properties || {};
+          const seenMs = props.seen ? Date.parse(props.seen) : NaN;
+          const ageMs = !isNaN(seenMs) ? (nowMs - seenMs) : Infinity;
+
+          if (ageMs <= 20 * 60 * 1000) activeHarbourVessels++;
+
+          const proj = projectToValeroLocalMeters(lat, lon);
+          const nameKey = normalizeVesselNameKey(props.name);
+          const sog = (props.sog !== undefined && props.sog !== null && props.sog !== "") ? Number(props.sog) : undefined;
+          const navStatus = (props.nav_status !== undefined && props.nav_status !== null && props.nav_status !== "") ? Number(props.nav_status) : undefined;
+          const heading = (props.heading !== undefined && props.heading !== null && props.heading !== "") ? Number(props.heading) : null;
+          const length = Number(props.length) || 0;
+          const beam = Number(props.beam) || 0;
+
+          if (nameKey && ageMs <= 30 * 60 * 1000) {
+            const prevV = vesselsByNameKey.get(nameKey);
+            if (!prevV || seenMs > prevV.seenMs) {
+              vesselsByNameKey.set(nameKey, {
+                name: String(props.name || "").trim().toUpperCase(),
+                mmsi: props.mmsi || null,
+                lat,
+                lon,
+                distM: proj.distM,
+                alongM: proj.alongM,
+                crossM: proj.crossM,
+                sog: Number.isFinite(sog) ? sog : null,
+                heading: Number.isFinite(heading) ? heading : null,
+                nav_status: Number.isFinite(navStatus) ? navStatus : null,
+                seen: props.seen || null,
+                seenMs,
+                source: props.source || "openwaters_ais"
+              });
+            }
+          }
+
+          if (!isCommercialTankerOrScheduled(feat, scheduledNameKeys)) continue;
+
+          const sched = nameKey ? scheduledNameKeys.get(nameKey) : null;
+          if (proj.distM <= 25000 && ageMs <= 30 * 60 * 1000) {
+            nearbyTankers.push({
+              name: String(props.name || "").trim().toUpperCase(),
+              nameKey,
+              mmsi: props.mmsi || null,
+              lat,
+              lon,
+              distKm: Math.round((proj.distM / 1000) * 100) / 100,
+              sog: Number.isFinite(sog) ? sog : null,
+              heading: Number.isFinite(heading) ? heading : null,
+              nav_status: Number.isFinite(navStatus) ? navStatus : null,
+              seen: props.seen || null,
+              matchedBerth: sched ? sched.berth : null
+            });
+          }
+
+          const isMoored = (sog === undefined || !Number.isFinite(sog) || sog <= 0.8 || navStatus === 5);
+          if (Math.abs(proj.alongM) <= 240 && Math.abs(proj.crossM) <= 120 && isMoored && ageMs <= 45 * 60 * 1000) {
+            let targetBerth = null;
+            if (sched && (sched.berth === "87" ? proj.crossM <= 55 : proj.crossM >= -55)) {
+              targetBerth = sched.berth;
+            } else if (proj.crossM < -5) {
+              targetBerth = "87";
+            } else if (proj.crossM > 5) {
+              targetBerth = "86";
+            } else if (length >= 210) {
+              targetBerth = "87";
+            } else {
+              targetBerth = "86";
+            }
+
+            mooredCandidates[targetBerth].push({
+              name: String(props.name || (props.mmsi ? "MMSI " + props.mmsi : "NAVIRE AIS")).trim().toUpperCase(),
+              nameKey,
+              mmsi: props.mmsi || null,
+              flag: props.flag || "",
+              length,
+              beam,
+              type: Number(props.type) || 0,
+              lat,
+              lon,
+              alongM: proj.alongM,
+              crossM: proj.crossM,
+              distM: proj.distM,
+              sog: Number.isFinite(sog) ? sog : 0,
+              heading: Number.isFinite(heading) ? heading : null,
+              nav_status: Number.isFinite(navStatus) ? navStatus : null,
+              seen: props.seen || null,
+              seenMs: !isNaN(seenMs) ? seenMs : 0,
+              source: props.source || "openwaters_ais"
+            });
+          }
+        }
+
+        const pickBestMoored = (arr) => {
+          if (!arr.length) return null;
+          arr.sort((a, b) => {
+            if (Math.abs(a.distM - b.distM) > 15) return a.distM - b.distM;
+            return b.seenMs - a.seenMs;
+          });
+          return arr[0];
+        };
+
+        nearbyTankers.sort((a, b) => a.distKm - b.distKm);
+
+        return {
+          available: true,
+          activeCoverage: activeHarbourVessels >= 3,
+          activeHarbourVessels,
+          aisBerth: {
+            "86": pickBestMoored(mooredCandidates["86"]),
+            "87": pickBestMoored(mooredCandidates["87"])
+          },
+          nearbyTankers,
+          vesselsByNameKey
+        };
+      }
+
+      function fusePortQcWithAis(portQcPayload, aisGeoJson, nowMs = Date.now()) {
+        const fused = JSON.parse(JSON.stringify(portQcPayload || {}));
+        if (!fused.berth86) fused.berth86 = { berth: "86", occupied: false, upcoming: [] };
+        if (!fused.berth87) fused.berth87 = { berth: "87", occupied: false, upcoming: [] };
+
+        if (!aisGeoJson || !Array.isArray(aisGeoJson.features)) {
+          fused.aisMeta = {
+            available: false,
+            activeCoverage: false,
+            activeHarbourVessels: 0,
+            fetchedAt: nowMs,
+            nearbyTankers: []
+          };
+          return fused;
+        }
+
+        const cls = classifyAisSnapshotForValero(aisGeoJson, fused, nowMs);
+        fused.aisMeta = {
+          available: true,
+          activeCoverage: cls.activeCoverage,
+          activeHarbourVessels: cls.activeHarbourVessels,
+          fetchedAt: nowMs,
+          nearbyTankers: cls.nearbyTankers.slice(0, 12)
+        };
+
+        const trackByNameKey = new Map();
+        cls.nearbyTankers.forEach((nt) => {
+          if (nt.nameKey && !trackByNameKey.has(nt.nameKey)) {
+            trackByNameKey.set(nt.nameKey, nt);
+          }
+        });
+
+        const portUpdatedRefMs = fused.portUpdatedAtMs || fused.fetchedAt || 0;
+
+        const findAndRemoveUpcoming = (nameKey, preferredBerth) => {
+          if (!nameKey) return null;
+          const order = preferredBerth === "87" ? ["87", "86"] : ["86", "87"];
+          for (const k of order) {
+            const bb = k === "86" ? fused.berth86 : fused.berth87;
+            if (!bb || !Array.isArray(bb.upcoming)) continue;
+            const idx = bb.upcoming.findIndex((u) => normalizeVesselNameKey(u && u.name) === nameKey);
+            if (idx >= 0) {
+              const removed = bb.upcoming.splice(idx, 1)[0];
+              bb.expected = bb.upcoming[0] || null;
+              return removed;
+            }
+          }
+          return null;
+        };
+
+        ["86", "87"].forEach((berthKey) => {
+          const prop = berthKey === "86" ? "berth86" : "berth87";
+          const b = fused[prop];
+          const aisShip = cls.aisBerth[berthKey];
+          const portShipKey = b.occupied ? normalizeVesselNameKey(b.name) : "";
+          const portQcHadSameShip = Boolean(aisShip && b.occupied && portShipKey && portShipKey === aisShip.nameKey);
+
+          b.aisDeparted = false;
+
+          if (aisShip) {
+            b.occupied = true;
+            b.aisVerified = true;
+            b.verificationSource = portQcHadSameShip ? "ais_portqc" : "ais_live";
+            b.aisMmsi = aisShip.mmsi;
+            b.aisLat = aisShip.lat;
+            b.aisLon = aisShip.lon;
+            b.aisHeading = aisShip.heading;
+            b.aisSog = aisShip.sog;
+            b.aisSeenIso = aisShip.seen;
+            b.aisSource = aisShip.source;
+
+            if (!portQcHadSameShip) {
+              const matchedUp = findAndRemoveUpcoming(aisShip.nameKey, berthKey);
+              if (matchedUp) {
+                b.name = matchedUp.name || aisShip.name;
+                b.resNo = matchedUp.resNo || "";
+                b.flag = matchedUp.flag || (aisShip.flag ? normalizePortQcFlag(aisShip.flag).flag : "CA");
+                b.flagName = matchedUp.flagName || (aisShip.flag ? normalizePortQcFlag(aisShip.flag).flagName : "Canada");
+                b.loa = matchedUp.loa || aisShip.length || (berthKey === "87" ? 229 : 149);
+                b.gt = matchedUp.gt || 0;
+                b.beam = matchedUp.beam || aisShip.beam || (berthKey === "87" ? 40 : 25);
+                b.dwtApprox = matchedUp.dwtApprox || "";
+                b.typeLabel = matchedUp.typeLabel || "P\u00e9trolier / Chimiquier";
+                b.arrival = matchedUp.arrival || matchedUp.eta || "";
+                b.etd = matchedUp.etd || "";
+                b.etdIso = matchedUp.etdIso || null;
+                b.agent = matchedUp.agent || "";
+                b.origin = matchedUp.origin || "";
+                b.dest = matchedUp.dest || "";
+                b.opCode = matchedUp.opCode || "";
+                b.operation = matchedUp.operation || matchedUp.cargo || "Vrac liquide";
+                b.cargo = matchedUp.cargo || matchedUp.operation || "Vrac liquide";
+              } else {
+                const fl = normalizePortQcFlag(aisShip.flag || "");
+                const specs = inferTankerSpecsFromLoa(aisShip.length || (berthKey === "87" ? 229 : 149), berthKey, aisShip.name, "");
+                b.name = aisShip.name;
+                b.resNo = "";
+                b.flag = fl.flag;
+                b.flagName = fl.flagName;
+                b.loa = specs.loa;
+                b.gt = 0;
+                b.beam = aisShip.beam || specs.beam;
+                b.dwtApprox = specs.dwtApprox;
+                b.typeLabel = specs.typeLabel;
+                b.arrival = "";
+                b.etd = "";
+                b.etdIso = null;
+                b.agent = "";
+                b.origin = "";
+                b.dest = "";
+                b.opCode = "";
+                b.operation = "Vrac liquide";
+                b.cargo = "Vrac liquide";
+              }
+            }
+          } else if (b.occupied) {
+            const seenElsewhere = portShipKey ? cls.vesselsByNameKey.get(portShipKey) : null;
+            const etdMs = b.etdIso ? Date.parse(b.etdIso) : NaN;
+            if (seenElsewhere && seenElsewhere.distM > 500) {
+              b.occupied = false;
+              b.aisDeparted = true;
+              b.aisVerified = true;
+              b.verificationSource = "ais_live";
+              b.etd = "";
+              b.etdIso = null;
+              b.name = b.expected ? b.expected.name : ("POSTE " + berthKey + " LIBRE");
+            } else if (
+              cls.activeCoverage &&
+              !isNaN(etdMs) &&
+              nowMs >= etdMs + 30 * 60 * 1000 &&
+              portUpdatedRefMs < etdMs
+            ) {
+              b.occupied = false;
+              b.aisDeparted = true;
+              b.aisVerified = true;
+              b.verificationSource = "ais_live";
+              b.etd = "";
+              b.etdIso = null;
+              b.name = b.expected ? b.expected.name : ("POSTE " + berthKey + " LIBRE");
+            } else {
+              b.aisVerified = false;
+              b.verificationSource = "portqc";
+            }
+          } else {
+            b.aisVerified = cls.activeCoverage;
+            b.verificationSource = cls.activeCoverage ? "ais_portqc" : "portqc";
+          }
+        });
+
+        ["86", "87"].forEach((berthKey) => {
+          const b = berthKey === "86" ? fused.berth86 : fused.berth87;
+          if (Array.isArray(b.upcoming)) {
+            b.upcoming.forEach((u) => {
+              const key = normalizeVesselNameKey(u && u.name);
+              const tr = key ? trackByNameKey.get(key) : null;
+              if (tr) {
+                u.aisTrack = {
+                  distKm: tr.distKm,
+                  sog: tr.sog,
+                  heading: tr.heading,
+                  nav_status: tr.nav_status,
+                  seen: tr.seen,
+                  mmsi: tr.mmsi
+                };
+              }
+            });
+            b.expected = b.upcoming[0] || null;
+          }
+        });
+
+        return fused;
+      }
+      window.projectToValeroLocalMeters = projectToValeroLocalMeters;
+      window.normalizeVesselNameKey = normalizeVesselNameKey;
+      window.fusePortQcWithAis = fusePortQcWithAis;
 
       // Chargement des éventuelles saisies manuelles opérateur (hors-ligne / quart de travail)
       if (!window.manualBerthOverrides) {
@@ -51371,12 +51621,31 @@
       }
 
       function reconcilePortQcTimeline(rawSnap, nowMs = (typeof getEffectiveTimeMs === "function" ? getEffectiveTimeMs() : Date.now())) {
-        const fallbackSnap = window.DEFAULT_PORTQC_SNAPSHOT || { version: 3, source: "seed_portqc", berth86: { berth: "86", occupied: false, upcoming: [] }, berth87: { berth: "87", occupied: false, upcoming: [] } };
-        const base = rawSnap ? JSON.parse(JSON.stringify(rawSnap)) : JSON.parse(JSON.stringify(fallbackSnap));
+        const fallbackSnap = window.DEFAULT_PORTQC_SNAPSHOT || { version: 4, source: "loading_portqc", berth86: { berth: "86", occupied: false, upcoming: [] }, berth87: { berth: "87", occupied: false, upcoming: [] } };
+        let base = rawSnap ? JSON.parse(JSON.stringify(rawSnap)) : JSON.parse(JSON.stringify(fallbackSnap));
+        const isTimeLapse =
+          (typeof window.scrubberOffsetMins === "number" && Math.abs(window.scrubberOffsetMins) >= 1) ||
+          Math.abs(nowMs - Date.now()) > 5 * 60 * 1000;
+
+        // En mode temps réel, fusionner immédiatement le dernier instantané AIS frais (< 20 min)
+        if (
+          !isTimeLapse &&
+          window.latestAisSnapshot &&
+          window.latestAisSnapshot.geojson &&
+          (Date.now() - (window.latestAisSnapshot.fetchedAt || 0)) < 20 * 60 * 1000
+        ) {
+          base = fusePortQcWithAis(base, window.latestAisSnapshot.geojson, nowMs);
+        }
+
         const refParseMs = base.fetchedAt || Date.now();
+        const snapRefMs = Math.max(
+          (typeof base.portUpdatedAtMs === "number" && !isNaN(base.portUpdatedAtMs)) ? base.portUpdatedAtMs : 0,
+          (typeof base.fetchedAt === "number" && !isNaN(base.fetchedAt)) ? base.fetchedAt : 0
+        );
         const APPROACH_MS = typeof window.ARRIVAL_APPROACH_WINDOW_MS === "number" ? window.ARRIVAL_APPROACH_WINDOW_MS : 90 * 60 * 1000;
         const TUG_RETURN_MS = typeof window.ARRIVAL_TUG_RETURN_WINDOW_MS === "number" ? window.ARRIVAL_TUG_RETURN_WINDOW_MS : 12 * 60 * 1000;
         let nextTransitionMs = Infinity;
+        let needRefreshReason = "";
 
         ["86", "87"].forEach((berthKey) => {
           const prop = berthKey === "86" ? "berth86" : "berth87";
@@ -51384,6 +51653,8 @@
           b.approaching = null;
           b.postArrivalTugReturn = null;
           b.arrivedAtEtaMs = null;
+          b.etdDelayed = false;
+          b.staleWarning = false;
           const upcomingRaw = Array.isArray(b.upcoming)
             ? b.upcoming
             : (b.expected ? [b.expected] : []);
@@ -51400,6 +51671,7 @@
             const uEtdMs = uEtdIso ? Date.parse(uEtdIso) : NaN;
             parsedUpcoming.push({
               ...u,
+              etaDelayed: false,
               timeIso: iso || u.timeIso || null,
               _etaMs: etaMs,
               _etdMs: uEtdMs,
@@ -51407,32 +51679,47 @@
           });
           parsedUpcoming.sort((a, bU) => (isNaN(a._etaMs) ? 9e15 : a._etaMs) - (isNaN(bU._etaMs) ? 9e15 : bU._etaMs));
 
-          // 1) Vérifier si le navire actuellement à quai a atteint son heure de départ prévue (ETD) à l'instant nowMs
+          // 1) Vérifier l'heure prévue de départ (ETD) du navire actuellement à quai
           if (b.occupied) {
             const etdIso = b.etdIso || parsePortQcDateToIso(b.etd, refParseMs);
             const etdMs = etdIso ? Date.parse(etdIso) : NaN;
             if (!isNaN(etdMs)) {
-              if (nowMs >= etdMs) {
-                b.lastDepartedSpec = {
-                  berth: berthKey,
-                  name: b.name,
-                  flag: b.flag || "CA",
-                  flagName: b.flagName || "Canada",
-                  loa: b.loa || (berthKey === "87" ? 274 : 149),
-                  agent: b.agent || "",
-                  etd: b.etd || "",
-                  etdMs,
-                };
-                b.occupied = false;
-                b.etd = "";
-                b.etdIso = null;
-              } else if (etdMs > nowMs && etdMs < nextTransitionMs) {
-                nextTransitionMs = etdMs;
+              if (isTimeLapse) {
+                if (nowMs >= etdMs) {
+                  b.lastDepartedSpec = {
+                    berth: berthKey,
+                    name: b.name,
+                    flag: b.flag || "CA",
+                    flagName: b.flagName || "Canada",
+                    loa: b.loa || (berthKey === "87" ? 274 : 149),
+                    agent: b.agent || "",
+                    etd: b.etd || "",
+                    etdMs,
+                  };
+                  b.occupied = false;
+                  b.etd = "";
+                  b.etdIso = null;
+                } else if (etdMs > nowMs && etdMs < nextTransitionMs) {
+                  nextTransitionMs = etdMs;
+                }
+              } else {
+                // Mode LIVE : ne JAMAIS expulser un navire confirmé à quai simplement parce que son ETD est dépassée !
+                if (nowMs >= etdMs) {
+                  b.etdDelayed = true;
+                  if (nowMs >= etdMs + 8 * 3600000 && snapRefMs < etdMs) {
+                    b.staleWarning = true;
+                  }
+                  if (snapRefMs < etdMs) {
+                    needRefreshReason = needRefreshReason || "etd_passed";
+                  }
+                } else if (etdMs < nextTransitionMs) {
+                  nextTransitionMs = etdMs;
+                }
               }
             }
           }
 
-          // 2) Vérifier les fenêtres d'approche 1h30 (ETA - 90 min -> ETA) et les accostages à l'ETA exacte
+          // 2) Vérifier les fenêtres d'approche 1h30 (ETA - 90 min -> ETA) et l'occupation
           const DEFAULT_STAY_MS = 18 * 3600000;
           const futureUpcoming = [];
           for (let i = 0; i < parsedUpcoming.length; i++) {
@@ -51448,46 +51735,66 @@
             const tugReturnEndMs = u._etaMs + TUG_RETURN_MS;
 
             if (nowMs >= u._etaMs) {
-              if (!b.occupied && nowMs < stayEndMs) {
-                b.occupied = true;
-                b.arrivedAtEtaMs = u._etaMs;
-                b.name = u.name;
-                b.resNo = u.resNo || "";
-                b.flag = u.flag || "CA";
-                b.flagName = u.flagName || "Canada";
-                b.loa = u.loa || (berthKey === "87" ? 229 : 149);
-                b.gt = u.gt || 0;
-                b.beam = u.beam || (berthKey === "87" ? 40 : 25);
-                b.dwtApprox = u.dwtApprox || "";
-                b.typeLabel = u.typeLabel || "P\u00e9trolier / Chimiquier";
-                b.arrival = u.arrival || u.eta || "";
-                b.etd = u.etd || "";
-                b.etdIso = !isNaN(u._etdMs) ? new Date(u._etdMs).toISOString() : null;
-                b.agent = u.agent || "";
-                b.origin = u.origin || "";
-                b.dest = u.dest || "";
-                b.operation = u.operation || u.cargo || "Vrac liquide";
-                b.cargo = u.cargo || u.operation || "Vrac liquide";
-                if (nowMs < tugReturnEndMs) {
-                  b.postArrivalTugReturn = {
-                    berth: berthKey,
-                    name: u.name,
-                    eta: u.eta || u.arrival || "",
-                    etaMs: u._etaMs,
-                    returnEndMs: tugReturnEndMs,
-                  };
-                  if (tugReturnEndMs < nextTransitionMs) {
-                    nextTransitionMs = tugReturnEndMs;
+              if (isTimeLapse) {
+                if (!b.occupied && nowMs < stayEndMs) {
+                  b.occupied = true;
+                  b.arrivedAtEtaMs = u._etaMs;
+                  b.name = u.name;
+                  b.resNo = u.resNo || "";
+                  b.flag = u.flag || "CA";
+                  b.flagName = u.flagName || "Canada";
+                  b.loa = u.loa || (berthKey === "87" ? 229 : 149);
+                  b.gt = u.gt || 0;
+                  b.beam = u.beam || (berthKey === "87" ? 40 : 25);
+                  b.dwtApprox = u.dwtApprox || "";
+                  b.typeLabel = u.typeLabel || "P\u00e9trolier / Chimiquier";
+                  b.arrival = u.arrival || u.eta || "";
+                  b.etd = u.etd || "";
+                  b.etdIso = !isNaN(u._etdMs) ? new Date(u._etdMs).toISOString() : null;
+                  b.agent = u.agent || "";
+                  b.origin = u.origin || "";
+                  b.dest = u.dest || "";
+                  b.operation = u.operation || u.cargo || "Vrac liquide";
+                  b.cargo = u.cargo || u.operation || "Vrac liquide";
+                  if (nowMs < tugReturnEndMs) {
+                    b.postArrivalTugReturn = {
+                      berth: berthKey,
+                      name: u.name,
+                      eta: u.eta || u.arrival || "",
+                      etaMs: u._etaMs,
+                      returnEndMs: tugReturnEndMs,
+                    };
+                    if (tugReturnEndMs < nextTransitionMs) {
+                      nextTransitionMs = tugReturnEndMs;
+                    }
+                  }
+                  if (stayEndMs > nowMs && stayEndMs < nextTransitionMs) {
+                    nextTransitionMs = stayEndMs;
                   }
                 }
-                if (stayEndMs > nowMs && stayEndMs < nextTransitionMs) {
-                  nextTransitionMs = stayEndMs;
+              } else {
+                // Mode LIVE : NE PAS inventer un accostage de 18h quand l'ETA est dépassée sans confirmation AIS/Port QC !
+                if (nowMs - u._etaMs <= 12 * 3600000) {
+                  u.etaDelayed = true;
+                  futureUpcoming.push(u);
+                  if (snapRefMs < u._etaMs) {
+                    needRefreshReason = needRefreshReason || "eta_passed";
+                  }
                 }
               }
-              // Si déjà reparti (nowMs >= stayEndMs) ou déjà promu à quai, ne reste plus dans la file future
             } else {
+              const aisFarMoored = Boolean(
+                !isTimeLapse &&
+                u.aisTrack &&
+                typeof u.aisTrack.distKm === "number" &&
+                u.aisTrack.distKm > 30 &&
+                (u.aisTrack.sog === null || u.aisTrack.sog === undefined || u.aisTrack.sog < 1)
+              );
+              if (aisFarMoored) {
+                u.etaDelayed = true;
+              }
               futureUpcoming.push(u);
-              if (!b.occupied && !b.approaching && nowMs >= approachStartMs) {
+              if (!b.occupied && !b.approaching && !aisFarMoored && nowMs >= approachStartMs) {
                 const prog = Math.max(0, Math.min(1, (nowMs - approachStartMs) / APPROACH_MS));
                 b.approaching = {
                   berth: berthKey,
@@ -51527,7 +51834,7 @@
               b.agent = b.expected.agent || "";
               b.typeLabel = b.expected.typeLabel || "Poste libre";
             } else {
-              b.name = `POSTE ${berthKey} LIBRE`;
+              b.name = base.source === "loading_portqc" ? "SYNCHRONISATION..." : `POSTE ${berthKey} LIBRE`;
             }
           }
 
@@ -51538,7 +51845,9 @@
               b.occupied = false;
               b.approaching = null;
               b.postArrivalTugReturn = null;
+              b.etdDelayed = false;
               b.isManual = true;
+              b.verificationSource = "manual";
               b.etd = "";
               b.name = b.expected ? b.expected.name : `POSTE ${berthKey} LIBRE`;
             } else if (man.mode === "occupied" && man.name) {
@@ -51548,9 +51857,10 @@
               const manEtdIso = man.etd ? parsePortQcDateToIso(man.etd, manRefMs) : null;
               const manEtdMs = manEtdIso ? Date.parse(manEtdIso) : NaN;
               if (!isNaN(manEtdMs) && nowMs >= manEtdMs) {
-                // ETD manuelle atteinte : le navire appareille automatiquement!
                 b.occupied = false;
+                b.etdDelayed = false;
                 b.isManual = true;
+                b.verificationSource = "manual";
                 b.etd = "";
                 b.etdIso = null;
                 b.name = b.expected ? b.expected.name : `POSTE ${berthKey} LIBRE`;
@@ -51561,7 +51871,9 @@
                 b.occupied = true;
                 b.approaching = null;
                 b.postArrivalTugReturn = null;
+                b.etdDelayed = false;
                 b.isManual = true;
+                b.verificationSource = "manual";
                 b.name = String(man.name).trim().toUpperCase();
                 b.flag = flagInfo.flag;
                 b.flagName = flagInfo.flagName;
@@ -51584,6 +51896,11 @@
         });
 
         window._nextPortQcTransitionMs = nextTransitionMs;
+        if (!isTimeLapse && needRefreshReason) {
+          window._needPortQcRefreshReason = needRefreshReason;
+        } else if (!isTimeLapse) {
+          window._needPortQcRefreshReason = "";
+        }
         return base;
       }
 
@@ -51781,28 +52098,62 @@
 
       let portQcFetchInFlight = false;
 
+      function getPortQcDataTimeMs(snap) {
+        if (!snap) return 0;
+        if (typeof snap.portUpdatedAtMs === "number" && !isNaN(snap.portUpdatedAtMs) && snap.portUpdatedAtMs > 0) {
+          return snap.portUpdatedAtMs;
+        }
+        if (snap.portUpdatedLabel && !/synchronisation|en cours/i.test(snap.portUpdatedLabel)) {
+          const iso = parsePortQcDateToIso(snap.portUpdatedLabel, snap.fetchedAt || Date.now());
+          const ms = iso ? Date.parse(iso) : NaN;
+          if (!isNaN(ms) && ms > 0) return ms;
+        }
+        return (typeof snap.fetchedAt === "number" && !isNaN(snap.fetchedAt)) ? snap.fetchedAt : 0;
+      }
+      window.getPortQcDataTimeMs = getPortQcDataTimeMs;
+
+      function formatSnapshotAgeShort(ageMs) {
+        if (!Number.isFinite(ageMs) || ageMs < 0) return "--";
+        const mins = Math.floor(ageMs / 60000);
+        if (mins < 60) return Math.max(1, mins) + "m";
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 48) return hrs + "h";
+        return Math.floor(hrs / 24) + "j";
+      }
+
       function applyIncomingPortQcSnapshot(snap, persistToStorage = true, syncReason = "snapshot") {
-        if (!snap || !snap.berth86 || !snap.berth87) return;
+        if (!snap || !snap.berth86 || !snap.berth87) return false;
+        const cur = window.rawPortVesselsSnapshot;
         if (
           syncReason === "snapshot" &&
           snap.syncChannel !== "manual_paste" &&
           _hasHydratedInitialLivePortQc &&
-          window.rawPortVesselsSnapshot &&
-          window.rawPortVesselsSnapshot.source === "live_portqc" &&
-          typeof window.rawPortVesselsSnapshot.fetchedAt === "number" &&
-          typeof snap.fetchedAt === "number" &&
-          snap.fetchedAt < window.rawPortVesselsSnapshot.fetchedAt
+          cur &&
+          cur.source === "live_portqc"
         ) {
-          return;
+          const incomingDataMs = getPortQcDataTimeMs(snap);
+          const curDataMs = getPortQcDataTimeMs(cur);
+          if (incomingDataMs > 0 && curDataMs > 0 && incomingDataMs < curDataMs) {
+            return false;
+          }
+          if (incomingDataMs > 0 && curDataMs > 0 && incomingDataMs === curDataMs) {
+            const inAisMs = (snap.aisMeta && snap.aisMeta.fetchedAt) || 0;
+            const curAisMs = (cur.aisMeta && cur.aisMeta.fetchedAt) || 0;
+            if (inAisMs <= curAisMs && (snap.fetchedAt || 0) <= (cur.fetchedAt || 0)) {
+              return false;
+            }
+          }
         }
         window.rawPortVesselsSnapshot = snap;
         if (persistToStorage) {
           try {
-            localStorage.setItem("valero_live_portqc_v3", JSON.stringify(snap));
+            localStorage.setItem("valero_live_portqc_v4", JSON.stringify(snap));
           } catch (e) {}
         }
         syncPortQcScheduleAndAutoTugs(!_hasHydratedInitialLivePortQc && syncReason === "snapshot" ? "initial_snapshot" : syncReason);
+        return true;
       }
+      window.applyIncomingPortQcSnapshot = applyIncomingPortQcSnapshot;
 
       function escapeHtmlSimple(str) {
         return String(str || "")
@@ -51825,7 +52176,14 @@
           ? "Direct Port de Qu\u00e9bec"
           : (pv.syncChannel === "github_actions_portqc" || pv.syncChannel === "github_relay"
             ? "Relais Cloud Port de Qu\u00e9bec (GitHub)"
-            : (pv.syncChannel === "manual_paste" ? "Import Horaire Port QC" : "Horaire Port de Qu\u00e9bec"));
+            : (pv.syncChannel === "manual_paste" ? "Import Horaire Port QC" : (pv.syncChannel === "local_offline_seed" ? "Archive locale hors-ligne" : "Horaire Port de Qu\u00e9bec")));
+        const aisMetaNow = pv.aisMeta || (window.latestAisSnapshot && window.latestAisSnapshot.geojson ? { available: true, activeHarbourVessels: window.latestAisSnapshot.geojson.features.length, activeCoverage: window.latestAisSnapshot.geojson.features.length >= 3 } : null);
+        const aisActive = Boolean(aisMetaNow && aisMetaNow.available && aisMetaNow.activeCoverage);
+        const dataTimeMsModal = getPortQcDataTimeMs(pv);
+        const dataAgeStrModal = dataTimeMsModal > 0 ? formatSnapshotAgeShort(Date.now() - dataTimeMsModal) : "";
+        const aisStatusLbl = aisActive
+          ? `AIS Temps R\u00e9el : ${aisMetaNow.activeHarbourVessels || 0} navires capt\u00e9s`
+          : "AIS : en attente";
         const fetchedStr = pv.fetchedAt
           ? new Date(pv.fetchedAt).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
           : "--:--";
@@ -51856,7 +52214,7 @@
             ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;padding:0.42rem 0.5rem;border-radius:6px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">` +
                 `<div>` +
                   `<div style="font-weight:800;font-size:0.78rem;color:#10b981;">\uD83D\uDFE2 \u00C0 QUAI : ${flagIsoToEmoji(bState.flag)} ${escapeHtmlSimple(bState.name)}</div>` +
-                  `<div class="mono" style="font-size:0.64rem;color:var(--text-light);margin-top:2px;">LOA ${Math.round(bState.loa || 185)}m \u2022 ${escapeHtmlSimple(bState.typeLabel || "P\u00e9trolier")} \u2022 D\u00e9p. pr\u00e9vu: <strong>${escapeHtmlSimple(bState.etd || "En cours")}</strong>${bState.agent ? " \u2022 Agent " + escapeHtmlSimple(bState.agent) : ""}</div>` +
+                  `<div class="mono" style="font-size:0.64rem;color:${bState.etdDelayed ? "#f59e0b" : "var(--text-light)"};margin-top:2px;">LOA ${Math.round(bState.loa || 185)}m \u2022 ${escapeHtmlSimple(bState.typeLabel || "P\u00e9trolier")} \u2022 ${bState.etdDelayed ? "<strong>D\u00e9p. retard\u00e9 (ETD " + escapeHtmlSimple(bState.etd || "--") + ")</strong>" : "D\u00e9p. pr\u00e9vu: <strong>" + escapeHtmlSimple(bState.etd || "En cours") + "</strong>"}${bState.agent ? " \u2022 Agent " + escapeHtmlSimple(bState.agent) : ""}${bState.aisVerified ? " \u2022 \u2713 AIS" : ""}</div>` +
                 `</div>` +
                 `<button type="button" data-focus3d="${berthNum}" class="theme-toggle" style="font-size:0.62rem;padding:0.2rem 0.45rem;">\uD83C\uDFAF Voir 3D</button>` +
               `</div>`
@@ -51871,7 +52229,7 @@
               : `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;padding:0.42rem 0.5rem;border-radius:6px;background:var(--surface-subtle);border:1px solid var(--border);">` +
                   `<div>` +
                     `<div style="font-weight:800;font-size:0.75rem;color:var(--text-muted);">\u2693 POSTE ${berthNum} ACTUELLEMENT LIBRE</div>` +
-                    `<div class="mono" style="font-size:0.63rem;color:var(--text-light);margin-top:2px;">${bState.expected ? `Prochain attendu : ${flagIsoToEmoji(bState.expected.flag)} ${escapeHtmlSimple(bState.expected.name)} (${escapeHtmlSimple(bState.expected.eta || "")})` : "Aucun navire amarr\u00e9 en ce moment"}</div>` +
+                    `<div class="mono" style="font-size:0.63rem;color:${bState.expected && bState.expected.etaDelayed ? "#f59e0b" : "var(--text-light)"};margin-top:2px;">${bState.expected ? (bState.expected.etaDelayed ? `ETA d\u00e9pass\u00e9e (${escapeHtmlSimple(bState.expected.eta || "")}) \u2014 non confirm\u00e9 \u00e0 quai : ${flagIsoToEmoji(bState.expected.flag)} ${escapeHtmlSimple(bState.expected.name)}` : `Prochain attendu : ${flagIsoToEmoji(bState.expected.flag)} ${escapeHtmlSimple(bState.expected.name)} (${escapeHtmlSimple(bState.expected.eta || "")})`) : "Aucun navire amarr\u00e9 en ce moment"}</div>` +
                   `</div>` +
                   `<button type="button" data-sim-toggle="${berthNum}" class="theme-toggle" style="font-size:0.62rem;padding:0.2rem 0.45rem;${simActive ? "border-color:#38bdf8;color:#38bdf8;" : ""}">${simActive ? "\uD83D\uDC41\uFE0F 3D Actif" : "\uD83D\uDC41\uFE0F Aper\u00e7u 3D"}</button>` +
                 `</div>`);
@@ -51881,7 +52239,7 @@
                 `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;padding:0.26rem 0.38rem;border-bottom:1px solid var(--border);font-size:0.64rem;">` +
                   `<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">` +
                     `<strong>${flagIsoToEmoji(u.flag)} ${escapeHtmlSimple(u.name)}</strong> ` +
-                    `<span class="mono" style="color:var(--text-light);">(${Math.round(u.loa || 180)}m \u2022 ETA ${escapeHtmlSimple(u.eta || u.arrival || "--")} \u2022 ${escapeHtmlSimple(u.cargo || u.operation || "Vrac liquide")})</span>` +
+                    `<span class="mono" style="color:${u.etaDelayed ? "#f59e0b" : "var(--text-light)"};">(${Math.round(u.loa || 180)}m \u2022 ${u.etaDelayed ? "ETA d\u00e9pass\u00e9e " : "ETA "}${escapeHtmlSimple(u.eta || u.arrival || "--")}${u.aisTrack && typeof u.aisTrack.distKm === "number" ? " \u2022 AIS " + u.aisTrack.distKm.toFixed(1) + " km" + (u.aisTrack.sog && u.aisTrack.sog > 0.5 ? " @ " + u.aisTrack.sog.toFixed(1) + " nds" : "") : ""} \u2022 ${escapeHtmlSimple(u.cargo || u.operation || "Vrac liquide")})</span>` +
                   `</div>` +
                   `<button type="button" data-preview-upcoming="${berthNum}:${idx}" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.32rem;flex-shrink:0;" title="Pr\u00e9visualiser ce navire en 3D au Poste ${berthNum}">\uD83D\uDC41\uFE0F 3D</button>` +
                 `</div>`
@@ -51923,7 +52281,8 @@
             `<div style="min-width:0;">` +
               `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${isLive ? "#10b981" : "#f59e0b"};margin-right:5px;"></span>` +
               `<strong>${chanLbl}</strong> \u2022 Synchro ${fetchedStr}` +
-              (pv.portUpdatedLabel ? `<div class="mono" style="font-size:0.59rem;color:var(--text-light);margin-top:2px;">Port de Qu\u00e9bec : ${escapeHtmlSimple(pv.portUpdatedLabel)}</div>` : "") +
+              (pv.portUpdatedLabel ? `<div class="mono" style="font-size:0.59rem;color:var(--text-light);margin-top:2px;">Port de Qu\u00e9bec : ${escapeHtmlSimple(pv.portUpdatedLabel)}${dataAgeStrModal ? " (\u00e2ge " + escapeHtmlSimple(dataAgeStrModal) + ")" : ""}</div>` : "") +
+              `<div class="mono" style="font-size:0.58rem;color:${aisActive ? "#10b981" : "var(--text-muted)"};margin-top:1px;">${escapeHtmlSimple(aisStatusLbl)}</div>` +
             `</div>` +
             `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">` +
               `<button type="button" id="portqc-modal-sync-btn" class="theme-toggle" style="font-size:0.64rem;padding:0.22rem 0.52rem;border-color:#38bdf8;color:#38bdf8;">${portQcFetchInFlight ? "\u27F3 Synchronisation..." : "\u27F3 Actualiser en direct"}</button>` +
@@ -52170,9 +52529,11 @@
               : (isApproachingNow && activeAppSpec
                 ? `LOA ${Math.round(activeAppSpec.loa || 180)}m \u2022 Remorqueurs Oc\u00e9an${appHere && appHere.eta ? ` \u2022 ETA ${appHere.eta}` : ""}${appRemNow ? ` (-${appRemNow})` : ""}`
                 : (occ
-                  ? `LOA ${Math.round(bState.loa || (berthNum === "87" ? 274 : 149))}m \u2022 ${bState.etd ? `D\u00e9p: ${bState.etd}` : (bState.typeLabel || "\u00C0 quai")}${nextNote}`
+                  ? `LOA ${Math.round(bState.loa || (berthNum === "87" ? 274 : 149))}m \u2022 ${bState.etdDelayed ? `D\u00e9p. retard\u00e9 (ETD ${bState.etd})` : (bState.etd ? `D\u00e9p: ${bState.etd}` : (bState.typeLabel || "\u00C0 quai"))}${nextNote}`
                   : (bState.expected
-                    ? `Libre \u2022 Arr: ${bState.expected.eta || "Sous peu"} (${Math.round(bState.expected.loa || 149)}m)`
+                    ? (bState.expected.etaDelayed
+                      ? `ETA d\u00e9pass\u00e9e (${bState.expected.eta || "--"}) \u2014 non confirm\u00e9 \u00e0 quai`
+                      : `Libre \u2022 Arr: ${bState.expected.eta || "Sous peu"} (${Math.round(bState.expected.loa || 149)}m)`)
                     : `${srcTag}`)));
 
             // Conformité automatique de l'ETA / ETD du navire par rapport aux règles officielles 86 & 87
@@ -52205,8 +52566,31 @@
               ? `<button type="button" data-act="sim-berth" data-berth="${berthNum}" class="theme-toggle" style="padding:0.02rem 0.18rem;font-size:0.51rem;line-height:1.2;${isSimOn ? "border-color:#38bdf8;color:#38bdf8;" : ""}" title="Afficher/masquer le prochain navire attendu en 3D au Poste ${berthNum}">3D</button>`
               : "";
 
-            const badgeLabel = bState.isManual ? "MANUEL" : (isLive ? "LIVE" : "HORAIRE");
-            const badgeColor = bState.isManual ? "#38bdf8" : (isLive ? "#10b981" : "#f59e0b");
+            const dataTimeMs = getPortQcDataTimeMs(pv);
+            const dataAgeMs = dataTimeMs > 0 ? Math.max(0, Date.now() - dataTimeMs) : Infinity;
+            const vSrc = bState.verificationSource || "";
+            const isLoadingState = pv.source === "loading_portqc";
+            let badgeLabel = "HORAIRE";
+            let badgeColor = "#f59e0b";
+            if (bState.isManual) {
+              badgeLabel = "MANUEL";
+              badgeColor = "#38bdf8";
+            } else if (isLoadingState) {
+              badgeLabel = "SYNCHRO";
+              badgeColor = "#64748b";
+            } else if (vSrc === "ais_portqc") {
+              badgeLabel = "AIS+PORT";
+              badgeColor = "#10b981";
+            } else if (vSrc === "ais_live") {
+              badgeLabel = "AIS LIVE";
+              badgeColor = "#10b981";
+            } else if (isLive && dataAgeMs < 2 * 3600 * 1000) {
+              badgeLabel = "LIVE";
+              badgeColor = "#10b981";
+            } else if (isLive) {
+              badgeLabel = `ANCIEN (${formatSnapshotAgeShort(dataAgeMs)})`;
+              badgeColor = "#f59e0b";
+            }
 
             pill.innerHTML =
               `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.18rem;min-width:0;">` +
@@ -52277,46 +52661,61 @@
         return new TextDecoder("utf-8").decode(bytes);
       }
 
-      // Canal 1 : Relais Cloud GitHub (instantané, Access-Control-Allow-Origin: * partout y compris depuis file:// !)
-      async function fetchGithubRelaySnapshot(timeoutMs = 9000) {
+      // Canal 1 : Relais Cloud GitHub (Raw sans quota + API GitHub Contents sans cache CDN)
+      // IMPORTANT : ./live-vessels-86-87.json N'EST JAMAIS mis en course ici (sinon l'archive figée de l'APK gagnerait !).
+      async function fetchGithubRelaySnapshot(timeoutMs = 9000, onResult = null) {
         const bust = Math.floor(Date.now() / 30000);
-        const tasks = [
-          // 1A. API GitHub Contents (zéro délai de cache CDN)
-          fetchCorsSafeText(`${PORTQC_GITHUB_API_URL}&_t=${bust}`, timeoutMs).then((raw) => {
+        const parseAndTag = (raw, isApi) => {
+          let snap;
+          if (isApi) {
             const meta = JSON.parse(raw);
             const jsonStr = meta && meta.content ? decodeBase64Utf8(meta.content) : raw;
-            const snap = JSON.parse(jsonStr);
-            if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid GH API JSON");
-            snap.source = "live_portqc";
-            snap.syncChannel = snap.syncChannel || "github_relay";
-            return snap;
-          }),
-          // 1B. GitHub Raw CDN
-          fetchCorsSafeText(`${PORTQC_GITHUB_RAW_URL}?_t=${bust}`, timeoutMs).then((raw) => {
-            const snap = JSON.parse(raw);
-            if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid GH Raw JSON");
-            snap.source = "live_portqc";
-            snap.syncChannel = snap.syncChannel || "github_relay";
-            return snap;
-          })
-        ];
+            snap = JSON.parse(jsonStr);
+          } else {
+            snap = JSON.parse(raw);
+          }
+          if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid GH JSON");
+          snap.source = "live_portqc";
+          snap.syncChannel = snap.syncChannel || "github_relay";
+          return snap;
+        };
 
-        // 1C. Lecture locale même-origine (si servi via HTTP/HTTPS/GitHub Pages)
-        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-          tasks.unshift(
-            fetchCorsSafeText(`./live-vessels-86-87.json?_t=${bust}`, 3500).then((raw) => {
-              const snap = JSON.parse(raw);
-              if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid local JSON");
-              snap.source = "live_portqc";
-              return snap;
-            })
-          );
-        }
+        const rawP = fetchCorsSafeText(`${PORTQC_GITHUB_RAW_URL}?_t=${bust}`, timeoutMs)
+          .then((raw) => {
+            const s = parseAndTag(raw, false);
+            if (typeof onResult === "function") onResult(s);
+            return s;
+          });
+        const apiP = fetchCorsSafeText(`${PORTQC_GITHUB_API_URL}&_t=${bust}`, timeoutMs)
+          .then((raw) => {
+            const s = parseAndTag(raw, true);
+            if (typeof onResult === "function") onResult(s);
+            return s;
+          });
 
-        return Promise.any(tasks);
+        const settled = await Promise.allSettled([rawP, apiP]);
+        const ok = settled.filter((r) => r.status === "fulfilled" && r.value).map((r) => r.value);
+        if (!ok.length) return null;
+        ok.sort((a, b) => getPortQcDataTimeMs(b) - getPortQcDataTimeMs(a));
+        return ok[0];
       }
 
-      // Canal 2 : Course par vagues contrôlées directement sur portquebec.ca (et pont HTTPS natif sans CORS dans l'APK Android)
+      // Archive locale de tout dernier recours (uniquement si GitHub ET Direct Port QC ont échoué et sans cache live)
+      async function fetchOfflineLocalSnapshot(timeoutMs = 3500) {
+        if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return null;
+        try {
+          const raw = await fetchCorsSafeText(`./live-vessels-86-87.json?_t=${Date.now()}`, timeoutMs);
+          const snap = JSON.parse(raw);
+          if (!snap || !snap.berth86 || !snap.berth87) return null;
+          snap.source = "live_portqc";
+          snap.syncChannel = snap.syncChannel || "local_offline_seed";
+          return snap;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Canal 2 : Lecture directe Port de Québec (pont HTTPS natif dans l'APK Android, passerelles sans cache puis secours navigateur)
       async function fetchDirectPortQcLive(timeoutMs = 8000) {
         const bust = Math.floor(Date.now() / 60000);
         const frBust = `${PORTQC_SCHEDULE_URL}?_t=${bust}`;
@@ -52325,7 +52724,7 @@
         if (window.__IS_ANDROID_APK || window.AndroidGyroBridge) {
           try {
             const apkTxt = await fetchCorsSafeText(`https://appassets.androidplatform.net/api/portqc-live?_t=${bust}`, timeoutMs);
-            const apkParsed = parsePortQuebecSchedule(apkTxt, "apk_direct_portqc");
+            const apkParsed = parsePortQuebecSchedule(apkTxt, "direct_portqc");
             if (apkParsed && apkParsed.berth86 && apkParsed.berth87) {
               return apkParsed;
             }
@@ -52348,22 +52747,48 @@
           return await tryGatewayWave(
             [
               `https://api.allorigins.win/get?url=${encodeURIComponent(frBust)}`,
-              `https://r.jina.ai/${PORTQC_SCHEDULE_URL}`,
-              `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(PORTQC_SCHEDULE_URL)}`
+              `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(frBust)}`,
+              `https://corsproxy.io/?url=${encodeURIComponent(frBust)}`
             ],
             timeoutMs
           );
         } catch (e) {
           return await tryGatewayWave(
             [
-              `https://api.allorigins.win/get?url=${encodeURIComponent(enBust)}`,
+              `https://r.jina.ai/${PORTQC_SCHEDULE_URL}`,
               `https://r.jina.ai/${PORTQC_EN_SCHEDULE_URL}`,
-              `https://corsproxy.io/?url=${encodeURIComponent(PORTQC_SCHEDULE_URL)}`
+              `https://api.allorigins.win/get?url=${encodeURIComponent(enBust)}`
             ],
             timeoutMs
           );
         }
       }
+
+      // Canal 3 : AIS temps réel Open Waters (vérité terrain position/vitesse autour du Quai Valero)
+      async function fetchLiveAisSnapshot(timeoutMs = 6500) {
+        const bust = Math.floor(Date.now() / 30000);
+        const candidates = [];
+        if (window.__IS_ANDROID_APK || window.AndroidGyroBridge) {
+          candidates.push(`https://appassets.androidplatform.net/api/ais-live?_t=${bust}`);
+        }
+        candidates.push(`${OPENWATERS_AIS_URL}&_t=${bust}`);
+
+        for (const url of candidates) {
+          try {
+            const raw = await fetchCorsSafeText(url, timeoutMs);
+            const obj = JSON.parse(raw);
+            if (obj && obj.type === "FeatureCollection" && Array.isArray(obj.features)) {
+              const rec = { geojson: obj, fetchedAt: Date.now() };
+              window.latestAisSnapshot = rec;
+              return rec;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+      window.fetchLiveAisSnapshot = fetchLiveAisSnapshot;
+
+      let _lastPortQcFetchCompletedAt = 0;
 
       async function fetchLiveBerthVessels(manualTrigger = false) {
         if (portQcFetchInFlight && !manualTrigger) return;
@@ -52371,33 +52796,49 @@
         updateLiveVesselDOMBadges();
         renderPortQcModalBodyIfOpen();
 
-        let appliedDirect = false;
         try {
           const timeoutRelay = manualTrigger ? 10000 : 9000;
-          const timeoutDirect = manualTrigger ? 8500 : 7000;
+          const timeoutDirect = manualTrigger ? 8500 : 7500;
+          const timeoutAis = manualTrigger ? 7500 : 6500;
 
-          // Priorité immédiate au Canal 1 (Relais Cloud GitHub / JSON local : léger, fiable à 100%, < 300 ms)
-          const relaySnap = await fetchGithubRelaySnapshot(timeoutRelay).catch(() => null);
-          if (relaySnap && !appliedDirect) {
-            applyIncomingPortQcSnapshot(relaySnap, true);
-          }
+          // Exécution concurrente des 3 canaux : le plus récent (selon portUpdatedAtMs) gagne toujours !
+          const aisP = fetchLiveAisSnapshot(timeoutAis)
+            .then((aisRec) => {
+              if (aisRec) {
+                syncPortQcScheduleAndAutoTugs("snapshot");
+              }
+              return aisRec;
+            })
+            .catch(() => null);
 
-          // Canal 2 en arrière-plan (ou immédiat si le relais a échoué) pour capter une mise à jour minute par minute directe
-          const directPromise = fetchDirectPortQcLive(timeoutDirect)
+          const relayP = fetchGithubRelaySnapshot(timeoutRelay, (snap) => {
+            applyIncomingPortQcSnapshot(snap, true, "snapshot");
+          }).catch(() => null);
+
+          const directP = fetchDirectPortQcLive(timeoutDirect)
             .then((directSnap) => {
               if (directSnap) {
-                appliedDirect = true;
-                applyIncomingPortQcSnapshot(directSnap, true);
+                applyIncomingPortQcSnapshot(directSnap, true, "snapshot");
               }
               return directSnap;
             })
             .catch(() => null);
 
-          if (!relaySnap || manualTrigger) {
-            await directPromise;
+          const [relaySnap, directSnap] = await Promise.all([relayP, directP, aisP]);
+
+          if (
+            !relaySnap &&
+            !directSnap &&
+            (!window.rawPortVesselsSnapshot || window.rawPortVesselsSnapshot.source !== "live_portqc")
+          ) {
+            const offlineSnap = await fetchOfflineLocalSnapshot(3500);
+            if (offlineSnap) {
+              applyIncomingPortQcSnapshot(offlineSnap, false, "snapshot");
+            }
           }
         } finally {
           portQcFetchInFlight = false;
+          _lastPortQcFetchCompletedAt = Date.now();
           syncPortQcScheduleAndAutoTugs(!_hasHydratedInitialLivePortQc ? "initial_snapshot" : "snapshot");
         }
       }
@@ -52406,8 +52847,8 @@
       syncPortQcScheduleAndAutoTugs("initial_boot");
       fetchLiveBerthVessels(false);
       setInterval(() => {
-        fetchLiveBerthVessels(false);
-      }, 300000);
+        if (!document.hidden) fetchLiveBerthVessels(false);
+      }, 120000);
       // Veille temps réel à la seconde près (zéro GC tant que la prochaine échéance ETA/ETD n'est pas atteinte!)
       setInterval(() => {
         if (!window.rawPortVesselsSnapshot) return;
@@ -52419,13 +52860,21 @@
       setInterval(() => {
         if (window.rawPortVesselsSnapshot) {
           syncPortQcScheduleAndAutoTugs("periodic");
+          if (
+            !document.hidden &&
+            window._needPortQcRefreshReason &&
+            !portQcFetchInFlight &&
+            (Date.now() - _lastPortQcFetchCompletedAt) > 60000
+          ) {
+            fetchLiveBerthVessels(false);
+          }
         }
       }, 60000);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && window.livePortVessels) {
           if (window.rawPortVesselsSnapshot) syncPortQcScheduleAndAutoTugs("periodic");
           const ageMs = Date.now() - (window.livePortVessels.fetchedAt || 0);
-          if (ageMs > 120000) fetchLiveBerthVessels(false);
+          if (ageMs > 90000) fetchLiveBerthVessels(false);
         }
       });
 

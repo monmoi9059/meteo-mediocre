@@ -2,7 +2,7 @@ name: Sync Port de Québec Vessels (Postes 86 & 87)
 
 on:
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
     branches:
