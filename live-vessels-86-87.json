@@ -2,13 +2,47 @@
   "version": 4,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "lundi 21 décembre 2026 à 20:00",
-  "portUpdatedAtIso": "2026-12-22T01:00:00.000Z",
-  "portUpdatedAtMs": 1797901200000,
-  "updatedAtIso": "2026-12-22T01:01:51.160Z",
-  "fetchedAt": 1797901311160,
+  "portUpdatedLabel": "lundi 21 décembre 2026 à 20:15",
+  "portUpdatedAtIso": "2026-12-22T01:15:00.000Z",
+  "portUpdatedAtMs": 1797902100000,
+  "updatedAtIso": "2026-12-22T01:21:10.494Z",
+  "fetchedAt": 1797902470494,
   "totalPortRows": 45,
-  "otherValeroTankers": [],
+  "otherValeroTankers": [
+    {
+      "berth": "103",
+      "name": "ACADIA DESGAGNES",
+      "flag": "CA",
+      "loa": 120,
+      "etd": "24 déc. 00:00",
+      "eta": "",
+      "isExpected": false,
+      "agent": "DESG",
+      "cargo": "Services portuaires"
+    },
+    {
+      "berth": "103",
+      "name": "GAIA DESGAGNES",
+      "flag": "CA",
+      "loa": 150,
+      "etd": "",
+      "eta": "24 déc. 18:00",
+      "isExpected": true,
+      "agent": "PETRO",
+      "cargo": "En attente"
+    },
+    {
+      "berth": "51",
+      "name": "ROSSI A. DESGAGNES",
+      "flag": "CA",
+      "loa": 135,
+      "etd": "",
+      "eta": "25 déc. 01:30",
+      "isExpected": true,
+      "agent": "PETRO",
+      "cargo": "Vrac liquide"
+    }
+  ],
   "berth86": {
     "berth": "86",
     "occupied": false,
@@ -199,7 +233,7 @@
     "available": true,
     "activeCoverage": false,
     "activeHarbourVessels": 0,
-    "fetchedAt": 1797901312212,
+    "fetchedAt": 1797902471565,
     "nearbyTankers": []
   }
 }
