@@ -979,11 +979,15 @@ export function classifyAisSnapshotForValero(aisGeoJson, portQcPayload, nowMs = 
 
     if (inValeroGeofence && isMoored && ageMs <= 8 * 3600 * 1000) {
       let targetBerth = null;
-      if (sched && (sched.berth === "87" ? proj.crossM <= 55 : proj.crossM >= -55)) {
-        targetBerth = sched.berth;
-      } else if (proj.crossM < -5) {
+      if (proj.crossM < -12) {
         targetBerth = "87";
-      } else if (proj.crossM > 5) {
+      } else if (proj.crossM > 12) {
+        targetBerth = "86";
+      } else if (sched) {
+        targetBerth = sched.berth;
+      } else if (proj.crossM < 0) {
+        targetBerth = "87";
+      } else if (proj.crossM > 0) {
         targetBerth = "86";
       } else if (length >= 210) {
         targetBerth = "87";
@@ -1046,7 +1050,15 @@ export function classifyAisSnapshotForValero(aisGeoJson, portQcPayload, nowMs = 
       return b.seenMs - a.seenMs;
     });
     const [s1, s2] = sorted;
-    if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
+    if (Math.abs(s1.crossM - s2.crossM) > 10) {
+      if (s1.crossM <= s2.crossM) {
+        ais87 = s1;
+        ais86 = s2;
+      } else {
+        ais87 = s2;
+        ais86 = s1;
+      }
+    } else if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
       ais86 = s1;
       ais87 = s2;
     } else if (s2.schedBerth === "86" && s1.schedBerth !== "86") {
@@ -1333,29 +1345,71 @@ async function main() {
     process.exit(1);
   }
 
-  // Enrichissement non-bloquant par AIS temps réel (Open Waters AIS)
-  const aisCandidates = [OPENWATERS_AIS_URL, OPENWATERS_AIS_FALLBACK_URL];
-  let aisMerged = false;
-  let lastAisErr = null;
-  for (const aisUrl of aisCandidates) {
-    try {
-      const aisTxt = await fetchUrlText(aisUrl, 10000, {
+  // Enrichissement non-bloquant par AIS temps réel (flux personnalisé optionnel + Open Waters AIS)
+  const customAisUrl = (process.env.CUSTOM_AIS_GEOJSON_URL || "").trim();
+  const customAisToken = (process.env.CUSTOM_AIS_AUTH_TOKEN || "").trim();
+  const aisCandidates = [];
+  if (customAisUrl) {
+    aisCandidates.push({
+      url: customAisUrl,
+      label: "AIS personnalisé",
+      headers: {
+        "User-Agent": OPENWATERS_USER_AGENT,
+        "Accept": "application/geo+json, application/json",
+        ...(customAisToken ? { "Authorization": `Bearer ${customAisToken}` } : {})
+      }
+    });
+  }
+  aisCandidates.push(
+    {
+      url: OPENWATERS_AIS_URL,
+      label: "Open Waters AIS",
+      headers: {
         "User-Agent": OPENWATERS_USER_AGENT,
         "Accept": "application/geo+json, application/json"
-      });
+      }
+    },
+    {
+      url: OPENWATERS_AIS_FALLBACK_URL,
+      label: "Open Waters AIS (fallback)",
+      headers: {
+        "User-Agent": OPENWATERS_USER_AGENT,
+        "Accept": "application/geo+json, application/json"
+      }
+    }
+  );
+  let bestAisGeoJson = null;
+  let bestAisSourceLabel = "";
+  let bestAisUrl = "";
+  let lastAisErr = null;
+  for (const cand of aisCandidates) {
+    try {
+      const aisTxt = await fetchUrlText(cand.url, 10000, cand.headers);
       const aisGeoJson = JSON.parse(aisTxt);
       if (aisGeoJson && Array.isArray(aisGeoJson.features)) {
-        parsed = fusePortQcWithAis(parsed, aisGeoJson, Date.now());
-        console.log(`[OK] Open Waters AIS fusionné depuis ${aisUrl} (${parsed.aisMeta.activeHarbourVessels} navires actifs, coverage=${parsed.aisMeta.activeCoverage})`);
-        aisMerged = true;
-        break;
+        if (!bestAisGeoJson) {
+          bestAisGeoJson = aisGeoJson;
+          bestAisSourceLabel = cand.label;
+          bestAisUrl = cand.url;
+        }
+        if (aisGeoJson.features.length > 0) {
+          bestAisGeoJson = aisGeoJson;
+          bestAisSourceLabel = cand.label;
+          bestAisUrl = cand.url;
+          break;
+        }
       }
     } catch (err) {
       lastAisErr = err;
+      console.warn(`[WARN] Échec lecture ${cand.label}: ${err.message}`);
     }
   }
-  if (!aisMerged && lastAisErr) {
-    console.warn(`[WARN] AIS Open Waters indisponible (non-bloquant): ${lastAisErr.message}`);
+  if (bestAisGeoJson) {
+    parsed = fusePortQcWithAis(parsed, bestAisGeoJson, Date.now());
+    const logTarget = bestAisUrl === customAisUrl ? bestAisSourceLabel : bestAisUrl;
+    console.log(`[OK] ${bestAisSourceLabel} fusionné depuis ${logTarget} (${parsed.aisMeta.activeHarbourVessels} navires actifs, coverage=${parsed.aisMeta.activeCoverage})`);
+  } else if (lastAisErr) {
+    console.warn(`[WARN] AIS indisponible (non-bloquant): ${lastAisErr.message}`);
   }
 
   let prevJson = null;

@@ -90,13 +90,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v3.0-android"
-          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v4.0 — Navires à quai vérifiés par AIS + Port QC)\n\n- **Fusion AIS temps réel (Open Waters AIS) + Port de Québec** : vérification directe des navires amarrés aux Postes 86 & 87 (position, vitesse, distance), suppression des navires réellement partis et détection d\'arrivée avant la mise à jour de l\'horaire.\n- **Fin des faux navires à quai** : en mode temps réel, un navire dont l\'ETA est dépassée n\'est plus affiché à quai automatiquement pendant 18 h, et un navire confirmé à quai n\'est plus retiré si son ETD est dépassée (mention « Dép. retardé »).\n- **APK Android réparé** : pont natif vers la vraie page horaire du Port de Québec (FR/EN) et relais AIS natif `/api/ais-live` ; l\'archive locale figée n\'écrase plus les données en direct.\n- **Protection anti-cache** : comparaison par date officielle du Port de Québec (`portUpdatedAtMs`), pastilles de fiabilité honnêtes (`AIS+PORT`, `AIS LIVE`, `LIVE`, `ANCIEN`, `MANUEL`, `SYNCHRO`) et synchro toutes les 15 min.\n\nRappel v3.9 : nouveau style visuel (Cinéma / Aquarelle / Heure dorée / Original), textures falaise/forêt améliorées et pack bâtiments réels.\nRappel v3.8 : calculateurs sans valeurs pré-remplies, 3D plus fluide & réaliste.'
+          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v4.1 — Correction inversion AIS 86/87 & contrôles quai 1 clic)\n\n- **Correction priorité GPS AIS vs horaire Port QC** : la position physique réelle (`crossM` face NW Poste 87 vs face SE Poste 86) prévaut désormais toujours sur le poste prédit par le Port de Québec, même en cas de désambiguïsation à deux navires.\n- **Carte MarineTraffic centrée sur Valero 86 & 87** : zoom `15` sur le quai (`46.7818, -71.2100`) pour visualiser immédiatement les navires amarrés sans dézoomer ni déplacer la carte.\n- **Transparence couverture AIS Québec** : indicateur clair et avertissement lorsque Open Waters AIS n\'a aucun récepteur VHF actif à Québec (0 navire capté).\n- **Contrôles opérateur 1 clic** : boutons `+86`, `+87` sur les navires attendus et bouton `⇄ Inverser 86 ↔ 87` dans la modale Navires en direct.\n\nRappel v4.0 : fusion AIS temps réel + Port de Québec, pont natif Android réparé et protection anti-cache.\nRappel v3.9 : nouveau style visuel, textures améliorées et pack bâtiments réels.'
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" StRomuald-Terminal-Android.apk --clobber
-            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v4.0)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v4.1)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" StRomuald-Terminal-Android.apk \
-              --title "Terminal St-Romuald 360° — Android APK (v4.0)" \
+              --title "Terminal St-Romuald 360° — Android APK (v4.1)" \
               --notes "$NOTES" \
               --latest
           fi

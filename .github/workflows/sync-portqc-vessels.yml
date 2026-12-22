@@ -34,6 +34,9 @@ jobs:
           node-version: "22"
 
       - name: Fetch live Port de Québec schedule (Postes 86 & 87)
+        env:
+          CUSTOM_AIS_GEOJSON_URL: ${{ secrets.CUSTOM_AIS_GEOJSON_URL }}
+          CUSTOM_AIS_AUTH_TOKEN: ${{ secrets.CUSTOM_AIS_AUTH_TOKEN }}
         run: node scripts/sync-portqc-vessels.mjs --force
 
       - name: Commit and push updated vessel snapshot
