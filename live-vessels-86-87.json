@@ -1,10 +1,12 @@
 {
-  "version": 3,
+  "version": 4,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "lundi 21 décembre 2026 à 17:45",
-  "updatedAtIso": "2026-12-21T22:50:25.547Z",
-  "fetchedAt": 1797893425547,
+  "portUpdatedLabel": "lundi 21 décembre 2026 à 19:45",
+  "portUpdatedAtIso": "2026-12-22T00:45:00.000Z",
+  "portUpdatedAtMs": 1797900300000,
+  "updatedAtIso": "2026-12-22T00:46:27.906Z",
+  "fetchedAt": 1797900387906,
   "totalPortRows": 45,
   "otherValeroTankers": [],
   "berth86": {
@@ -25,7 +27,7 @@
     "agent": "OT",
     "origin": "CA MTR",
     "dest": "US BOS",
-    "opCode": "",
+    "opCode": "C",
     "operation": "Vrac liquide",
     "cargo": "Vrac liquide",
     "expected": {
@@ -46,7 +48,7 @@
       "agent": "OT",
       "origin": "CA MTR",
       "dest": "US BOS",
-      "opCode": "",
+      "opCode": "C",
       "operation": "Vrac liquide",
       "cargo": "Vrac liquide"
     },
@@ -69,7 +71,7 @@
         "agent": "OT",
         "origin": "CA MTR",
         "dest": "US BOS",
-        "opCode": "",
+        "opCode": "C",
         "operation": "Vrac liquide",
         "cargo": "Vrac liquide"
       },
@@ -91,7 +93,7 @@
         "agent": "PETRO",
         "origin": "CA MTR",
         "dest": "CA MTR",
-        "opCode": "",
+        "opCode": "C",
         "operation": "Vrac liquide",
         "cargo": "Vrac liquide"
       },
@@ -113,11 +115,14 @@
         "agent": "MCKE",
         "origin": "CA SYD",
         "dest": "CA SYD",
-        "opCode": "",
+        "opCode": "C",
         "operation": "Déchargement",
         "cargo": "Déchargement"
       }
-    ]
+    ],
+    "aisDeparted": false,
+    "aisVerified": false,
+    "verificationSource": "portqc"
   },
   "berth87": {
     "berth": "87",
@@ -137,7 +142,7 @@
     "agent": "PETRO",
     "origin": "CA MTR",
     "dest": "CA MTR",
-    "opCode": "",
+    "opCode": "C",
     "operation": "Vrac liquide",
     "cargo": "Vrac liquide",
     "expected": {
@@ -158,7 +163,7 @@
       "agent": "PETRO",
       "origin": "CA MTR",
       "dest": "CA MTR",
-      "opCode": "",
+      "opCode": "C",
       "operation": "Vrac liquide",
       "cargo": "Vrac liquide"
     },
@@ -181,10 +186,20 @@
         "agent": "PETRO",
         "origin": "CA MTR",
         "dest": "CA MTR",
-        "opCode": "",
+        "opCode": "C",
         "operation": "Vrac liquide",
         "cargo": "Vrac liquide"
       }
-    ]
+    ],
+    "aisDeparted": false,
+    "aisVerified": false,
+    "verificationSource": "portqc"
+  },
+  "aisMeta": {
+    "available": true,
+    "activeCoverage": false,
+    "activeHarbourVessels": 0,
+    "fetchedAt": 1797900388876,
+    "nearbyTankers": []
   }
 }
