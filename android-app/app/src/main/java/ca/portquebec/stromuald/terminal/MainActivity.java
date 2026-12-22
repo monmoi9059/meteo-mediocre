@@ -48,7 +48,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private static final String APP_ENTRY_URL = "https://appassets.androidplatform.net/assets/index.html";
     private static final String PORTQC_LIVE_URL_FR = "https://www.portquebec.ca/affaires-et-operations/horaire-des-navires/";
     private static final String PORTQC_LIVE_URL_EN = "https://www.portquebec.ca/en/business-and-operations/ship-schedule/";
-    private static final String OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=2h&kind=vessel";
+    private static final String OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h&kind=vessel";
+    private static final String OPENWATERS_AIS_FALLBACK_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h";
     private static final String OPENWATERS_USER_AGENT = "StRomualdTerminal360/4.0 (https://github.com/monmoi9059/meteo-mediocre)";
 
     private WebView webView;
@@ -231,40 +232,46 @@ public class MainActivity extends Activity implements SensorEventListener {
         Map<String, String> headers = new HashMap<>();
         headers.put("Access-Control-Allow-Origin", "*");
         headers.put("Cache-Control", "no-store");
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(OPENWATERS_AIS_URL);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setInstanceFollowRedirects(true);
-            conn.setConnectTimeout(7000);
-            conn.setReadTimeout(7000);
-            conn.setRequestProperty("User-Agent", OPENWATERS_USER_AGENT);
-            conn.setRequestProperty("Accept", "application/geo+json, application/json");
-            conn.setRequestProperty("Cache-Control", "no-cache");
-            int status = conn.getResponseCode();
-            if (status >= 200 && status < 300) {
-                InputStream in = conn.getInputStream();
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) != -1) {
-                    bos.write(buf, 0, n);
+        String[] urls = new String[]{OPENWATERS_AIS_URL, OPENWATERS_AIS_FALLBACK_URL};
+        for (String targetUrl : urls) {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(targetUrl);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(7000);
+                conn.setReadTimeout(7000);
+                conn.setRequestProperty("User-Agent", OPENWATERS_USER_AGENT);
+                conn.setRequestProperty("Accept", "application/geo+json, application/json");
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                int status = conn.getResponseCode();
+                if (status >= 200 && status < 300) {
+                    InputStream in = conn.getInputStream();
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        bos.write(buf, 0, n);
+                    }
+                    in.close();
+                    byte[] payload = bos.toByteArray();
+                    if (payload.length > 2) {
+                        return new WebResourceResponse(
+                                "application/json",
+                                "UTF-8",
+                                200,
+                                "OK",
+                                headers,
+                                new ByteArrayInputStream(payload)
+                        );
+                    }
                 }
-                in.close();
-                return new WebResourceResponse(
-                        "application/json",
-                        "UTF-8",
-                        200,
-                        "OK",
-                        headers,
-                        new ByteArrayInputStream(bos.toByteArray())
-                );
-            }
-        } catch (Exception ignored) {
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
             }
         }
         return new WebResourceResponse(

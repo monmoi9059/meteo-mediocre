@@ -34,7 +34,7 @@ jobs:
           node-version: "22"
 
       - name: Fetch live Port de Québec schedule (Postes 86 & 87)
-        run: node scripts/sync-portqc-vessels.mjs --force${{ github.ref != 'refs/heads/main' && ' --diag' || '' }}
+        run: node scripts/sync-portqc-vessels.mjs --force
 
       - name: Commit and push updated vessel snapshot
         if: github.ref == 'refs/heads/main'

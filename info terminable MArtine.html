@@ -55425,7 +55425,8 @@
       const VALERO_WHARF_LAT = 46.78183;
       const VALERO_WHARF_LON = -71.21000;
       const VALERO_AXIS_DEG = 38;
-      const OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=2h&kind=vessel";
+      const OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h&kind=vessel";
+      const OPENWATERS_AIS_FALLBACK_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h";
       window.latestAisSnapshot = window.latestAisSnapshot || null;
 
       function projectToValeroLocalMeters(lat, lon) {
@@ -55442,23 +55443,44 @@
       function normalizeVesselNameKey(name) {
         let s = stripDiacriticsSimple(String(name || "")).toUpperCase().trim();
         if (!s) return "";
+        s = s.replace(/^(?:M\s*\/\s*[TV]|M[TV]|T\s*\/\s*V|TV)\s+/i, "");
         s = s.replace(/\s*-\s*[A-Z0-9]{0,6}\s*$/, "");
         s = s.replace(/\s+(?=[A-Z0-9]{5,8}$)[A-Z0-9]*\d[A-Z0-9]*$/, "");
         s = s.replace(/[^A-Z0-9]+/g, " ").trim();
         return s;
       }
 
-      function isCommercialTankerOrScheduled(feat, scheduledNameKeys) {
+      function isLikelyServiceVesselName(name) {
+        const u = stripDiacriticsSimple(String(name || "")).toUpperCase();
+        if (!u) return false;
+        return /\b(?:OCEAN\s+[A-Z]+|TUG|REMORQ|PILOT|TRAVERSIER|LOMER\s+GOUIN|ALPHONSE\s+DESJARDINS|FELIX\s+ANTOINE|DIDACE|NGCC|CCGS|PIERRE\s+RADISSON|RADISSON|SIMEC|ECRC|CARILLONS|JMC\s+\d+|OMNI\s+ATLAS|GRUE\s+DES\s+ILES|POSEIDON)\b/.test(u);
+      }
+
+      function isCommercialTankerOrScheduled(feat, scheduledNameKeys, inTightWharfZone = false) {
         const props = (feat && feat.properties) || {};
         const key = normalizeVesselNameKey(props.name);
         if (key && scheduledNameKeys && scheduledNameKeys.has(key)) return true;
-        const type = Number(props.type);
+        if (isLikelyServiceVesselName(props.name)) return false;
+        const type = (props.type !== undefined && props.type !== null && props.type !== "") ? Number(props.type) : NaN;
         const length = Number(props.length) || 0;
-        if (type === 31 || type === 32 || type === 50 || type === 52 || (type >= 60 && type <= 69)) {
+        if (
+          type === 30 ||
+          type === 31 ||
+          type === 32 ||
+          type === 33 ||
+          type === 36 ||
+          type === 37 ||
+          (type >= 50 && type <= 55) ||
+          (type >= 60 && type <= 69)
+        ) {
           return false;
         }
+        if (length > 0 && length < 65) return false;
         if (type >= 80 && type <= 89) return true;
-        if (length >= 75) return true;
+        if (length >= 65) return true;
+        if (inTightWharfZone && (isNaN(type) || type === 0 || (type >= 70 && type <= 79) || type >= 90)) {
+          return true;
+        }
         return false;
       }
 
@@ -55486,6 +55508,7 @@
 
         let activeHarbourVessels = 0;
         const mooredCandidates = { "86": [], "87": [] };
+        const allMooredByKey = new Map();
         const nearbyTankers = [];
         const vesselsByNameKey = new Map();
 
@@ -55500,7 +55523,7 @@
           const seenMs = props.seen ? Date.parse(props.seen) : NaN;
           const ageMs = !isNaN(seenMs) ? (nowMs - seenMs) : Infinity;
 
-          if (ageMs <= 20 * 60 * 1000) activeHarbourVessels++;
+          if (ageMs <= 30 * 60 * 1000) activeHarbourVessels++;
 
           const proj = projectToValeroLocalMeters(lat, lon);
           const nameKey = normalizeVesselNameKey(props.name);
@@ -55531,7 +55554,10 @@
             }
           }
 
-          if (!isCommercialTankerOrScheduled(feat, scheduledNameKeys)) continue;
+          const inValeroGeofence = Math.abs(proj.alongM) <= 360 && Math.abs(proj.crossM) <= 160;
+          const isMoored = (sog === undefined || !Number.isFinite(sog) || sog <= 0.8 || navStatus === 5);
+
+          if (!isCommercialTankerOrScheduled(feat, scheduledNameKeys, inValeroGeofence && isMoored)) continue;
 
           const sched = nameKey ? scheduledNameKeys.get(nameKey) : null;
           if (proj.distM <= 25000 && ageMs <= 30 * 60 * 1000) {
@@ -55550,8 +55576,7 @@
             });
           }
 
-          const isMoored = (sog === undefined || !Number.isFinite(sog) || sog <= 0.8 || navStatus === 5);
-          if (Math.abs(proj.alongM) <= 240 && Math.abs(proj.crossM) <= 120 && isMoored && ageMs <= 45 * 60 * 1000) {
+          if (inValeroGeofence && isMoored && ageMs <= 8 * 3600 * 1000) {
             let targetBerth = null;
             if (sched && (sched.berth === "87" ? proj.crossM <= 55 : proj.crossM >= -55)) {
               targetBerth = sched.berth;
@@ -55565,7 +55590,7 @@
               targetBerth = "86";
             }
 
-            mooredCandidates[targetBerth].push({
+            const candidate = {
               name: String(props.name || (props.mmsi ? "MMSI " + props.mmsi : "NAVIRE AIS")).trim().toUpperCase(),
               nameKey,
               mmsi: props.mmsi || null,
@@ -55583,9 +55608,22 @@
               nav_status: Number.isFinite(navStatus) ? navStatus : null,
               seen: props.seen || null,
               seenMs: !isNaN(seenMs) ? seenMs : 0,
-              source: props.source || "openwaters_ais"
-            });
+              source: props.source || "openwaters_ais",
+              schedBerth: sched ? sched.berth : null,
+              targetBerth
+            };
+
+            const dedupeKey = props.mmsi ? String(props.mmsi) : (nameKey || (lat.toFixed(5) + "," + lon.toFixed(5)));
+            const prevCand = allMooredByKey.get(dedupeKey);
+            if (!prevCand || candidate.seenMs >= prevCand.seenMs) {
+              allMooredByKey.set(dedupeKey, candidate);
+            }
           }
+        }
+
+        const allMoored = Array.from(allMooredByKey.values());
+        for (let j = 0; j < allMoored.length; j++) {
+          mooredCandidates[allMoored[j].targetBerth].push(allMoored[j]);
         }
 
         const pickBestMoored = (arr) => {
@@ -55597,6 +55635,37 @@
           return arr[0];
         };
 
+        let ais86 = pickBestMoored(mooredCandidates["86"]);
+        let ais87 = pickBestMoored(mooredCandidates["87"]);
+
+        if (allMoored.length >= 2 && (!ais86 || !ais87)) {
+          const sorted = allMoored.slice().sort((a, b) => {
+            if (Math.abs(a.distM - b.distM) > 15) return a.distM - b.distM;
+            return b.seenMs - a.seenMs;
+          });
+          const s1 = sorted[0];
+          const s2 = sorted[1];
+          if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
+            ais86 = s1;
+            ais87 = s2;
+          } else if (s2.schedBerth === "86" && s1.schedBerth !== "86") {
+            ais86 = s2;
+            ais87 = s1;
+          } else if (s1.schedBerth === "87" && s2.schedBerth !== "87") {
+            ais87 = s1;
+            ais86 = s2;
+          } else if (s2.schedBerth === "87" && s1.schedBerth !== "87") {
+            ais87 = s2;
+            ais86 = s1;
+          } else if (s1.crossM <= s2.crossM) {
+            ais87 = s1;
+            ais86 = s2;
+          } else {
+            ais87 = s2;
+            ais86 = s1;
+          }
+        }
+
         nearbyTankers.sort((a, b) => a.distKm - b.distKm);
 
         return {
@@ -55604,8 +55673,8 @@
           activeCoverage: activeHarbourVessels >= 3,
           activeHarbourVessels,
           aisBerth: {
-            "86": pickBestMoored(mooredCandidates["86"]),
-            "87": pickBestMoored(mooredCandidates["87"])
+            "86": ais86,
+            "87": ais87
           },
           nearbyTankers,
           vesselsByNameKey
@@ -56962,7 +57031,8 @@
         if (window.__IS_ANDROID_APK || window.AndroidGyroBridge) {
           candidates.push(`https://appassets.androidplatform.net/api/ais-live?_t=${bust}`);
         }
-        candidates.push(`${OPENWATERS_AIS_URL}&_t=${bust}`);
+        candidates.push(OPENWATERS_AIS_URL);
+        candidates.push(OPENWATERS_AIS_FALLBACK_URL);
 
         for (const url of candidates) {
           try {
