@@ -578,19 +578,30 @@ export function parsePortQuebecScheduleUniversal(rawText, refNowMs = Date.now())
     if (!parsed || parsed.isHeader) return;
     if (parsed.isPortRow) totalPortRows++;
 
-    // Suivre aussi les pétroliers Desgagnés/Valero momentanément aux postes 50-53 (ex: PAUL A. DESGAGNES au Poste 50)
-    if (!isExpected && ["50", "51", "52", "53"].includes(parsed.berthCode)) {
-      const opU = stripDiacriticsSimple(parsed.cargo || "").toUpperCase();
-      if (opU.includes("LIQUID") || parsed.agent === "PETRO" || parsed.agent === "OT" || parsed.name.includes("DESGAGNES")) {
-        otherValeroTankers.push({
-          berth: parsed.berthCode,
-          name: parsed.name,
-          flag: parsed.flag,
-          loa: parsed.loaNum || 135,
-          etd: parsed.etd,
-          agent: parsed.agent,
-          cargo: parsed.cargo
-        });
+    // Suivre aussi les pétroliers Desgagnés/Valero/Algoma aux autres postes du port (à quai ou attendus, ex: Poste 50/51/103)
+    if ((!parsed.targets || !parsed.targets.length) && parsed.berthCode && !isLikelyServiceVesselName(parsed.name)) {
+      if (!(Number.isFinite(parsed.loaNum) && parsed.loaNum < 85)) {
+        const opU = stripDiacriticsSimple(parsed.cargo || "").toUpperCase();
+        if (opU.includes("LIQUID") || parsed.agent === "PETRO" || parsed.agent === "OT" || /\b(DESGAGNES|ALGO|HAFNIA|IRVING|VALERO)\b/i.test(parsed.name)) {
+          const entryKey = normalizeVesselNameKey(parsed.name);
+          const candidate = {
+            berth: parsed.berthCode,
+            name: parsed.name,
+            flag: parsed.flag,
+            loa: Number.isFinite(parsed.loaNum) ? parsed.loaNum : 135,
+            etd: parsed.etd || "",
+            eta: parsed.eta || "",
+            isExpected: Boolean(isExpected),
+            agent: parsed.agent || "",
+            cargo: parsed.cargo || "Vrac liquide"
+          };
+          const existIdx = otherValeroTankers.findIndex((o) => normalizeVesselNameKey(o.name) === entryKey);
+          if (existIdx < 0) {
+            otherValeroTankers.push(candidate);
+          } else if (otherValeroTankers[existIdx].isExpected && !candidate.isExpected) {
+            otherValeroTankers[existIdx] = candidate;
+          }
+        }
       }
     }
 
@@ -798,6 +809,13 @@ export function parsePortQuebecScheduleUniversal(rawText, refNowMs = Date.now())
     };
   };
 
+  const berth86 = buildBerthPayload("86");
+  const berth87 = buildBerthPayload("87");
+  const occupiedKeys = new Set();
+  if (berth86.occupied && berth86.name) occupiedKeys.add(normalizeVesselNameKey(berth86.name));
+  if (berth87.occupied && berth87.name) occupiedKeys.add(normalizeVesselNameKey(berth87.name));
+  const filteredOtherTankers = otherValeroTankers.filter((o) => !occupiedKeys.has(normalizeVesselNameKey(o.name)));
+
   return {
     version: 4,
     source: "live_portqc",
@@ -808,9 +826,9 @@ export function parsePortQuebecScheduleUniversal(rawText, refNowMs = Date.now())
     updatedAtIso: new Date(refNowMs).toISOString(),
     fetchedAt: refNowMs,
     totalPortRows,
-    otherValeroTankers,
-    berth86: buildBerthPayload("86"),
-    berth87: buildBerthPayload("87")
+    otherValeroTankers: filteredOtherTankers,
+    berth86,
+    berth87
   };
 }
 
@@ -1311,7 +1329,7 @@ function stableScheduleFingerprint(payload) {
       verificationSource: payload.berth87?.verificationSource || "",
       upcoming: (payload.berth87?.upcoming || []).map((u) => `${u.name}|${u.eta}|${u.resNo}`)
     },
-    other: (payload.otherValeroTankers || []).map((o) => `${o.berth}|${o.name}|${o.etd}`)
+    other: (payload.otherValeroTankers || []).map((o) => `${o.berth}|${o.name}|${o.etd || ""}|${o.eta || ""}|${o.isExpected ? "E" : "P"}`)
   });
 }
 

@@ -55184,18 +55184,29 @@
           if (!parsed || parsed.isHeader) return;
           if (parsed.isPortRow) totalPortRows++;
 
-          if (!isExpected && ["50", "51", "52", "53"].includes(parsed.berthCode)) {
-            const opU = stripDiacriticsSimple(parsed.cargo || "").toUpperCase();
-            if (opU.includes("LIQUID") || parsed.agent === "PETRO" || parsed.agent === "OT" || parsed.name.includes("DESGAGNES")) {
-              otherValeroTankers.push({
-                berth: parsed.berthCode,
-                name: parsed.name,
-                flag: parsed.flag,
-                loa: parsed.loaNum || 135,
-                etd: parsed.etd,
-                agent: parsed.agent,
-                cargo: parsed.cargo
-              });
+          if ((!parsed.targets || !parsed.targets.length) && parsed.berthCode && !isLikelyServiceVesselName(parsed.name)) {
+            if (!(Number.isFinite(parsed.loaNum) && parsed.loaNum < 85)) {
+              const opU = stripDiacriticsSimple(parsed.cargo || "").toUpperCase();
+              if (opU.includes("LIQUID") || parsed.agent === "PETRO" || parsed.agent === "OT" || /\b(DESGAGNES|ALGO|HAFNIA|IRVING|VALERO)\b/i.test(parsed.name)) {
+                const entryKey = normalizeVesselNameKey(parsed.name);
+                const candidate = {
+                  berth: parsed.berthCode,
+                  name: parsed.name,
+                  flag: parsed.flag,
+                  loa: Number.isFinite(parsed.loaNum) ? parsed.loaNum : 135,
+                  etd: parsed.etd || "",
+                  eta: parsed.eta || "",
+                  isExpected: Boolean(isExpected),
+                  agent: parsed.agent || "",
+                  cargo: parsed.cargo || "Vrac liquide"
+                };
+                const existIdx = otherValeroTankers.findIndex((o) => normalizeVesselNameKey(o.name) === entryKey);
+                if (existIdx < 0) {
+                  otherValeroTankers.push(candidate);
+                } else if (otherValeroTankers[existIdx].isExpected && !candidate.isExpected) {
+                  otherValeroTankers[existIdx] = candidate;
+                }
+              }
             }
           }
 
@@ -55402,6 +55413,13 @@
           };
         };
 
+        const berth86 = buildBerthState("86");
+        const berth87 = buildBerthState("87");
+        const occupiedKeys = new Set();
+        if (berth86.occupied && berth86.name) occupiedKeys.add(normalizeVesselNameKey(berth86.name));
+        if (berth87.occupied && berth87.name) occupiedKeys.add(normalizeVesselNameKey(berth87.name));
+        const filteredOtherTankers = otherValeroTankers.filter((o) => !occupiedKeys.has(normalizeVesselNameKey(o.name)));
+
         return {
           version: 4,
           source: "live_portqc",
@@ -55412,9 +55430,9 @@
           updatedAtIso: new Date(refNowMs).toISOString(),
           fetchedAt: refNowMs,
           totalPortRows,
-          otherValeroTankers,
-          berth86: buildBerthState("86"),
-          berth87: buildBerthState("87")
+          otherValeroTankers: filteredOtherTankers,
+          berth86,
+          berth87
         };
       }
       window.parsePortQuebecSchedule = parsePortQuebecSchedule;
@@ -56462,22 +56480,62 @@
           ? "#10b981"
           : (aisMetaNow && aisMetaNow.available ? "#f59e0b" : "var(--text-muted)");
         const aisCoverageWarnHtml = (aisMetaNow && aisMetaNow.available && !aisActive)
-          ? `<div id="portqc-ais-inactive-warn" style="padding:0.42rem 0.55rem;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);font-size:0.65rem;color:var(--text);">` +
-              `\u26A0\uFE0F <strong>Couverture AIS gratuite (Open Waters) inactive \u00e0 Qu\u00e9bec (0 navire capt\u00e9)</strong> : l'horaire public du Port de Qu\u00e9bec peut omettre ou inverser les Postes priv\u00e9s Valero 86 &amp; 87. V\u00e9rifiez sur la carte MarineTraffic int\u00e9gr\u00e9e ou mettez un navire \u00e0 quai en 1 clic ci-dessous.` +
+          ? `<div id="portqc-ais-inactive-warn" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.35rem;padding:0.42rem 0.55rem;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);font-size:0.65rem;color:var(--text);">` +
+              `<span style="flex:1;min-width:210px;">\u26A0\uFE0F <strong>Couverture AIS gratuite (Open Waters) inactive \u00e0 Qu\u00e9bec (0 navire capt\u00e9)</strong> : l'horaire public du Port de Qu\u00e9bec peut omettre ou inverser les Postes priv\u00e9s Valero 86 &amp; 87.</span>` +
+              `<button type="button" id="portqc-open-mt-btn" class="theme-toggle" style="font-size:0.6rem;padding:0.16rem 0.45rem;border-color:#38bdf8;color:#38bdf8;flex-shrink:0;">\uD83D\uDDFA\uFE0F Voir MarineTraffic (86/87)</button>` +
             `</div>`
           : "";
         const fetchedStr = pv.fetchedAt
           ? new Date(pv.fetchedAt).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
           : "--:--";
 
-        const otherHtml = Array.isArray(pv.otherValeroTankers) && pv.otherValeroTankers.length
-          ? `<div style="padding:0.42rem 0.55rem;border-radius:6px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.28);font-size:0.68rem;color:var(--text);">` +
-              `<strong>\u2139\uFE0F Autres p\u00e9troliers actifs au Port de Qu\u00e9bec :</strong> ` +
-              pv.otherValeroTankers.map((o) =>
-                `${flagIsoToEmoji(o.flag)} <strong>${escapeHtmlSimple(o.name)}</strong> au <strong>Poste ${escapeHtmlSimple(o.berth)}</strong> (${Math.round(o.loa || 135)}m \u2022 D\u00e9p: ${escapeHtmlSimple(o.etd || "En cours")})`
-              ).join(" &nbsp;|&nbsp; ") +
+        const VALERO_REGULAR_TANKERS = [
+          { name: "ROSSI A. DESGAGNES", loa: 135, flag: "CA" },
+          { name: "PAUL A. DESGAGNES", loa: 135, flag: "CA" },
+          { name: "LAURENTIA DESGAGNES", loa: 229, flag: "CA" },
+          { name: "ESPADA DESGAGNES", loa: 229, flag: "CA" },
+          { name: "GAIA DESGAGNES", loa: 150, flag: "CA" },
+          { name: "ACADIA DESGAGNES", loa: 120, flag: "CA" },
+          { name: "ALGOSCOTIA", loa: 149, flag: "CA" },
+          { name: "ALGOSEA", loa: 183, flag: "CA" },
+          { name: "HAFNIA LISE", loa: 183, flag: "MT" }
+        ];
+        const otherTankersList = Array.isArray(pv.otherValeroTankers) ? pv.otherValeroTankers : [];
+        const otherHtml = otherTankersList.length
+          ? `<div style="padding:0.42rem 0.55rem;border-radius:6px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.28);font-size:0.64rem;color:var(--text);display:flex;flex-direction:column;gap:0.26rem;">` +
+              `<div style="font-weight:800;font-size:0.66rem;">\u2139\uFE0F Autres p\u00e9troliers d\u00e9tect\u00e9s au Port de Qu\u00e9bec (mettre \u00e0 quai Valero en 1 clic) :</div>` +
+              `<div style="display:flex;flex-direction:column;gap:0.2rem;">` +
+                otherTankersList.map((o, idx) => {
+                  const statusStr = o.isExpected
+                    ? `Attendu${o.eta ? " " + escapeHtmlSimple(o.eta) : ""}`
+                    : `Au port${o.etd ? " \u2022 D\u00e9p: " + escapeHtmlSimple(o.etd) : ""}`;
+                  return (
+                    `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;padding:0.18rem 0.32rem;border-radius:4px;background:var(--surface);border:1px solid var(--border);">` +
+                      `<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${flagIsoToEmoji(o.flag)} <strong>${escapeHtmlSimple(o.name)}</strong> <span class="mono" style="color:var(--text-light);">(Poste ${escapeHtmlSimple(o.berth)} \u2022 ${statusStr} \u2022 ${Math.round(o.loa || 135)}m)</span></div>` +
+                      `<div style="display:flex;gap:0.2rem;flex-shrink:0;">` +
+                        `<button type="button" data-dock-quick="other:${idx}:86" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.28rem;border-color:#10b981;color:#10b981;" title="Mettre ${escapeHtmlSimple(o.name)} \u00e0 quai au Poste 86">+86</button>` +
+                        `<button type="button" data-dock-quick="other:${idx}:87" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.28rem;border-color:#10b981;color:#10b981;" title="Mettre ${escapeHtmlSimple(o.name)} \u00e0 quai au Poste 87">+87</button>` +
+                      `</div>` +
+                    `</div>`
+                  );
+                }).join("") +
+              `</div>` +
             `</div>`
           : "";
+        const fleetAutoOpen = (!aisActive && !b86.occupied && !b87.occupied) ? " open" : "";
+        const fleetHtml =
+          `<details id="portqc-valero-fleet-box"${fleetAutoOpen} style="font-size:0.64rem;color:var(--text-light);border:1px solid var(--border);border-radius:8px;padding:0.42rem 0.55rem;background:var(--surface-subtle);">` +
+            `<summary style="cursor:pointer;font-weight:700;user-select:none;color:var(--text);">\u26A1 Flotte r\u00e9guli\u00e8re Valero (accostage rapide 1 clic : +86 / +87)</summary>` +
+            `<div style="display:flex;flex-wrap:wrap;gap:0.28rem;margin-top:0.35rem;">` +
+              VALERO_REGULAR_TANKERS.map((v, idx) =>
+                `<div style="display:flex;align-items:center;gap:0.24rem;padding:0.18rem 0.34rem;border-radius:5px;background:var(--surface);border:1px solid var(--border);font-size:0.6rem;color:var(--text);">` +
+                  `<span>${flagIsoToEmoji(v.flag)} <strong>${escapeHtmlSimple(v.name)}</strong> <span class="mono" style="color:var(--text-light);">${v.loa}m</span></span>` +
+                  `<button type="button" data-dock-quick="fleet:${idx}:86" class="theme-toggle" style="font-size:0.55rem;padding:0.06rem 0.25rem;border-color:#10b981;color:#10b981;" title="Mettre ${escapeHtmlSimple(v.name)} au Poste 86">+86</button>` +
+                  `<button type="button" data-dock-quick="fleet:${idx}:87" class="theme-toggle" style="font-size:0.55rem;padding:0.06rem 0.25rem;border-color:#10b981;color:#10b981;" title="Mettre ${escapeHtmlSimple(v.name)} au Poste 87">+87</button>` +
+                `</div>`
+              ).join("") +
+            `</div>` +
+          `</details>`;
 
         const renderBerthCard = (berthNum, bState, faceLbl) => {
           const occ = Boolean(bState.occupied);
@@ -56584,6 +56642,7 @@
             renderBerthCard("86", b86, "Face Sud-Est vers L\u00e9vis") +
             renderBerthCard("87", b87, "Face Nord-Ouest vers Qu\u00e9bec") +
           `</div>` +
+          fleetHtml +
           `<details style="font-size:0.64rem;color:var(--text-light);border-top:1px solid var(--border);padding-top:0.4rem;">` +
             `<summary style="cursor:pointer;font-weight:700;user-select:none;">\uD83D\uDCCB Mode secours hors-ligne : Coller le texte de la page Port de Qu\u00e9bec</summary>` +
             `<div style="display:flex;flex-direction:column;gap:0.3rem;margin-top:0.35rem;">` +
@@ -56593,6 +56652,39 @@
           `</details>`;
 
         body.querySelector("#portqc-modal-sync-btn")?.addEventListener("click", () => fetchLiveBerthVessels(true));
+        body.querySelector("#portqc-open-mt-btn")?.addEventListener("click", () => {
+          modal.style.display = "none";
+          const standbyPanel = document.getElementById("lite-map-standby-panel");
+          const liteLoadBtn = document.querySelector('[data-load-ext-map="ais"]');
+          if (liteLoadBtn && standbyPanel && standbyPanel.style.display !== "none") {
+            liteLoadBtn.click();
+          } else {
+            document.getElementById("btn-map-ais")?.click();
+          }
+          document.getElementById("map-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        body.querySelectorAll("[data-dock-quick]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [srcKind, idxStr, targetBerth] = (btn.getAttribute("data-dock-quick") || "").split(":");
+            const list = srcKind === "other" ? otherTankersList : VALERO_REGULAR_TANKERS;
+            const item = list[parseInt(idxStr, 10)];
+            if (!item || !item.name || (targetBerth !== "86" && targetBerth !== "87")) return;
+            const refSaveMs = typeof getEffectiveTimeMs === "function" ? getEffectiveTimeMs() : Date.now();
+            window.manualBerthOverrides[targetBerth] = {
+              mode: "occupied",
+              name: item.name,
+              loa: item.loa || (targetBerth === "87" ? 229 : 149),
+              flag: item.flag || "CA",
+              etd: item.etd || "",
+              cargo: item.cargo || "Vrac liquide",
+              savedAtMs: refSaveMs
+            };
+            if (targetBerth === "87") window.previewShip87Override = null;
+            else window.previewShip86Override = null;
+            saveManualBerthOverrides();
+            applyIncomingPortQcSnapshot(window.rawPortVesselsSnapshot || window.livePortVessels, false, "manual_edit");
+          });
+        });
         body.querySelector("#portqc-swap-berths-btn")?.addEventListener("click", () => {
           const refSaveMs = typeof getEffectiveTimeMs === "function" ? getEffectiveTimeMs() : Date.now();
           const toOverride = (st, targetBerth) => {
