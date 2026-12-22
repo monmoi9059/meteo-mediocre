@@ -90,13 +90,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v3.0-android"
-          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v4.1 — Correction inversion AIS 86/87 & contrôles quai 1 clic)\n\n- **Correction priorité GPS AIS vs horaire Port QC** : la position physique réelle (`crossM` face NW Poste 87 vs face SE Poste 86) prévaut désormais toujours sur le poste prédit par le Port de Québec, même en cas de désambiguïsation à deux navires.\n- **Carte MarineTraffic centrée sur Valero 86 & 87** : zoom `15` sur le quai (`46.7818, -71.2100`) pour visualiser immédiatement les navires amarrés sans dézoomer ni déplacer la carte.\n- **Transparence couverture AIS Québec** : indicateur clair et avertissement lorsque Open Waters AIS n\'a aucun récepteur VHF actif à Québec (0 navire capté).\n- **Contrôles opérateur 1 clic** : boutons `+86`, `+87` sur les navires attendus et bouton `⇄ Inverser 86 ↔ 87` dans la modale Navires en direct.\n\nRappel v4.0 : fusion AIS temps réel + Port de Québec, pont natif Android réparé et protection anti-cache.\nRappel v3.9 : nouveau style visuel, textures améliorées et pack bâtiments réels.'
+          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v4.2 — Mode 100 % gratuit : flotte Valero 1 clic & raccourci MarineTraffic)\n\n- **Détection élargie des pétroliers au Port de Québec** : capture désormais les pétroliers à quai ET attendus sur tous les autres postes du port (ex. Postes 50, 51, 103 — `ROSSI A. DESGAGNES`, `GAIA DESGAGNES`, `ACADIA DESGAGNES`), avec boutons **`+86` / `+87`** en 1 clic.\n- **Flotte régulière Valero (1 clic)** : accès rapide (`+86` / `+87`) aux pétroliers habituels de St-Romuald (déplié automatiquement quand l\'AIS gratuit est inactif et les quais vides).\n- **Raccourci direct MarineTraffic (86/87)** : bouton dans l\'alerte AIS permettant de fermer la modale et d\'afficher/centrer directement la carte MarineTraffic zoom 15 sur le quai Valero.\n\nRappel v4.1 : priorité GPS AIS réel 86/87, zoom MarineTraffic 15 sur Valero, alerte couverture AIS Québec et bouton `⇄ Inverser 86 ↔ 87`.\nRappel v4.0 : fusion AIS temps réel + Port de Québec et pont natif Android réparé.'
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" StRomuald-Terminal-Android.apk --clobber
-            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v4.1)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v4.2)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" StRomuald-Terminal-Android.apk \
-              --title "Terminal St-Romuald 360° — Android APK (v4.1)" \
+              --title "Terminal St-Romuald 360° — Android APK (v4.2)" \
               --notes "$NOTES" \
               --latest
           fi
