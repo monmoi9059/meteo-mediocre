@@ -267,7 +267,7 @@ replaceExact(
   `            <!-- Iframe AIS -->
             <iframe
               id="ais-map"
-              src="https://www.marinetraffic.com/en/ais/embed/zoom:13/centery:46.7600/centerx:-71.2300/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false"
+              src="https://www.marinetraffic.com/en/ais/embed/zoom:15/centery:46.7818/centerx:-71.2100/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false"
               width="100%"
               style="border: none; flex: 1; height: 100%"
               loading="lazy"
@@ -305,7 +305,7 @@ replaceExact(
             <iframe
               id="ais-map"
               src="about:blank"
-              data-lazy-src="https://www.marinetraffic.com/en/ais/embed/zoom:13/centery:46.7600/centerx:-71.2300/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false"
+              data-lazy-src="https://www.marinetraffic.com/en/ais/embed/zoom:15/centery:46.7818/centerx:-71.2100/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false"
               width="100%"
               style="border: none; flex: 1; height: 100%; display: none"
               loading="lazy"

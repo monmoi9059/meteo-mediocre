@@ -16893,7 +16893,7 @@
             <!-- Iframe AIS -->
             <iframe
               id="ais-map"
-              src="https://www.marinetraffic.com/en/ais/embed/zoom:13/centery:46.7600/centerx:-71.2300/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false"
+              src="https://www.marinetraffic.com/en/ais/embed/zoom:15/centery:46.7818/centerx:-71.2100/maptype:4/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false"
               width="100%"
               style="border: none; flex: 1; height: 100%"
               loading="lazy"
@@ -55578,11 +55578,15 @@
 
           if (inValeroGeofence && isMoored && ageMs <= 8 * 3600 * 1000) {
             let targetBerth = null;
-            if (sched && (sched.berth === "87" ? proj.crossM <= 55 : proj.crossM >= -55)) {
-              targetBerth = sched.berth;
-            } else if (proj.crossM < -5) {
+            if (proj.crossM < -12) {
               targetBerth = "87";
-            } else if (proj.crossM > 5) {
+            } else if (proj.crossM > 12) {
+              targetBerth = "86";
+            } else if (sched) {
+              targetBerth = sched.berth;
+            } else if (proj.crossM < 0) {
+              targetBerth = "87";
+            } else if (proj.crossM > 0) {
               targetBerth = "86";
             } else if (length >= 210) {
               targetBerth = "87";
@@ -55645,7 +55649,15 @@
           });
           const s1 = sorted[0];
           const s2 = sorted[1];
-          if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
+          if (Math.abs(s1.crossM - s2.crossM) > 10) {
+            if (s1.crossM <= s2.crossM) {
+              ais87 = s1;
+              ais86 = s2;
+            } else {
+              ais87 = s2;
+              ais86 = s1;
+            }
+          } else if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
             ais86 = s1;
             ais87 = s2;
           } else if (s2.schedBerth === "86" && s1.schedBerth !== "86") {
@@ -56443,7 +56455,17 @@
         const dataAgeStrModal = dataTimeMsModal > 0 ? formatSnapshotAgeShort(Date.now() - dataTimeMsModal) : "";
         const aisStatusLbl = aisActive
           ? `AIS Temps R\u00e9el : ${aisMetaNow.activeHarbourVessels || 0} navires capt\u00e9s`
-          : "AIS : en attente";
+          : (aisMetaNow && aisMetaNow.available
+            ? "AIS gratuit (Open Waters) : 0 r\u00e9cepteur actif \u00e0 Qu\u00e9bec"
+            : "AIS : en attente");
+        const aisStatusColor = aisActive
+          ? "#10b981"
+          : (aisMetaNow && aisMetaNow.available ? "#f59e0b" : "var(--text-muted)");
+        const aisCoverageWarnHtml = (aisMetaNow && aisMetaNow.available && !aisActive)
+          ? `<div id="portqc-ais-inactive-warn" style="padding:0.42rem 0.55rem;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);font-size:0.65rem;color:var(--text);">` +
+              `\u26A0\uFE0F <strong>Couverture AIS gratuite (Open Waters) inactive \u00e0 Qu\u00e9bec (0 navire capt\u00e9)</strong> : l'horaire public du Port de Qu\u00e9bec peut omettre ou inverser les Postes priv\u00e9s Valero 86 &amp; 87. V\u00e9rifiez sur la carte MarineTraffic int\u00e9gr\u00e9e ou mettez un navire \u00e0 quai en 1 clic ci-dessous.` +
+            `</div>`
+          : "";
         const fetchedStr = pv.fetchedAt
           ? new Date(pv.fetchedAt).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
           : "--:--";
@@ -56501,7 +56523,11 @@
                     `<strong>${flagIsoToEmoji(u.flag)} ${escapeHtmlSimple(u.name)}</strong> ` +
                     `<span class="mono" style="color:${u.etaDelayed ? "#f59e0b" : "var(--text-light)"};">(${Math.round(u.loa || 180)}m \u2022 ${u.etaDelayed ? "ETA d\u00e9pass\u00e9e " : "ETA "}${escapeHtmlSimple(u.eta || u.arrival || "--")}${u.aisTrack && typeof u.aisTrack.distKm === "number" ? " \u2022 AIS " + u.aisTrack.distKm.toFixed(1) + " km" + (u.aisTrack.sog && u.aisTrack.sog > 0.5 ? " @ " + u.aisTrack.sog.toFixed(1) + " nds" : "") : ""} \u2022 ${escapeHtmlSimple(u.cargo || u.operation || "Vrac liquide")})</span>` +
                   `</div>` +
-                  `<button type="button" data-preview-upcoming="${berthNum}:${idx}" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.32rem;flex-shrink:0;" title="Pr\u00e9visualiser ce navire en 3D au Poste ${berthNum}">\uD83D\uDC41\uFE0F 3D</button>` +
+                  `<div style="display:flex;gap:0.2rem;flex-shrink:0;">` +
+                    `<button type="button" data-dock-upcoming="${berthNum}:${idx}:86" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.28rem;border-color:#10b981;color:#10b981;" title="Mettre ce navire \u00e0 quai au Poste 86">+86</button>` +
+                    `<button type="button" data-dock-upcoming="${berthNum}:${idx}:87" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.28rem;border-color:#10b981;color:#10b981;" title="Mettre ce navire \u00e0 quai au Poste 87">+87</button>` +
+                    `<button type="button" data-preview-upcoming="${berthNum}:${idx}" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.32rem;" title="Pr\u00e9visualiser ce navire en 3D au Poste ${berthNum}">\uD83D\uDC41\uFE0F 3D</button>` +
+                  `</div>` +
                 `</div>`
               ).join("")
             : `<div style="padding:0.3rem;font-size:0.63rem;color:var(--text-light);">Aucune escale planifi\u00e9e dans la liste publique actuelle.</div>`;
@@ -56542,13 +56568,17 @@
               `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${isLive ? "#10b981" : "#f59e0b"};margin-right:5px;"></span>` +
               `<strong>${chanLbl}</strong> \u2022 Synchro ${fetchedStr}` +
               (pv.portUpdatedLabel ? `<div class="mono" style="font-size:0.59rem;color:var(--text-light);margin-top:2px;">Port de Qu\u00e9bec : ${escapeHtmlSimple(pv.portUpdatedLabel)}${dataAgeStrModal ? " (\u00e2ge " + escapeHtmlSimple(dataAgeStrModal) + ")" : ""}</div>` : "") +
-              `<div class="mono" style="font-size:0.58rem;color:${aisActive ? "#10b981" : "var(--text-muted)"};margin-top:1px;">${escapeHtmlSimple(aisStatusLbl)}</div>` +
+              `<div class="mono" style="font-size:0.58rem;color:${aisStatusColor};margin-top:1px;">${escapeHtmlSimple(aisStatusLbl)}</div>` +
             `</div>` +
             `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">` +
+              ((b86.occupied || b87.occupied)
+                ? `<button type="button" id="portqc-swap-berths-btn" class="theme-toggle" style="font-size:0.62rem;padding:0.22rem 0.48rem;border-color:#f59e0b;color:#f59e0b;" title="Inverser les navires entre les Postes 86 et 87">\u21C4 Inverser 86 \u2194 87</button>`
+                : "") +
               `<button type="button" id="portqc-modal-sync-btn" class="theme-toggle" style="font-size:0.64rem;padding:0.22rem 0.52rem;border-color:#38bdf8;color:#38bdf8;">${portQcFetchInFlight ? "\u27F3 Synchronisation..." : "\u27F3 Actualiser en direct"}</button>` +
               `<a href="${PORTQC_SCHEDULE_URL}" target="_blank" rel="noopener noreferrer" class="theme-toggle" style="font-size:0.62rem;padding:0.22rem 0.48rem;text-decoration:none;">\uD83C\uDF10 Site Port QC</a>` +
             `</div>` +
           `</div>` +
+          aisCoverageWarnHtml +
           otherHtml +
           `<div class="portqc-berths-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:0.6rem;">` +
             renderBerthCard("86", b86, "Face Sud-Est vers L\u00e9vis") +
@@ -56563,6 +56593,51 @@
           `</details>`;
 
         body.querySelector("#portqc-modal-sync-btn")?.addEventListener("click", () => fetchLiveBerthVessels(true));
+        body.querySelector("#portqc-swap-berths-btn")?.addEventListener("click", () => {
+          const refSaveMs = typeof getEffectiveTimeMs === "function" ? getEffectiveTimeMs() : Date.now();
+          const toOverride = (st, targetBerth) => {
+            if (!st || !st.occupied || !st.name) return { mode: "free" };
+            return {
+              mode: "occupied",
+              name: st.name,
+              loa: st.loa || (targetBerth === "87" ? 229 : 149),
+              flag: st.flag || "CA",
+              etd: st.etd || "",
+              cargo: st.cargo || st.operation || "Vrac liquide",
+              savedAtMs: refSaveMs
+            };
+          };
+          const next86 = toOverride(b87, "86");
+          const next87 = toOverride(b86, "87");
+          window.manualBerthOverrides["86"] = next86;
+          window.manualBerthOverrides["87"] = next87;
+          window.previewShip86Override = null;
+          window.previewShip87Override = null;
+          saveManualBerthOverrides();
+          applyIncomingPortQcSnapshot(window.rawPortVesselsSnapshot || window.livePortVessels, false, "manual_edit");
+        });
+        body.querySelectorAll("[data-dock-upcoming]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [srcBerth, idxStr, targetBerth] = (btn.getAttribute("data-dock-upcoming") || "").split(":");
+            const bObj = srcBerth === "87" ? b87 : b86;
+            const item = bObj && Array.isArray(bObj.upcoming) ? bObj.upcoming[parseInt(idxStr, 10)] : null;
+            if (!item || !item.name || (targetBerth !== "86" && targetBerth !== "87")) return;
+            const refSaveMs = typeof getEffectiveTimeMs === "function" ? getEffectiveTimeMs() : Date.now();
+            window.manualBerthOverrides[targetBerth] = {
+              mode: "occupied",
+              name: item.name,
+              loa: item.loa || (targetBerth === "87" ? 229 : 149),
+              flag: item.flag || "CA",
+              etd: item.etd || "",
+              cargo: item.cargo || item.operation || "Vrac liquide",
+              savedAtMs: refSaveMs
+            };
+            if (targetBerth === "87") window.previewShip87Override = null;
+            else window.previewShip86Override = null;
+            saveManualBerthOverrides();
+            applyIncomingPortQcSnapshot(window.rawPortVesselsSnapshot || window.livePortVessels, false, "manual_edit");
+          });
+        });
         body.querySelectorAll("[data-focus3d]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const bNum = btn.getAttribute("data-focus3d");
