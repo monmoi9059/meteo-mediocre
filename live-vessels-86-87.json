@@ -2,11 +2,11 @@
   "version": 4,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "lundi 21 décembre 2026 à 19:45",
-  "portUpdatedAtIso": "2026-12-22T00:45:00.000Z",
-  "portUpdatedAtMs": 1797900300000,
-  "updatedAtIso": "2026-12-22T00:46:27.906Z",
-  "fetchedAt": 1797900387906,
+  "portUpdatedLabel": "lundi 21 décembre 2026 à 20:00",
+  "portUpdatedAtIso": "2026-12-22T01:00:00.000Z",
+  "portUpdatedAtMs": 1797901200000,
+  "updatedAtIso": "2026-12-22T01:01:51.160Z",
+  "fetchedAt": 1797901311160,
   "totalPortRows": 45,
   "otherValeroTankers": [],
   "berth86": {
@@ -199,7 +199,7 @@
     "available": true,
     "activeCoverage": false,
     "activeHarbourVessels": 0,
-    "fetchedAt": 1797900388876,
+    "fetchedAt": 1797901312212,
     "nearbyTankers": []
   }
 }
