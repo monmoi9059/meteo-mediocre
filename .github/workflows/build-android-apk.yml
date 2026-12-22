@@ -90,13 +90,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v3.0-android"
-          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v4.2 — Mode 100 % gratuit : flotte Valero 1 clic & raccourci MarineTraffic)\n\n- **Détection élargie des pétroliers au Port de Québec** : capture désormais les pétroliers à quai ET attendus sur tous les autres postes du port (ex. Postes 50, 51, 103 — `ROSSI A. DESGAGNES`, `GAIA DESGAGNES`, `ACADIA DESGAGNES`), avec boutons **`+86` / `+87`** en 1 clic.\n- **Flotte régulière Valero (1 clic)** : accès rapide (`+86` / `+87`) aux pétroliers habituels de St-Romuald (déplié automatiquement quand l\'AIS gratuit est inactif et les quais vides).\n- **Raccourci direct MarineTraffic (86/87)** : bouton dans l\'alerte AIS permettant de fermer la modale et d\'afficher/centrer directement la carte MarineTraffic zoom 15 sur le quai Valero.\n\nRappel v4.1 : priorité GPS AIS réel 86/87, zoom MarineTraffic 15 sur Valero, alerte couverture AIS Québec et bouton `⇄ Inverser 86 ↔ 87`.\nRappel v4.0 : fusion AIS temps réel + Port de Québec et pont natif Android réparé.'
+          NOTES=$'### 📱 Terminal St-Romuald 360° — Édition Native Android (v4.3 — Affichage automatique permanent des navires Valero 86 & 87)\n\n- **Affichage automatique dès l\'ouverture (zéro clic)** : les navires à quai aux Postes 86 & 87 apparaissent immédiatement en 3D, dans les pastilles de statut et dans la coque 2D (actuellement **`ROSSI A. DESGAGNES`** au Poste 86 et **`HAFNIA LISE`** au Poste 87).\n- **Moteur d\'état persistant Valero (100 % gratuit, sans clé API)** : conserve automatiquement les navires à quai lorsque l\'horaire public du Port de Québec les retire de `Navires attendus` sans les ajouter à `Navires au port`, avec report automatique **`86 ↔ 87`** quand le poste réservé est déjà occupé.\n- **Protection anti-effacement** : les rafraîchissements directs Port de Québec (`direct_portqc`) ne peuvent plus vider les navires persistés ; les départs sont détectés dès qu\'un navire apparaît ailleurs au port (`inPortElsewhere`) ou atteint sa fin de fenêtre d\'escale.\n\nRappel v4.2 : détection élargie des pétroliers Port QC, flotte Valero 1 clic et raccourci MarineTraffic zoom 15.\nRappel v4.1 : priorité GPS AIS réel 86/87 et bouton `⇄ Inverser 86 ↔ 87`.'
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" StRomuald-Terminal-Android.apk --clobber
-            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v4.2)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Terminal St-Romuald 360° — Android APK (v4.3)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" StRomuald-Terminal-Android.apk \
-              --title "Terminal St-Romuald 360° — Android APK (v4.2)" \
+              --title "Terminal St-Romuald 360° — Android APK (v4.3)" \
               --notes "$NOTES" \
               --latest
           fi

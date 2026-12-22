@@ -10,8 +10,8 @@ android {
         applicationId = "ca.portquebec.stromuald.terminal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 402
-        versionName = "4.2.0"
+        versionCode = 403
+        versionName = "4.3.0"
     }
 
     signingConfigs {
