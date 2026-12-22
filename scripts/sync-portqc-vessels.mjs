@@ -1234,6 +1234,7 @@ function stableScheduleFingerprint(payload) {
 
 async function main() {
   const forceWrite = process.argv.includes("--force");
+  const diagMode = process.argv.includes("--diag");
   const candidates = [
     PORTQC_FR_URL,
     PORTQC_EN_URL,
@@ -1262,19 +1263,131 @@ async function main() {
     process.exit(1);
   }
 
+  if (diagMode) {
+    console.log("[DIAG] === PORT DE QUÉBEC (AVANT FUSION AIS) ===");
+    console.log(`[DIAG] nowIso=${new Date().toISOString()} portUpdatedLabel=${JSON.stringify(parsed.portUpdatedLabel)} portUpdatedAtIso=${JSON.stringify(parsed.portUpdatedAtIso)} totalPortRows=${parsed.totalPortRows}`);
+    console.log(`[DIAG] berth86=${JSON.stringify(parsed.berth86)}`);
+    console.log(`[DIAG] berth87=${JSON.stringify(parsed.berth87)}`);
+    console.log(`[DIAG] otherValeroTankers=${JSON.stringify(parsed.otherValeroTankers)}`);
+
+    const pdfUrl = "https://www.portquebec.ca/ftp/documents/cedule_navire.pdf";
+    const pdfCtrl = new AbortController();
+    const pdfTimer = setTimeout(() => pdfCtrl.abort(), 6000);
+    try {
+      const pdfRes = await fetch(pdfUrl, {
+        method: "HEAD",
+        signal: pdfCtrl.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      });
+      console.log(`[DIAG] PDF HEAD ${pdfUrl}: status=${pdfRes.status} last-modified=${JSON.stringify(pdfRes.headers.get("last-modified"))} content-length=${JSON.stringify(pdfRes.headers.get("content-length"))}`);
+    } catch (err) {
+      console.log(`[DIAG] PDF HEAD erreur: ${err.message}`);
+    } finally {
+      clearTimeout(pdfTimer);
+    }
+  }
+
+  const logDiagAisFeatures = (label, aisGeoJson, maxDistM, fallbackCount) => {
+    const features = Array.isArray(aisGeoJson?.features) ? aisGeoJson.features : [];
+    console.log(`[DIAG] ${label}: features.length=${features.length}`);
+    const projected = [];
+    for (const feat of features) {
+      const coords = feat?.geometry?.coordinates;
+      if (!Array.isArray(coords) || coords.length < 2) continue;
+      const lon = Number(coords[0]);
+      const lat = Number(coords[1]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const proj = projectToValeroLocalMeters(lat, lon);
+      projected.push({
+        lat,
+        lon,
+        alongM: Math.round(proj.alongM * 10) / 10,
+        crossM: Math.round(proj.crossM * 10) / 10,
+        distM: Math.round(proj.distM * 10) / 10,
+        properties: feat.properties || {}
+      });
+    }
+    projected.sort((a, b) => a.distM - b.distM);
+    const nearby = projected.filter((item) => item.distM <= maxDistM);
+    const toPrint = (nearby.length > 0 || !fallbackCount) ? nearby : projected.slice(0, fallbackCount);
+    console.log(`[DIAG] ${label}: ${nearby.length} navire(s) à <= ${maxDistM}m (affichage: ${toPrint.length})`);
+    for (const item of toPrint) {
+      console.log(`[DIAG]   lat=${item.lat} lon=${item.lon} alongM=${item.alongM} crossM=${item.crossM} distM=${item.distM} props=${JSON.stringify(item.properties)}`);
+    }
+  };
+
   // Enrichissement non-bloquant par AIS temps réel (Open Waters AIS)
   try {
-    const aisTxt = await fetchUrlText(OPENWATERS_AIS_URL, 10000, {
-      "User-Agent": OPENWATERS_USER_AGENT,
-      "Accept": "application/geo+json, application/json"
-    });
+    const aisCtrl = new AbortController();
+    const aisTimer = setTimeout(() => aisCtrl.abort(), 10000);
+    let aisRes;
+    let aisTxt = "";
+    try {
+      aisRes = await fetch(OPENWATERS_AIS_URL, {
+        signal: aisCtrl.signal,
+        headers: {
+          "User-Agent": OPENWATERS_USER_AGENT,
+          "Accept": "application/geo+json, application/json",
+          "Cache-Control": "no-cache"
+        }
+      });
+      aisTxt = await aisRes.text();
+    } finally {
+      clearTimeout(aisTimer);
+    }
+
+    if (diagMode) {
+      console.log(`[DIAG] AIS primary: status=${aisRes.status} bytes=${Buffer.byteLength(aisTxt, "utf8")}`);
+    }
+    if (!aisRes.ok) {
+      throw new Error(`HTTP ${aisRes.status} on ${OPENWATERS_AIS_URL}${diagMode ? ` body=${aisTxt.slice(0, 400)}` : ""}`);
+    }
     const aisGeoJson = JSON.parse(aisTxt);
     if (aisGeoJson && Array.isArray(aisGeoJson.features)) {
+      if (diagMode) {
+        console.log(`[DIAG] AIS primary first 2 features: ${JSON.stringify(aisGeoJson.features.slice(0, 2))}`);
+        logDiagAisFeatures("AIS primary", aisGeoJson, 5000, 0);
+      }
       parsed = fusePortQcWithAis(parsed, aisGeoJson, Date.now());
       console.log(`[OK] Open Waters AIS fusionné (${parsed.aisMeta.activeHarbourVessels} navires actifs, coverage=${parsed.aisMeta.activeCoverage})`);
     }
   } catch (err) {
     console.warn(`[WARN] AIS Open Waters indisponible (non-bloquant): ${err.message}`);
+  }
+
+  if (diagMode) {
+    const widerUrl = "https://ais.openwaters.io/v1/vessels?bbox=46.65,-71.40,46.92,-71.05&max_age=6h";
+    const wCtrl = new AbortController();
+    const wTimer = setTimeout(() => wCtrl.abort(), 12000);
+    try {
+      const wRes = await fetch(widerUrl, {
+        signal: wCtrl.signal,
+        headers: {
+          "User-Agent": OPENWATERS_USER_AGENT,
+          "Accept": "application/geo+json, application/json",
+          "Cache-Control": "no-cache"
+        }
+      });
+      const wTxt = await wRes.text();
+      console.log(`[DIAG] AIS wider 6h: status=${wRes.status} bytes=${Buffer.byteLength(wTxt, "utf8")}`);
+      if (!wRes.ok) {
+        console.log(`[DIAG] AIS wider 6h body=${wTxt.slice(0, 400)}`);
+      } else {
+        const wJson = JSON.parse(wTxt);
+        logDiagAisFeatures("AIS wider 6h", wJson, 3000, 5);
+      }
+    } catch (err) {
+      console.log(`[DIAG] AIS wider 6h erreur: ${err.message}`);
+    } finally {
+      clearTimeout(wTimer);
+    }
+
+    console.log("[DIAG] === RÉSULTAT APRÈS FUSION AIS ===");
+    console.log(`[DIAG] aisMeta=${JSON.stringify(parsed.aisMeta || null)}`);
+    console.log(`[DIAG] final berth86=${JSON.stringify(parsed.berth86)}`);
+    console.log(`[DIAG] final berth87=${JSON.stringify(parsed.berth87)}`);
   }
 
   let prevJson = null;

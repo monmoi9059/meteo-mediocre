@@ -34,9 +34,10 @@ jobs:
           node-version: "22"
 
       - name: Fetch live Port de Québec schedule (Postes 86 & 87)
-        run: node scripts/sync-portqc-vessels.mjs --force
+        run: node scripts/sync-portqc-vessels.mjs --force${{ github.ref != 'refs/heads/main' && ' --diag' || '' }}
 
       - name: Commit and push updated vessel snapshot
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
