@@ -324,7 +324,7 @@ export function buildHeaderColMap(headerCells) {
       map.origin = idx;
     } else if (map.dest === undefined && h.startsWith("DEST")) {
       map.dest = idx;
-    } else if (map.opCode === undefined && (h === "C/D" || h === "CD")) {
+    } else if (map.opCode === undefined && (h === "C/D" || h === "CD" || h === "C / D" || h.startsWith("C/D"))) {
       map.opCode = idx;
     } else if (map.cargo === undefined && (h.includes("REMARQUE") || h.includes("REMARK") || h.includes("MARCHANDISE") || h.includes("CARGAISON") || h.includes("CARGO") || h.includes("PRODUIT") || h.includes("OPERAT"))) {
       map.cargo = idx;
@@ -724,8 +724,26 @@ export function parsePortQuebecScheduleUniversal(rawText, refNowMs = Date.now())
 
   if (totalPortRows < 2) return null;
 
+  const portUpdatedAtIso = portUpdatedLabel ? parsePortQcDateToIso(portUpdatedLabel, refNowMs) : null;
+  const portUpdatedAtMs = portUpdatedAtIso ? Date.parse(portUpdatedAtIso) : null;
+  const refSortMs = (typeof portUpdatedAtMs === "number" && !isNaN(portUpdatedAtMs)) ? portUpdatedAtMs : refNowMs;
+
   const buildBerthPayload = (berthKey) => {
-    const live = inPortList[berthKey][0] || null;
+    const liveCandidates = [...inPortList[berthKey]];
+    if (liveCandidates.length > 1) {
+      liveCandidates.sort((a, b) => {
+        const aMs = a.timeIso ? Date.parse(a.timeIso) : NaN;
+        const bMs = b.timeIso ? Date.parse(b.timeIso) : NaN;
+        const aFuture = !isNaN(aMs) && aMs > refSortMs;
+        const bFuture = !isNaN(bMs) && bMs > refSortMs;
+        if (aFuture !== bFuture) return aFuture ? -1 : 1;
+        if (!isNaN(aMs) && !isNaN(bMs) && aMs !== bMs) return bMs - aMs;
+        const aRes = parseInt(String(a.resNo || "").replace(/\D/g, ""), 10) || 0;
+        const bRes = parseInt(String(b.resNo || "").replace(/\D/g, ""), 10) || 0;
+        return bRes - aRes;
+      });
+    }
+    const live = liveCandidates[0] || null;
     const upcoming = expectedList[berthKey];
     const nextExp = upcoming[0] || null;
     if (live) {
@@ -781,10 +799,12 @@ export function parsePortQuebecScheduleUniversal(rawText, refNowMs = Date.now())
   };
 
   return {
-    version: 3,
+    version: 4,
     source: "live_portqc",
     syncChannel: "github_actions_portqc",
     portUpdatedLabel: portUpdatedLabel || "Port de Québec • Horaire officiel",
+    portUpdatedAtIso,
+    portUpdatedAtMs: (typeof portUpdatedAtMs === "number" && !isNaN(portUpdatedAtMs)) ? portUpdatedAtMs : null,
     updatedAtIso: new Date(refNowMs).toISOString(),
     fetchedAt: refNowMs,
     totalPortRows,
@@ -794,7 +814,449 @@ export function parsePortQuebecScheduleUniversal(rawText, refNowMs = Date.now())
   };
 }
 
-async function fetchUrlText(url, timeoutMs = 15000) {
+// =========================================================================
+// FUSION AIS TEMPS RÉEL (OPEN WATERS AIS) — POSTES 86 & 87 VALERO ST-ROMUALD
+// =========================================================================
+export const VALERO_WHARF_LAT = 46.78183;
+export const VALERO_WHARF_LON = -71.21000;
+export const VALERO_AXIS_DEG = 38; // NE along pier; SE normal (+crossM) = Poste 86; NW normal (-crossM) = Poste 87
+export const OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h&kind=vessel";
+export const OPENWATERS_AIS_FALLBACK_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h";
+const OPENWATERS_USER_AGENT = "StRomualdTerminal360/4.0 (https://github.com/monmoi9059/meteo-mediocre)";
+
+export function projectToValeroLocalMeters(lat, lon) {
+  const cosLat = Math.cos((VALERO_WHARF_LAT * Math.PI) / 180);
+  const dNorthM = (lat - VALERO_WHARF_LAT) * 111320;
+  const dEastM = (lon - VALERO_WHARF_LON) * 111320 * cosLat;
+  const axRad = (VALERO_AXIS_DEG * Math.PI) / 180;
+  const alongM = dNorthM * Math.cos(axRad) + dEastM * Math.sin(axRad);
+  const crossM = -dNorthM * Math.sin(axRad) + dEastM * Math.cos(axRad);
+  const distM = Math.hypot(alongM, crossM);
+  return { alongM, crossM, distM };
+}
+
+export function normalizeVesselNameKey(name) {
+  let s = stripDiacriticsSimple(String(name || "")).toUpperCase().trim();
+  if (!s) return "";
+  // Retirer les préfixes usuels (M/T, MT, M/V, MV, T/V, TV)
+  s = s.replace(/^(?:M\s*\/\s*[TV]|M[TV]|T\s*\/\s*V|TV)\s+/i, "");
+  // Retirer les indicatifs d'appel collés au nom ("ALGOSCOTIA-VAAP", "ONTARIO VENTURE-VEOV", "OCEAN YAHONWA-")
+  s = s.replace(/\s*-\s*[A-Z0-9]{0,6}\s*$/, "");
+  // Retirer un indicatif d'appel final isolé contenant au moins un chiffre ("FEDERAL FRANKLIN V7A4378")
+  s = s.replace(/\s+(?=[A-Z0-9]{5,8}$)[A-Z0-9]*\d[A-Z0-9]*$/, "");
+  s = s.replace(/[^A-Z0-9]+/g, " ").trim();
+  return s;
+}
+
+export function isLikelyServiceVesselName(name) {
+  const u = stripDiacriticsSimple(String(name || "")).toUpperCase();
+  if (!u) return false;
+  return /\b(?:OCEAN\s+[A-Z]+|TUG|REMORQ|PILOT|TRAVERSIER|LOMER\s+GOUIN|ALPHONSE\s+DESJARDINS|FELIX\s+ANTOINE|DIDACE|NGCC|CCGS|PIERRE\s+RADISSON|RADISSON|SIMEC|ECRC|CARILLONS|JMC\s+\d+|OMNI\s+ATLAS|GRUE\s+DES\s+ILES|POSEIDON)\b/.test(u);
+}
+
+export function isCommercialTankerOrScheduled(feat, scheduledNameKeys, inTightWharfZone = false) {
+  const props = feat?.properties || {};
+  const key = normalizeVesselNameKey(props.name);
+  if (key && scheduledNameKeys && scheduledNameKeys.has(key)) return true;
+  if (isLikelyServiceVesselName(props.name)) return false;
+  const type = (props.type !== undefined && props.type !== null && props.type !== "") ? Number(props.type) : NaN;
+  const length = Number(props.length) || 0;
+  // Exclure pêche, remorqueurs, dragage, plaisance, pilotes, sauvetage et traversiers / passagers
+  if (
+    type === 30 ||
+    type === 31 ||
+    type === 32 ||
+    type === 33 ||
+    type === 36 ||
+    type === 37 ||
+    (type >= 50 && type <= 55) ||
+    (type >= 60 && type <= 69)
+  ) {
+    return false;
+  }
+  if (length > 0 && length < 65) return false;
+  if (type >= 80 && type <= 89) return true;
+  if (length >= 65) return true;
+  // Tolérer les navires cargo/autres ou sans données statiques AIS s'ils sont amarrés dans la zone stricte du quai Valero
+  if (inTightWharfZone && (isNaN(type) || type === 0 || (type >= 70 && type <= 79) || type >= 90)) {
+    return true;
+  }
+  return false;
+}
+
+export function classifyAisSnapshotForValero(aisGeoJson, portQcPayload, nowMs = Date.now()) {
+  const features = Array.isArray(aisGeoJson?.features) ? aisGeoJson.features : [];
+  const scheduledNameKeys = new Map();
+  if (portQcPayload) {
+    ["86", "87"].forEach((k) => {
+      const b = k === "86" ? portQcPayload.berth86 : portQcPayload.berth87;
+      if (!b) return;
+      if (b.occupied && b.name) {
+        const key = normalizeVesselNameKey(b.name);
+        if (key) scheduledNameKeys.set(key, { berth: k, entry: b, isInPort: true });
+      }
+      const ups = Array.isArray(b.upcoming) ? b.upcoming : (b.expected ? [b.expected] : []);
+      ups.forEach((u) => {
+        if (!u || !u.name) return;
+        const key = normalizeVesselNameKey(u.name);
+        if (key && !scheduledNameKeys.has(key)) {
+          scheduledNameKeys.set(key, { berth: k, entry: u, isInPort: false });
+        }
+      });
+    });
+  }
+
+  let activeHarbourVessels = 0;
+  const mooredCandidates = { "86": [], "87": [] };
+  const allMooredByKey = new Map();
+  const nearbyTankers = [];
+  const vesselsByNameKey = new Map();
+
+  for (const feat of features) {
+    const coords = feat?.geometry?.coordinates;
+    if (!Array.isArray(coords) || coords.length < 2) continue;
+    const lon = Number(coords[0]);
+    const lat = Number(coords[1]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const props = feat.properties || {};
+    const seenMs = props.seen ? Date.parse(props.seen) : NaN;
+    const ageMs = !isNaN(seenMs) ? (nowMs - seenMs) : Infinity;
+
+    if (ageMs <= 30 * 60 * 1000) {
+      activeHarbourVessels++;
+    }
+
+    const proj = projectToValeroLocalMeters(lat, lon);
+    const nameKey = normalizeVesselNameKey(props.name);
+    const sog = (props.sog !== undefined && props.sog !== null && props.sog !== "") ? Number(props.sog) : undefined;
+    const navStatus = (props.nav_status !== undefined && props.nav_status !== null && props.nav_status !== "") ? Number(props.nav_status) : undefined;
+    const heading = (props.heading !== undefined && props.heading !== null && props.heading !== "") ? Number(props.heading) : null;
+    const length = Number(props.length) || 0;
+    const beam = Number(props.beam) || 0;
+
+    if (nameKey && ageMs <= 30 * 60 * 1000) {
+      const prevV = vesselsByNameKey.get(nameKey);
+      if (!prevV || seenMs > prevV.seenMs) {
+        vesselsByNameKey.set(nameKey, {
+          name: String(props.name || "").trim().toUpperCase(),
+          mmsi: props.mmsi || null,
+          lat,
+          lon,
+          distM: proj.distM,
+          alongM: proj.alongM,
+          crossM: proj.crossM,
+          sog: Number.isFinite(sog) ? sog : null,
+          heading: Number.isFinite(heading) ? heading : null,
+          nav_status: Number.isFinite(navStatus) ? navStatus : null,
+          seen: props.seen || null,
+          seenMs,
+          source: props.source || "openwaters_ais"
+        });
+      }
+    }
+
+    const inValeroGeofence = Math.abs(proj.alongM) <= 360 && Math.abs(proj.crossM) <= 160;
+    const isMoored = (sog === undefined || !Number.isFinite(sog) || sog <= 0.8 || navStatus === 5);
+
+    if (!isCommercialTankerOrScheduled(feat, scheduledNameKeys, inValeroGeofence && isMoored)) continue;
+
+    const sched = nameKey ? scheduledNameKeys.get(nameKey) : null;
+    if (proj.distM <= 25000 && ageMs <= 30 * 60 * 1000) {
+      nearbyTankers.push({
+        name: String(props.name || "").trim().toUpperCase(),
+        nameKey,
+        mmsi: props.mmsi || null,
+        lat,
+        lon,
+        distKm: Math.round((proj.distM / 1000) * 100) / 100,
+        sog: Number.isFinite(sog) ? sog : null,
+        heading: Number.isFinite(heading) ? heading : null,
+        nav_status: Number.isFinite(navStatus) ? navStatus : null,
+        seen: props.seen || null,
+        matchedBerth: sched ? sched.berth : null
+      });
+    }
+
+    if (inValeroGeofence && isMoored && ageMs <= 8 * 3600 * 1000) {
+      let targetBerth = null;
+      if (sched && (sched.berth === "87" ? proj.crossM <= 55 : proj.crossM >= -55)) {
+        targetBerth = sched.berth;
+      } else if (proj.crossM < -5) {
+        targetBerth = "87";
+      } else if (proj.crossM > 5) {
+        targetBerth = "86";
+      } else if (length >= 210) {
+        targetBerth = "87";
+      } else {
+        targetBerth = "86";
+      }
+
+      const candidate = {
+        name: String(props.name || (props.mmsi ? `MMSI ${props.mmsi}` : "NAVIRE AIS")).trim().toUpperCase(),
+        nameKey,
+        mmsi: props.mmsi || null,
+        flag: props.flag || "",
+        length,
+        beam,
+        type: Number(props.type) || 0,
+        lat,
+        lon,
+        alongM: proj.alongM,
+        crossM: proj.crossM,
+        distM: proj.distM,
+        sog: Number.isFinite(sog) ? sog : 0,
+        heading: Number.isFinite(heading) ? heading : null,
+        nav_status: Number.isFinite(navStatus) ? navStatus : null,
+        seen: props.seen || null,
+        seenMs: !isNaN(seenMs) ? seenMs : 0,
+        source: props.source || "openwaters_ais",
+        schedBerth: sched ? sched.berth : null,
+        targetBerth
+      };
+
+      const dedupeKey = props.mmsi ? String(props.mmsi) : (nameKey || `${lat.toFixed(5)},${lon.toFixed(5)}`);
+      const prevCand = allMooredByKey.get(dedupeKey);
+      if (!prevCand || candidate.seenMs >= prevCand.seenMs) {
+        allMooredByKey.set(dedupeKey, candidate);
+      }
+    }
+  }
+
+  const allMoored = Array.from(allMooredByKey.values());
+  for (const cand of allMoored) {
+    mooredCandidates[cand.targetBerth].push(cand);
+  }
+
+  const pickBestMoored = (arr) => {
+    if (!arr.length) return null;
+    arr.sort((a, b) => {
+      if (Math.abs(a.distM - b.distM) > 15) return a.distM - b.distM;
+      return b.seenMs - a.seenMs;
+    });
+    return arr[0];
+  };
+
+  let ais86 = pickBestMoored(mooredCandidates["86"]);
+  let ais87 = pickBestMoored(mooredCandidates["87"]);
+
+  // Désambiguïsation double-navire : si >= 2 navires distincts sont amarrés dans la zone mais tombent du même côté
+  if (allMoored.length >= 2 && (!ais86 || !ais87)) {
+    const sorted = [...allMoored].sort((a, b) => {
+      if (Math.abs(a.distM - b.distM) > 15) return a.distM - b.distM;
+      return b.seenMs - a.seenMs;
+    });
+    const [s1, s2] = sorted;
+    if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
+      ais86 = s1;
+      ais87 = s2;
+    } else if (s2.schedBerth === "86" && s1.schedBerth !== "86") {
+      ais86 = s2;
+      ais87 = s1;
+    } else if (s1.schedBerth === "87" && s2.schedBerth !== "87") {
+      ais87 = s1;
+      ais86 = s2;
+    } else if (s2.schedBerth === "87" && s1.schedBerth !== "87") {
+      ais87 = s2;
+      ais86 = s1;
+    } else if (s1.crossM <= s2.crossM) {
+      ais87 = s1;
+      ais86 = s2;
+    } else {
+      ais87 = s2;
+      ais86 = s1;
+    }
+  }
+
+  nearbyTankers.sort((a, b) => a.distKm - b.distKm);
+
+  return {
+    available: true,
+    activeCoverage: activeHarbourVessels >= 3,
+    activeHarbourVessels,
+    aisBerth: {
+      "86": ais86,
+      "87": ais87
+    },
+    nearbyTankers,
+    vesselsByNameKey
+  };
+}
+
+export function fusePortQcWithAis(portQcPayload, aisGeoJson, nowMs = Date.now()) {
+  const fused = JSON.parse(JSON.stringify(portQcPayload || {}));
+  if (!fused.berth86) fused.berth86 = { berth: "86", occupied: false, upcoming: [] };
+  if (!fused.berth87) fused.berth87 = { berth: "87", occupied: false, upcoming: [] };
+
+  if (!aisGeoJson || !Array.isArray(aisGeoJson.features)) {
+    fused.aisMeta = {
+      available: false,
+      activeCoverage: false,
+      activeHarbourVessels: 0,
+      fetchedAt: nowMs,
+      nearbyTankers: []
+    };
+    return fused;
+  }
+
+  const cls = classifyAisSnapshotForValero(aisGeoJson, fused, nowMs);
+  fused.aisMeta = {
+    available: true,
+    activeCoverage: cls.activeCoverage,
+    activeHarbourVessels: cls.activeHarbourVessels,
+    fetchedAt: nowMs,
+    nearbyTankers: cls.nearbyTankers.slice(0, 12)
+  };
+
+  const trackByNameKey = new Map();
+  cls.nearbyTankers.forEach((nt) => {
+    if (nt.nameKey && !trackByNameKey.has(nt.nameKey)) {
+      trackByNameKey.set(nt.nameKey, nt);
+    }
+  });
+
+  const portUpdatedRefMs = fused.portUpdatedAtMs || fused.fetchedAt || 0;
+
+  const findAndRemoveUpcoming = (nameKey, preferredBerth) => {
+    if (!nameKey) return null;
+    const order = preferredBerth === "87" ? ["87", "86"] : ["86", "87"];
+    for (const k of order) {
+      const bb = k === "86" ? fused.berth86 : fused.berth87;
+      if (!bb || !Array.isArray(bb.upcoming)) continue;
+      const idx = bb.upcoming.findIndex((u) => normalizeVesselNameKey(u?.name) === nameKey);
+      if (idx >= 0) {
+        const [removed] = bb.upcoming.splice(idx, 1);
+        bb.expected = bb.upcoming[0] || null;
+        return removed;
+      }
+    }
+    return null;
+  };
+
+  ["86", "87"].forEach((berthKey) => {
+    const prop = berthKey === "86" ? "berth86" : "berth87";
+    const b = fused[prop];
+    const aisShip = cls.aisBerth[berthKey];
+    const portShipKey = b.occupied ? normalizeVesselNameKey(b.name) : "";
+    const portQcHadSameShip = Boolean(aisShip && b.occupied && portShipKey && portShipKey === aisShip.nameKey);
+
+    b.aisDeparted = false;
+
+    if (aisShip) {
+      b.occupied = true;
+      b.aisVerified = true;
+      b.verificationSource = portQcHadSameShip ? "ais_portqc" : "ais_live";
+      b.aisMmsi = aisShip.mmsi;
+      b.aisLat = aisShip.lat;
+      b.aisLon = aisShip.lon;
+      b.aisHeading = aisShip.heading;
+      b.aisSog = aisShip.sog;
+      b.aisSeenIso = aisShip.seen;
+      b.aisSource = aisShip.source;
+
+      if (!portQcHadSameShip) {
+        const matchedUp = findAndRemoveUpcoming(aisShip.nameKey, berthKey);
+        if (matchedUp) {
+          b.name = matchedUp.name || aisShip.name;
+          b.resNo = matchedUp.resNo || "";
+          b.flag = matchedUp.flag || (aisShip.flag ? normalizePortQcFlag(aisShip.flag).flag : "CA");
+          b.flagName = matchedUp.flagName || (aisShip.flag ? normalizePortQcFlag(aisShip.flag).flagName : "Canada");
+          b.loa = matchedUp.loa || aisShip.length || (berthKey === "87" ? 229 : 149);
+          b.gt = matchedUp.gt || 0;
+          b.beam = matchedUp.beam || aisShip.beam || (berthKey === "87" ? 40 : 25);
+          b.dwtApprox = matchedUp.dwtApprox || "";
+          b.typeLabel = matchedUp.typeLabel || "Pétrolier / Chimiquier";
+          b.arrival = matchedUp.arrival || matchedUp.eta || "";
+          b.etd = matchedUp.etd || "";
+          b.etdIso = matchedUp.etdIso || null;
+          b.agent = matchedUp.agent || "";
+          b.origin = matchedUp.origin || "";
+          b.dest = matchedUp.dest || "";
+          b.opCode = matchedUp.opCode || "";
+          b.operation = matchedUp.operation || matchedUp.cargo || "Vrac liquide";
+          b.cargo = matchedUp.cargo || matchedUp.operation || "Vrac liquide";
+        } else {
+          const fl = normalizePortQcFlag(aisShip.flag || "");
+          const specs = inferTankerSpecsFromLoa(aisShip.length || (berthKey === "87" ? 229 : 149), berthKey, aisShip.name, "");
+          b.name = aisShip.name;
+          b.resNo = "";
+          b.flag = fl.flag;
+          b.flagName = fl.flagName;
+          b.loa = specs.loa;
+          b.gt = 0;
+          b.beam = aisShip.beam || specs.beam;
+          b.dwtApprox = specs.dwtApprox;
+          b.typeLabel = specs.typeLabel;
+          b.arrival = "";
+          b.etd = "";
+          b.etdIso = null;
+          b.agent = "";
+          b.origin = "";
+          b.dest = "";
+          b.opCode = "";
+          b.operation = "Vrac liquide";
+          b.cargo = "Vrac liquide";
+        }
+      }
+    } else if (b.occupied) {
+      const seenElsewhere = portShipKey ? cls.vesselsByNameKey.get(portShipKey) : null;
+      const etdMs = b.etdIso ? Date.parse(b.etdIso) : NaN;
+      if (seenElsewhere && seenElsewhere.distM > 500) {
+        b.occupied = false;
+        b.aisDeparted = true;
+        b.aisVerified = true;
+        b.verificationSource = "ais_live";
+        b.etd = "";
+        b.etdIso = null;
+        b.name = b.expected ? b.expected.name : `POSTE ${berthKey} LIBRE`;
+      } else if (
+        cls.activeCoverage &&
+        !isNaN(etdMs) &&
+        nowMs >= etdMs + 30 * 60 * 1000 &&
+        portUpdatedRefMs < etdMs
+      ) {
+        b.occupied = false;
+        b.aisDeparted = true;
+        b.aisVerified = true;
+        b.verificationSource = "ais_live";
+        b.etd = "";
+        b.etdIso = null;
+        b.name = b.expected ? b.expected.name : `POSTE ${berthKey} LIBRE`;
+      } else {
+        b.aisVerified = false;
+        b.verificationSource = "portqc";
+      }
+    } else {
+      b.aisVerified = cls.activeCoverage;
+      b.verificationSource = cls.activeCoverage ? "ais_portqc" : "portqc";
+    }
+  });
+
+  // Annoter les navires attendus avec leur suivi AIS temps réel (distance / vitesse)
+  ["86", "87"].forEach((berthKey) => {
+    const b = berthKey === "86" ? fused.berth86 : fused.berth87;
+    if (Array.isArray(b.upcoming)) {
+      b.upcoming.forEach((u) => {
+        const key = normalizeVesselNameKey(u?.name);
+        const tr = key ? trackByNameKey.get(key) : null;
+        if (tr) {
+          u.aisTrack = {
+            distKm: tr.distKm,
+            sog: tr.sog,
+            heading: tr.heading,
+            nav_status: tr.nav_status,
+            seen: tr.seen,
+            mmsi: tr.mmsi
+          };
+        }
+      });
+      b.expected = b.upcoming[0] || null;
+    }
+  });
+
+  return fused;
+}
+
+async function fetchUrlText(url, timeoutMs = 15000, extraHeaders = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -804,7 +1266,8 @@ async function fetchUrlText(url, timeoutMs = 15000) {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "fr-CA,fr;q=0.9,en;q=0.8",
-        "Cache-Control": "no-cache"
+        "Cache-Control": "no-cache",
+        ...extraHeaders
       }
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} on ${url}`);
@@ -823,6 +1286,8 @@ function stableScheduleFingerprint(payload) {
       name: payload.berth86?.name,
       etd: payload.berth86?.etd,
       loa: payload.berth86?.loa,
+      aisVerified: Boolean(payload.berth86?.aisVerified),
+      verificationSource: payload.berth86?.verificationSource || "",
       upcoming: (payload.berth86?.upcoming || []).map((u) => `${u.name}|${u.eta}|${u.resNo}`)
     },
     b87: {
@@ -830,6 +1295,8 @@ function stableScheduleFingerprint(payload) {
       name: payload.berth87?.name,
       etd: payload.berth87?.etd,
       loa: payload.berth87?.loa,
+      aisVerified: Boolean(payload.berth87?.aisVerified),
+      verificationSource: payload.berth87?.verificationSource || "",
       upcoming: (payload.berth87?.upcoming || []).map((u) => `${u.name}|${u.eta}|${u.resNo}`)
     },
     other: (payload.otherValeroTankers || []).map((o) => `${o.berth}|${o.name}|${o.etd}`)
@@ -866,6 +1333,31 @@ async function main() {
     process.exit(1);
   }
 
+  // Enrichissement non-bloquant par AIS temps réel (Open Waters AIS)
+  const aisCandidates = [OPENWATERS_AIS_URL, OPENWATERS_AIS_FALLBACK_URL];
+  let aisMerged = false;
+  let lastAisErr = null;
+  for (const aisUrl of aisCandidates) {
+    try {
+      const aisTxt = await fetchUrlText(aisUrl, 10000, {
+        "User-Agent": OPENWATERS_USER_AGENT,
+        "Accept": "application/geo+json, application/json"
+      });
+      const aisGeoJson = JSON.parse(aisTxt);
+      if (aisGeoJson && Array.isArray(aisGeoJson.features)) {
+        parsed = fusePortQcWithAis(parsed, aisGeoJson, Date.now());
+        console.log(`[OK] Open Waters AIS fusionné depuis ${aisUrl} (${parsed.aisMeta.activeHarbourVessels} navires actifs, coverage=${parsed.aisMeta.activeCoverage})`);
+        aisMerged = true;
+        break;
+      }
+    } catch (err) {
+      lastAisErr = err;
+    }
+  }
+  if (!aisMerged && lastAisErr) {
+    console.warn(`[WARN] AIS Open Waters indisponible (non-bloquant): ${lastAisErr.message}`);
+  }
+
   let prevJson = null;
   if (fs.existsSync(OUTPUT_JSON_PATH)) {
     try {
@@ -885,8 +1377,8 @@ async function main() {
 
   fs.writeFileSync(OUTPUT_JSON_PATH, JSON.stringify(parsed, null, 2) + "\n", "utf8");
   console.log(`[WRITE] ${OUTPUT_JSON_PATH} mis à jour :`);
-  console.log(`  • Poste 86 : ${parsed.berth86.occupied ? parsed.berth86.name + " (Dép: " + parsed.berth86.etd + ")" : "LIBRE (Attendu: " + (parsed.berth86.expected?.name || "Aucun") + ")"}`);
-  console.log(`  • Poste 87 : ${parsed.berth87.occupied ? parsed.berth87.name + " (Dép: " + parsed.berth87.etd + ")" : "LIBRE (Attendu: " + (parsed.berth87.expected?.name || "Aucun") + ")"}`);
+  console.log(`  • Poste 86 : ${parsed.berth86.occupied ? parsed.berth86.name + " (Dép: " + (parsed.berth86.etd || "—") + ", src=" + (parsed.berth86.verificationSource || "portqc") + ")" : "LIBRE (Attendu: " + (parsed.berth86.expected?.name || "Aucun") + ")"}`);
+  console.log(`  • Poste 87 : ${parsed.berth87.occupied ? parsed.berth87.name + " (Dép: " + (parsed.berth87.etd || "—") + ", src=" + (parsed.berth87.verificationSource || "portqc") + ")" : "LIBRE (Attendu: " + (parsed.berth87.expected?.name || "Aucun") + ")"}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

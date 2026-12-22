@@ -1795,6 +1795,53 @@
         pointer-events: none !important;
         visibility: hidden !important;
       }
+      /* --- STYLE VISUEL 3D v3.9 (Cinéma / Aquarelle / Heure dorée / Original) --- */
+      .scene-style-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        display: none;
+      }
+      #animation-window.mode-3d-active .scene-style-overlay {
+        display: block;
+      }
+      body[data-scene-style="cine"] #webgl-3d-canvas {
+        filter: contrast(1.07) saturate(1.2) brightness(1.02);
+      }
+      body[data-scene-style="cine"] .scene-style-overlay {
+        background:
+          radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 52%, rgba(6, 12, 26, 0.38) 100%),
+          linear-gradient(180deg, rgba(255, 190, 120, 0.06) 0%, rgba(0, 0, 0, 0) 38%, rgba(10, 40, 70, 0.07) 100%);
+      }
+      body[data-scene-style="pastel"] #webgl-3d-canvas {
+        filter: saturate(0.82) contrast(0.95) brightness(1.08) sepia(0.12);
+      }
+      body[data-scene-style="pastel"] .scene-style-overlay {
+        background:
+          radial-gradient(ellipse at 50% 50%, rgba(255, 244, 230, 0) 55%, rgba(255, 236, 214, 0.28) 100%),
+          linear-gradient(180deg, rgba(190, 220, 255, 0.12) 0%, rgba(255, 240, 220, 0.08) 100%);
+      }
+      body[data-scene-style="dusk"] #webgl-3d-canvas {
+        filter: contrast(1.1) saturate(1.3) sepia(0.22) hue-rotate(-8deg) brightness(1.0);
+      }
+      body[data-scene-style="dusk"] .scene-style-overlay {
+        background:
+          radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 50%, rgba(40, 14, 10, 0.36) 100%),
+          linear-gradient(180deg, rgba(255, 150, 60, 0.16) 0%, rgba(255, 120, 60, 0.05) 45%, rgba(40, 20, 60, 0.1) 100%);
+      }
+      body[data-scene-style="off"] #webgl-3d-canvas,
+      body[data-scene-lite="1"] #webgl-3d-canvas {
+        filter: none !important;
+      }
+      body[data-scene-style="off"] .scene-style-overlay {
+        background: none;
+      }
+      body[data-scene-lite="1"][data-scene-style="cine"] .scene-style-overlay,
+      body[data-scene-lite="1"][data-scene-style="pastel"] .scene-style-overlay,
+      body[data-scene-lite="1"][data-scene-style="dusk"] .scene-style-overlay {
+        opacity: 0.85;
+      }
       #animation-window.mode-3d-active #sky-fx {
         z-index: 3 !important;
         pointer-events: none;
@@ -6436,6 +6483,9 @@
                 <button type="button" class="hud-pill-btn active" id="hud-toggle-quality" title="R&eacute;solution 3D Lite — Basculer Lite (0.70x) &rarr; Ultra-&Eacute;co (0.50x) &rarr; Net (1.0x)">
                   &#x26A1; Qualit&eacute;: Lite
                 </button>
+                <button type="button" class="hud-pill-btn" id="hud-toggle-style" title="Style visuel du paysage 3D — Cinéma → Aquarelle → Heure dorée → Original">
+                  &#x1F39E;&#xFE0F; Style: Cin&eacute;ma
+                </button>
                 <button type="button" class="hud-pill-btn" id="hud-reset-cam" title="Recentrer sur le p&eacute;trolier au Quai Sec. 87">
                   &#x1F3AF; Centrer
                 </button>
@@ -6988,6 +7038,7 @@
               </div>
             </div>
             <canvas id="webgl-3d-canvas" class="webgl-3d-canvas"></canvas>
+            <div id="scene-style-overlay" class="scene-style-overlay" aria-hidden="true"></div>
             <div id="dynamic-bg" class="dynamic-bg"></div>
     <canvas id="sky-fx" class="sky-fx"></canvas>
 
@@ -17891,20 +17942,21 @@
             <div class="mob-stack-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
               <div class="input-group">
                 <label>Port en lourd — DWT (Tonnes métriques)</label>
-                <input type="number" id="l-dwt" value="50000" step="1000" />
+                <input type="number" id="l-dwt" placeholder="Ex: 50000" step="1000" min="0" inputmode="decimal" />
               </div>
               <div class="input-group">
                 <label>Type de produit</label>
                 <select id="l-product-type">
+                  <option value="" selected disabled>— Choisir un produit —</option>
                   <option value="0.74">Essence (0.740 kg/L)</option>
-                  <option value="0.85" selected>Diesel / Mazout léger (0.850 kg/L)</option>
+                  <option value="0.85">Diesel / Mazout léger (0.850 kg/L)</option>
                   <option value="0.98">Mazout lourd / Brut (0.980 kg/L)</option>
                   <option value="custom">Personnalisé</option>
                 </select>
               </div>
               <div class="input-group">
                 <label>Densité (kg/L ou SG)</label>
-                <input type="number" id="l-density" value="0.850" step="0.001" disabled />
+                <input type="number" id="l-density" placeholder="Choisir un produit" step="0.001" min="0.4" max="2" disabled />
               </div>
             </div>
 
@@ -17933,11 +17985,11 @@
             <div class="mob-stack-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
               <div class="input-group">
                 <label>Hauteur des réservoirs du navire (m)</label>
-                <input type="number" id="l-tank-height" value="18.2" step="0.1" />
+                <input type="number" id="l-tank-height" placeholder="Ex: 18.2" step="0.1" min="0" inputmode="decimal" />
               </div>
               <div class="input-group">
                 <label>Nombre de réservoirs du navire</label>
-                <input type="number" id="l-num-tanks" value="12" step="1" min="1" />
+                <input type="number" id="l-num-tanks" placeholder="Ex: 12" step="1" min="1" inputmode="numeric" />
               </div>
             </div>
           </div>
@@ -18002,15 +18054,15 @@
               </div>
               <div class="input-group" style="margin-bottom: 0">
                 <label>Débit de pompage du navire (m³/h)</label>
-                <input type="number" id="l-unload-rate" value="1000" step="50" />
+                <input type="number" id="l-unload-rate" placeholder="Ex: 1000" step="50" min="0" inputmode="decimal" />
               </div>
               <div class="input-group" style="margin-bottom: 0">
                 <label>Volume initial à bord (m³)</label>
-                <input type="number" id="l-unload-init-vol" value="50000" step="1000" />
+                <input type="number" id="l-unload-init-vol" placeholder="Ex: 50000" step="1000" min="0" inputmode="decimal" />
               </div>
               <div class="input-group" style="margin-bottom: 0">
                 <label>Volume déjà déchargé (m³)</label>
-                <input type="number" id="l-unload-done-vol" value="0" step="100" />
+                <input type="number" id="l-unload-done-vol" placeholder="0 (laisser vide si aucun)" step="100" min="0" inputmode="decimal" />
               </div>
             </div>
 
@@ -30281,11 +30333,6 @@
 
       lOpenBtn?.addEventListener("click", () => {
         lModal.classList.add("active");
-        const nowStr = toLocalISOString(new Date());
-        if (!document.getElementById("l-load-start").value)
-          document.getElementById("l-load-start").value = nowStr;
-        if (!document.getElementById("l-unload-start").value)
-          document.getElementById("l-unload-start").value = nowStr;
         updateLanglois1m();
       });
       lCloseBtn?.addEventListener("click", () =>
@@ -30399,41 +30446,64 @@
 
       document.getElementById("l-btn-estimate-h").addEventListener("click", () => {
         const dwt = parseFloat(document.getElementById("l-dwt").value) || 0;
-        const dens = parseFloat(lDensity.value) || 0.85;
+        const dens = parseFloat(lDensity.value) || 0;
         const loa = parseFloat(document.getElementById("l-loa").value) || 0;
         const beam = parseFloat(document.getElementById("l-beam").value) || 0;
 
-        if (dwt > 0 && loa > 0 && beam > 0) {
+        if (dwt > 0 && dens > 0 && loa > 0 && beam > 0) {
           const totalVol = (dwt * 0.98) / dens;
           const estHeight = totalVol / (loa * beam * 0.85);
           document.getElementById("l-tank-height").value = estHeight.toFixed(1);
           updateLanglois1m();
         } else {
-          alert("Veuillez entrer le DWT, la longueur (LOA) et la largeur (Beam).");
+          alert("Veuillez entrer le DWT, choisir un produit (densité), puis la longueur (LOA) et la largeur (Beam).");
         }
       });
 
       function updateLanglois1m() {
-        const dwt = Math.max(0, parseFloat(document.getElementById("l-dwt").value) || 0);
-        const dens = Math.max(0.4, parseFloat(lDensity.value) || 0.85);
-        const h = Math.max(0.1, parseFloat(document.getElementById("l-tank-height").value) || 1);
-        const numTanks =
-          Math.max(1, parseInt(document.getElementById("l-num-tanks").value) || 1);
+        const dwt = parseFloat(document.getElementById("l-dwt").value);
+        const dens = parseFloat(lDensity.value);
+        const h = parseFloat(document.getElementById("l-tank-height").value);
+        const numTanks = parseInt(document.getElementById("l-num-tanks").value, 10);
+        const setTxt = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        const valid =
+          Number.isFinite(dwt) && dwt > 0 &&
+          Number.isFinite(dens) && dens >= 0.4 && dens <= 2 &&
+          Number.isFinite(h) && h > 0 &&
+          Number.isFinite(numTanks) && numTanks >= 1;
+
+        if (!valid) {
+          setTxt("l-res-total-vol", "-- m³");
+          setTxt("l-res-height", Number.isFinite(h) && h > 0 ? `${h.toFixed(1)} m` : "-- m");
+          setTxt("l-res-1m-single", "-- m³");
+          setTxt("l-res-1m-all", "-- m³");
+          return null;
+        }
 
         const totalVol = (dwt * 0.98) / dens;
         const vol1mAll = totalVol / h;
         const vol1mSingle = vol1mAll / numTanks;
 
-        document.getElementById("l-res-total-vol").textContent =
-          `${Math.round(totalVol).toLocaleString("fr-CA")} m³`;
-        document.getElementById("l-res-height").textContent =
-          `${h.toFixed(1)} m`;
-        document.getElementById("l-res-1m-single").textContent =
-          `${Math.round(vol1mSingle).toLocaleString("fr-CA")} m³`;
-        document.getElementById("l-res-1m-all").textContent =
-          `${Math.round(vol1mAll).toLocaleString("fr-CA")} m³`;
+        setTxt("l-res-total-vol", `${Math.round(totalVol).toLocaleString("fr-CA")} m³`);
+        setTxt("l-res-height", `${h.toFixed(1)} m`);
+        setTxt("l-res-1m-single", `${Math.round(vol1mSingle).toLocaleString("fr-CA")} m³`);
+        setTxt("l-res-1m-all", `${Math.round(vol1mAll).toLocaleString("fr-CA")} m³`);
 
         return { totalVol, h, numTanks, vol1mSingle, vol1mAll };
+      }
+
+      function showLangloisCalcError(boxId, messages) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        box.innerHTML =
+          `<div style="border-left:3px solid #f59e0b; background:rgba(245,158,11,0.1); padding:0.7rem 0.85rem; border-radius:4px; font-size:0.85rem;">` +
+          `<strong style="color:#f59e0b;">⚠️ Informations manquantes</strong>` +
+          `<ul style="margin:0.4rem 0 0 1.1rem; padding:0;">${messages.map((m) => `<li>${m}</li>`).join("")}</ul></div>`;
+        box.style.display = "block";
       }
 
       ["l-dwt", "l-density", "l-tank-height", "l-num-tanks"].forEach((id) => {
@@ -30452,7 +30522,7 @@
           "background: var(--surface-subtle); padding: 1rem; border-radius: 0.55rem; border: 1px solid var(--border); position: relative;";
 
         const numTanks =
-          parseInt(document.getElementById("l-num-tanks").value) || 12;
+          parseInt(document.getElementById("l-num-tanks").value) || 0;
 
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
@@ -30462,19 +30532,19 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
             <div class="input-group" style="margin:0;">
               <label>Nom du produit</label>
-              <input type="text" class="lp-name" value="Produit ${loadProdCount}" />
+              <input type="text" class="lp-name" placeholder="Ex: Diesel (Produit ${loadProdCount})" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Quantité cible (m³)</label>
-              <input type="number" class="lp-target" value="10000" step="500" />
+              <input type="number" class="lp-target" placeholder="Ex: 10000" step="500" min="0" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Déjà à bord (m³)</label>
-              <input type="number" class="lp-current" value="0" step="100" />
+              <input type="number" class="lp-current" placeholder="0" step="100" min="0" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Débit (m³/h)</label>
-              <input type="number" class="lp-rate" value="1000" step="50" />
+              <input type="number" class="lp-rate" placeholder="Ex: 1000" step="50" min="0" />
             </div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: center; background: var(--card-bg); padding: 0.75rem; border-radius: 0.45rem; border: 1px solid var(--border)">
@@ -30485,7 +30555,7 @@
               </label>
               <div class="lp-1m-details" style="display:none; margin-top:0.5rem;">
                 <label style="font-size:0.75rem;">Nb. réservoirs pour ce produit :</label>
-                <input type="number" class="lp-1m-tanks" value="${Math.max(1, Math.floor(numTanks / 2))}" min="1" max="${numTanks}" style="padding:0.25rem; font-size:0.85rem; margin-top:0.25rem;" />
+                <input type="number" class="lp-1m-tanks" placeholder="Ex: ${Math.max(1, Math.floor(numTanks / 2))}" min="1"${numTanks > 0 ? ` max="${numTanks}"` : ""} style="padding:0.25rem; font-size:0.85rem; margin-top:0.25rem;" />
               </div>
             </div>
             <div>
@@ -30496,17 +30566,17 @@
               <div class="lp-shift-details" style="display:none; margin-top:0.5rem; gap:0.5rem; grid-template-columns: 1fr 1fr;">
                 <div>
                   <label style="font-size:0.7rem;">Quand il reste (m³):</label>
-                  <input type="number" class="lp-shift-rem" value="2000" step="100" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="lp-shift-rem" placeholder="Ex: 2000" step="100" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
                 <div>
                   <label style="font-size:0.7rem;">Durée (min):</label>
-                  <input type="number" class="lp-shift-dur" value="60" step="5" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="lp-shift-dur" placeholder="Ex: 60" step="5" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
               </div>
             </div>
             <div class="input-group" style="margin:0;">
               <label style="font-size:0.75rem;">Délai APRÈS ce produit (min)</label>
-              <input type="number" class="lp-delay-after" value="0" step="5" style="padding:0.35rem; font-size:0.85rem;" />
+              <input type="number" class="lp-delay-after" placeholder="0" step="5" min="0" style="padding:0.35rem; font-size:0.85rem;" />
             </div>
           </div>
         `;
@@ -30539,11 +30609,42 @@
         if (!startVal) {
           const defaultDate = typeof getEffectiveDate === "function" ? getEffectiveDate() : new Date();
           startVal = toLocalISOString(defaultDate);
-          document.getElementById("l-load-start").value = startVal;
         }
         let currentTime = new Date(startVal);
+        if (isNaN(currentTime.getTime())) {
+          showLangloisCalcError("l-load-results", ["Date/heure de début invalide."]);
+          return;
+        }
         const startTimeMs = currentTime.getTime();
         const calc1mData = updateLanglois1m();
+
+        const loadErrors = [];
+        const loadItemsPre = loadContainer.querySelectorAll(".load-prod-item");
+        if (!loadItemsPre.length) loadErrors.push("Ajoutez au moins un produit.");
+        loadItemsPre.forEach((item, i) => {
+          const label = item.querySelector(".lp-name").value.trim() || `Produit #${i + 1}`;
+          const tgt = parseFloat(item.querySelector(".lp-target").value);
+          const cur = parseFloat(item.querySelector(".lp-current").value) || 0;
+          const rt = parseFloat(item.querySelector(".lp-rate").value);
+          if (!(tgt > 0)) loadErrors.push(`${label} : entrez la quantité cible (m³).`);
+          else if (cur >= tgt) loadErrors.push(`${label} : la quantité déjà à bord (${cur} m³) atteint ou dépasse la cible (${tgt} m³).`);
+          if (!(rt > 0)) loadErrors.push(`${label} : entrez le débit (m³/h).`);
+          if (item.querySelector(".lp-1m-check").checked) {
+            const t1 = parseInt(item.querySelector(".lp-1m-tanks").value, 10);
+            if (!calc1mData) loadErrors.push(`${label} : l'arrêt 1m requiert DWT, produit, hauteur et nombre de réservoirs (onglet Configuration).`);
+            else if (!(t1 >= 1)) loadErrors.push(`${label} : entrez le nombre de réservoirs pour l'arrêt 1m.`);
+            else if (t1 > calc1mData.numTanks) loadErrors.push(`${label} : ${t1} réservoirs demandés pour l'arrêt 1m, mais le navire n'en a que ${calc1mData.numTanks}.`);
+          }
+          if (item.querySelector(".lp-shift-check").checked) {
+            if (!(parseFloat(item.querySelector(".lp-shift-rem").value) > 0) || !(parseFloat(item.querySelector(".lp-shift-dur").value) > 0)) {
+              loadErrors.push(`${label} : entrez le volume restant et la durée de l'arrêt déplacement.`);
+            }
+          }
+        });
+        if (loadErrors.length) {
+          showLangloisCalcError("l-load-results", loadErrors);
+          return;
+        }
 
         let html = `<h4 style="margin-bottom:0.75rem; color:var(--accent);">📋 Résumé de la séquence de chargement</h4>`;
         const items = loadContainer.querySelectorAll(".load-prod-item");
@@ -30554,10 +30655,10 @@
             parseFloat(item.querySelector(".lp-target").value) || 0;
           const current =
             parseFloat(item.querySelector(".lp-current").value) || 0;
-          const rate = Math.max(1, parseFloat(item.querySelector(".lp-rate").value) || 1);
+          const rate = parseFloat(item.querySelector(".lp-rate").value);
           const has1m = item.querySelector(".lp-1m-check").checked;
           const tanks1m =
-            parseInt(item.querySelector(".lp-1m-tanks").value) || 1;
+            parseInt(item.querySelector(".lp-1m-tanks").value, 10) || 0;
           const hasShift = item.querySelector(".lp-shift-check").checked;
           const shiftRem =
             parseFloat(item.querySelector(".lp-shift-rem").value) || 0;
@@ -30673,15 +30774,15 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
             <div class="input-group" style="margin:0;">
               <label>Nom du réservoir</label>
-              <input type="text" class="ut-name" value="Réservoir ${unloadTankCount}" />
+              <input type="text" class="ut-name" placeholder="Ex: Réservoir ${unloadTankCount}" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Quantité à recevoir (m³)</label>
-              <input type="number" class="ut-qty" value="15000" step="500" />
+              <input type="number" class="ut-qty" placeholder="Ex: 15000" step="500" min="0" />
             </div>
             <div class="input-group" style="margin:0;">
               <label>Délai AVANT ce rés. (min)</label>
-              <input type="number" class="ut-delay-before" value="0" step="5" />
+              <input type="number" class="ut-delay-before" placeholder="0" step="5" min="0" />
             </div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; align-items: center; background: var(--card-bg); padding: 0.75rem; border-radius: 0.45rem; border: 1px solid var(--border)">
@@ -30706,11 +30807,11 @@
               <div class="ut-slowdown-details" style="display:none; margin-top:0.5rem; gap:0.5rem; grid-template-columns: 1fr 1fr;">
                 <div>
                   <label style="font-size:0.7rem;">Débit réduit (m³/h):</label>
-                  <input type="number" class="ut-slow-rate" value="500" step="50" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="ut-slow-rate" placeholder="Ex: 500" step="50" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
                 <div>
                   <label style="font-size:0.7rem;">Durée (min):</label>
-                  <input type="number" class="ut-slow-dur" value="60" step="5" style="padding:0.25rem; font-size:0.85rem;" />
+                  <input type="number" class="ut-slow-dur" placeholder="Ex: 60" step="5" min="0" style="padding:0.25rem; font-size:0.85rem;" />
                 </div>
               </div>
             </div>
@@ -30758,18 +30859,39 @@
         if (!startVal) {
           const defaultDate = typeof getEffectiveDate === "function" ? getEffectiveDate() : new Date();
           startVal = toLocalISOString(defaultDate);
-          const startInput = document.getElementById("l-unload-start");
-          if (startInput) startInput.value = startVal;
         }
         let currentTime = new Date(startVal);
+        if (isNaN(currentTime.getTime())) {
+          showLangloisCalcError("l-unload-results", ["Date/heure de début invalide."]);
+          return;
+        }
         const startTimeMs = currentTime.getTime();
 
-        const baseRate =
-          Math.max(1, parseFloat(document.getElementById("l-unload-rate")?.value) || 1000);
-        const initVol =
-          parseFloat(document.getElementById("l-unload-init-vol")?.value) || 0;
-        const doneVol =
-          parseFloat(document.getElementById("l-unload-done-vol")?.value) || 0;
+        const baseRate = parseFloat(document.getElementById("l-unload-rate")?.value);
+        const initVol = parseFloat(document.getElementById("l-unload-init-vol")?.value);
+        const doneVol = parseFloat(document.getElementById("l-unload-done-vol")?.value) || 0;
+
+        const unloadErrors = [];
+        if (!(baseRate > 0)) unloadErrors.push("Entrez le débit de pompage du navire (m³/h).");
+        if (!(initVol > 0)) unloadErrors.push("Entrez le volume initial à bord (m³).");
+        else if (doneVol > initVol) unloadErrors.push(`Le volume déjà déchargé (${doneVol} m³) dépasse le volume initial (${initVol} m³).`);
+        const unloadItemsPre = unloadContainer.querySelectorAll(".unload-tank-item");
+        if (!unloadItemsPre.length) unloadErrors.push("Ajoutez au moins un réservoir à terre.");
+        unloadItemsPre.forEach((item, i) => {
+          const label = item.querySelector(".ut-name")?.value.trim() || `Réservoir ${i + 1}`;
+          if (!(parseFloat(item.querySelector(".ut-qty")?.value) > 0)) {
+            unloadErrors.push(`${label} : entrez la quantité à recevoir (m³).`);
+          }
+          if (item.querySelector(".ut-slowdown-check")?.checked) {
+            if (!(parseFloat(item.querySelector(".ut-slow-rate")?.value) > 0) || !(parseFloat(item.querySelector(".ut-slow-dur")?.value) > 0)) {
+              unloadErrors.push(`${label} : entrez le débit réduit et la durée du ralentissement manuel.`);
+            }
+          }
+        });
+        if (unloadErrors.length) {
+          showLangloisCalcError("l-unload-results", unloadErrors);
+          return;
+        }
         const remShipVol = Math.max(0, initVol - doneVol);
 
         let html = `<h4 style="margin-bottom:0.75rem; color:var(--accent);">📋 Résumé de la séquence de déchargement</h4>`;
@@ -30792,7 +30914,7 @@
             ".ut-slowdown-check"
           )?.checked;
           const manualSlowRate =
-            Math.max(1, parseFloat(item.querySelector(".ut-slow-rate")?.value) || 500);
+            parseFloat(item.querySelector(".ut-slow-rate")?.value) || 0;
           const manualSlowDur =
             parseFloat(item.querySelector(".ut-slow-dur")?.value) || 0;
 
@@ -34285,217 +34407,69 @@
 
         // --- 2. REGISTRE TEMPS RÉEL DES NAVIRES (QUAIS 86 & 87 — PORT DE QUÉBEC) & UTILITAIRES 3D ---
         const DEFAULT_PORTQC_SNAPSHOT = {
-          version: 3,
-          source: "seed_portqc",
-          syncChannel: "seed",
-          portUpdatedLabel: "Port de Québec • Horaire des navires",
-          updatedAtIso: "2026-11-18T17:45:00.000Z",
-          fetchedAt: 1795023900000,
-          otherValeroTankers: [
-            {
-              berth: "50",
-              name: "PAUL A. DESGAGNES",
-              flag: "CA",
-              loa: 135,
-              etd: "18 nov. 16:00",
-              agent: "PETRO",
-              cargo: "Vrac liquide"
-            }
-          ],
+          version: 4,
+          source: "loading_portqc",
+          syncChannel: "loading",
+          portUpdatedLabel: "Synchronisation en cours...",
+          portUpdatedAtIso: null,
+          portUpdatedAtMs: null,
+          updatedAtIso: null,
+          fetchedAt: 0,
+          otherValeroTankers: [],
+          aisMeta: {
+            available: false,
+            activeCoverage: false,
+            activeHarbourVessels: 0,
+            fetchedAt: 0,
+            nearbyTankers: []
+          },
           berth86: {
             berth: "86",
             occupied: false,
-            name: "ALGOSCOTIA-VAAP",
+            name: "SYNCHRONISATION...",
             resNo: "",
             flag: "CA",
             flagName: "Canada",
             loa: 149,
-            gt: 13352,
+            gt: 0,
             beam: 25,
-            dwtApprox: "~18 500 TPL",
-            typeLabel: "Chimiquier / Produits Glace 1A",
+            dwtApprox: "",
+            typeLabel: "Poste 86",
             arrival: "",
             etd: "",
             etdIso: null,
-            agent: "MCKE",
-            origin: "CA SYD",
-            dest: "CA SEI",
-            opCode: "C",
-            operation: "Déchargement",
-            cargo: "Déchargement",
-            expected: {
-              berth: "86",
-              name: "ALGOSCOTIA-VAAP",
-              resNo: "102363",
-              flag: "CA",
-              flagName: "Canada",
-              loa: 149,
-              gt: 13352,
-              beam: 25,
-              dwtApprox: "~18 500 TPL",
-              typeLabel: "Chimiquier / Produits Glace 1A",
-              arrival: "19 nov. 20:45",
-              eta: "19 nov. 20:45",
-              timeIso: "2026-11-20T01:45:00.000Z",
-              agent: "MCKE",
-              origin: "CA SYD",
-              dest: "CA SEI",
-              opCode: "C",
-              operation: "Déchargement",
-              cargo: "Déchargement"
-            },
-            upcoming: [
-              {
-                berth: "86",
-                name: "ALGOSCOTIA-VAAP",
-                resNo: "102363",
-                flag: "CA",
-                flagName: "Canada",
-                loa: 149,
-                gt: 13352,
-                eta: "19 nov. 20:45",
-                timeIso: "2026-11-20T01:45:00.000Z",
-                agent: "MCKE",
-                origin: "CA SYD",
-                dest: "CA SEI",
-                cargo: "Déchargement"
-              },
-              {
-                berth: "86",
-                name: "CB PACIFIC",
-                resNo: "102371",
-                flag: "PT",
-                flagName: "Portugal",
-                loa: 183,
-                gt: 27250,
-                eta: "21 nov. 18:45",
-                timeIso: "2026-11-21T23:45:00.000Z",
-                agent: "OT",
-                origin: "US BOS",
-                dest: "US HVN",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "86",
-                name: "PAUL A. DESGAGNES",
-                resNo: "102354",
-                flag: "CA",
-                flagName: "Canada",
-                loa: 135,
-                gt: 12061,
-                eta: "23 nov. 09:00",
-                timeIso: "2026-11-23T14:00:00.000Z",
-                agent: "PETRO",
-                origin: "CA CMS",
-                dest: "CA RIM",
-                cargo: "Chargement"
-              }
-            ]
+            agent: "",
+            origin: "",
+            dest: "",
+            opCode: "",
+            operation: "",
+            cargo: "",
+            expected: null,
+            upcoming: []
           },
           berth87: {
             berth: "87",
-            occupied: true,
-            name: "ESPADA DESGAGNES",
-            resNo: "102336",
+            occupied: false,
+            name: "SYNCHRONISATION...",
+            resNo: "",
             flag: "CA",
             flagName: "Canada",
             loa: 229,
-            gt: 42810,
+            gt: 0,
             beam: 40,
-            dwtApprox: "~112 000 TPL",
-            typeLabel: "Pétrolier Aframax / LR2",
+            dwtApprox: "",
+            typeLabel: "Poste 87",
             arrival: "",
-            etd: "18 nov. 18:00",
-            etdIso: "2026-11-18T23:00:00.000Z",
-            agent: "PETRO",
-            origin: "CA MTR",
-            dest: "CA MTR",
-            opCode: "C",
-            operation: "Vrac liquide",
-            cargo: "Vrac liquide",
-            expected: {
-              berth: "87",
-              name: "CAP QUEBEC",
-              resNo: "102328",
-              flag: "GR",
-              flagName: "Grèce",
-              loa: 274,
-              gt: 82099,
-              beam: 48,
-              dwtApprox: "~158 000 TPL",
-              typeLabel: "Pétrolier Suezmax",
-              arrival: "19 nov. 04:15",
-              eta: "19 nov. 04:15",
-              timeIso: "2026-11-19T09:15:00.000Z",
-              agent: "OT",
-              origin: "US CRP",
-              dest: "US CRP",
-              opCode: "C",
-              operation: "Vrac liquide",
-              cargo: "Vrac liquide"
-            },
-            upcoming: [
-              {
-                berth: "87",
-                name: "CAP QUEBEC",
-                resNo: "102328",
-                flag: "GR",
-                flagName: "Grèce",
-                loa: 274,
-                gt: 82099,
-                eta: "19 nov. 04:15",
-                timeIso: "2026-11-19T09:15:00.000Z",
-                agent: "OT",
-                origin: "US CRP",
-                dest: "US CRP",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "87",
-                name: "ESPADA DESGAGNES",
-                resNo: "102368",
-                flag: "CA",
-                flagName: "Canada",
-                loa: 229,
-                gt: 42810,
-                eta: "22 nov. 19:15",
-                timeIso: "2026-11-23T00:15:00.000Z",
-                agent: "PETRO",
-                origin: "CA MTR",
-                dest: "CA MTR",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "87",
-                name: "DOLPHIN PEARL",
-                resNo: "102366",
-                flag: "PA",
-                flagName: "Panama",
-                loa: 246,
-                gt: 59408,
-                eta: "23 nov. 09:15",
-                timeIso: "2026-11-23T14:15:00.000Z",
-                agent: "LSL",
-                origin: "CA MTR",
-                dest: "OUT",
-                cargo: "Vrac liquide"
-              },
-              {
-                berth: "87",
-                name: "CAP CORPUS CHRISTI",
-                resNo: "102344",
-                flag: "GR",
-                flagName: "Grèce",
-                loa: 277,
-                gt: 82099,
-                eta: "23 nov. 20:00",
-                timeIso: "2026-11-24T01:00:00.000Z",
-                agent: "OT",
-                origin: "US CRP",
-                dest: "US CRP",
-                cargo: "Vrac liquide"
-              }
-            ]
+            etd: "",
+            etdIso: null,
+            agent: "",
+            origin: "",
+            dest: "",
+            opCode: "",
+            operation: "",
+            cargo: "",
+            expected: null,
+            upcoming: []
           }
         };
         window.DEFAULT_PORTQC_SNAPSHOT = DEFAULT_PORTQC_SNAPSHOT;
@@ -34503,12 +34477,21 @@
         if (!window.livePortVessels) {
           let cachedSnap = null;
           try {
-            // Purger l'ancien cache v2 obsolète et lire uniquement le cache v3 horodaté
+            // Purger les anciens caches v2/v3 potentiellement obsolètes et lire uniquement v4 frais (< 24h)
             localStorage.removeItem("valero_live_portqc_v2");
-            const rawCache = localStorage.getItem("valero_live_portqc_v3");
+            localStorage.removeItem("valero_live_portqc_v3");
+            const rawCache = localStorage.getItem("valero_live_portqc_v4");
             if (rawCache) {
               const parsed = JSON.parse(rawCache);
-              if (parsed && parsed.version >= 3 && parsed.berth86 && parsed.berth87) {
+              const refMs = (parsed && (parsed.portUpdatedAtMs || parsed.fetchedAt)) || 0;
+              if (
+                parsed &&
+                parsed.version >= 4 &&
+                parsed.berth86 &&
+                parsed.berth87 &&
+                refMs > 0 &&
+                (Date.now() - refMs) < 24 * 3600 * 1000
+              ) {
                 cachedSnap = parsed;
               }
             }
@@ -38612,57 +38595,149 @@
 
         // --- TEXTURES PROCÉDURALES GÉOLOGIQUES & FORESTIÈRES (Niveaux de gris neutres compatibles saisons/hiver) ---
         function createStratifiedShaleTexture() {
+          // v3.9 — falaise de schiste plus naturelle : strates ondulées ombrées, fractures, coulées d'eau et lichens (niveaux de gris)
+          const N = 512;
           const cnv = document.createElement("canvas");
-          cnv.width = 256;
-          cnv.height = 256;
+          cnv.width = N;
+          cnv.height = N;
           const ctx = cnv.getContext("2d");
-          ctx.fillStyle = "#d8dde3";
-          ctx.fillRect(0, 0, 256, 256);
-          // Strates obliques de schiste ordovicien & grauwacke (Formation de Lévis / Promontoire de Québec)
-          for (let y = -32; y < 288; y += 5) {
-            const lum = 182 + ((y * 37) % 58);
-            ctx.strokeStyle = `rgb(${lum}, ${lum + 2}, ${lum + 5})`;
-            ctx.lineWidth = 2 + (y % 3);
+          let sd = 90210;
+          const r = () => {
+            sd = (sd * 16807) % 2147483647;
+            return sd / 2147483647;
+          };
+          ctx.fillStyle = "#c9ced4";
+          ctx.fillRect(0, 0, N, N);
+          // Strates ondulées (période exacte = N pour un raccord parfait)
+          for (let y = -24, k = 0; y < N + 24; y += 6 + Math.floor(r() * 9), k++) {
+            const lum = 150 + Math.floor(r() * 80);
+            const ph = r() * Math.PI * 2;
+            const amp = 3 + r() * 7;
+            const th = 2 + r() * 6;
+            ctx.strokeStyle = `rgb(${lum}, ${lum + 2}, ${lum + 6})`;
+            ctx.lineWidth = th;
             ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.bezierCurveTo(85, y + 10, 170, y - 8, 256, y + 6);
+            for (let x = 0; x <= N; x += 16) {
+              const yy = y + Math.sin((x / N) * Math.PI * 2 + ph) * amp + Math.sin((x / N) * Math.PI * 6 + ph * 2) * amp * 0.4;
+              if (x === 0) ctx.moveTo(x, yy);
+              else ctx.lineTo(x, yy);
+            }
+            ctx.stroke();
+            // liseré d'ombre sous la strate (relief)
+            ctx.strokeStyle = "rgba(60,66,76,0.28)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let x = 0; x <= N; x += 16) {
+              const yy = y + th * 0.6 + 1 + Math.sin((x / N) * Math.PI * 2 + ph) * amp + Math.sin((x / N) * Math.PI * 6 + ph * 2) * amp * 0.4;
+              if (x === 0) ctx.moveTo(x, yy);
+              else ctx.lineTo(x, yy);
+            }
             ctx.stroke();
           }
-          // Diaclases verticales et micro-fractures rocheuses
-          for (let k = 0; k < 90; k++) {
-            const fx = (k * 53) % 256;
-            const fy = (k * 79) % 256;
-            const fh = 12 + (k % 24);
-            const flum = 148 + (k % 38);
-            ctx.fillStyle = `rgba(${flum}, ${flum}, ${flum + 4}, 0.42)`;
-            ctx.fillRect(fx, fy, 1.6, fh);
+          // Blocs & plaques irrégulières
+          for (let i = 0; i < 140; i++) {
+            const x = r() * N, y = r() * N, w = 14 + r() * 50, h = 6 + r() * 20;
+            const l = 130 + Math.floor(r() * 110);
+            ctx.fillStyle = `rgba(${l}, ${l + 1}, ${l + 4}, 0.30)`;
+            ctx.fillRect(x, y, w, h);
+            ctx.fillRect(x - N, y, w, h);
+          }
+          // Diaclases verticales (fractures sombres)
+          for (let i = 0; i < 70; i++) {
+            const x = r() * N, y = r() * N, h = 20 + r() * 70;
+            ctx.strokeStyle = `rgba(48, 52, 60, ${0.18 + r() * 0.25})`;
+            ctx.lineWidth = 0.8 + r() * 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + (r() - 0.5) * 8, y + h);
+            ctx.stroke();
+          }
+          // Coulées d'eau (traînées claires/humides verticales)
+          for (let i = 0; i < 26; i++) {
+            const x = r() * N, y = r() * N, h = 60 + r() * 150;
+            const g = ctx.createLinearGradient(0, y, 0, y + h);
+            g.addColorStop(0, "rgba(255,255,255,0)");
+            g.addColorStop(0.35, "rgba(70,76,86,0.20)");
+            g.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, 2 + r() * 5, h);
+          }
+          // Lichens/mousses (taches claires douces) & granulation
+          for (let i = 0; i < 90; i++) {
+            const x = r() * N, y = r() * N, rad = 3 + r() * 11;
+            const gr = ctx.createRadialGradient(x, y, 0, x, y, rad);
+            gr.addColorStop(0, "rgba(236,240,232,0.32)");
+            gr.addColorStop(1, "rgba(236,240,232,0)");
+            ctx.fillStyle = gr;
+            ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          }
+          for (let i = 0; i < 5200; i++) {
+            const l = Math.floor(r() * 255);
+            ctx.fillStyle = `rgba(${l},${l},${l},0.10)`;
+            ctx.fillRect(r() * N, r() * N, 1.5, 1.5);
           }
           const tex = new THREE.CanvasTexture(cnv);
           tex.wrapS = THREE.RepeatWrapping;
           tex.wrapT = THREE.RepeatWrapping;
+          tex.anisotropy = 4;
           return tex;
         }
 
         function createForestCanopyTexture() {
+          // v3.9 — canopée dense : couronnes d'arbres ombrées (lumière en haut-gauche), trouées sombres, nuances feuillus/conifères
+          const N = 512;
           const cnv = document.createElement("canvas");
-          cnv.width = 256;
-          cnv.height = 256;
+          cnv.width = N;
+          cnv.height = N;
           const ctx = cnv.getContext("2d");
-          ctx.fillStyle = "#dce3dc";
-          ctx.fillRect(0, 0, 256, 256);
-          for (let i = 0; i < 420; i++) {
-            const cx = (i * 73 + 19) % 256;
-            const cy = (i * 137 + 31) % 256;
-            const r = 4 + (i % 9);
-            const lum = 168 + ((i * 29) % 78);
-            ctx.fillStyle = `rgba(${lum}, ${Math.min(255, lum + 5)}, ${lum}, 0.52)`;
+          let sd = 4417;
+          const r = () => {
+            sd = (sd * 16807) % 2147483647;
+            return sd / 2147483647;
+          };
+          ctx.fillStyle = "#9aa39a";
+          ctx.fillRect(0, 0, N, N);
+          const crown = (cx, cy, rad, lum) => {
+            for (const ox of [-N, 0, N]) {
+              for (const oy of [-N, 0, N]) {
+                const x = cx + ox, y = cy + oy;
+                if (x < -rad * 2 || x > N + rad * 2 || y < -rad * 2 || y > N + rad * 2) continue;
+                const g = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad);
+                g.addColorStop(0, `rgba(${Math.min(255, lum + 48)}, ${Math.min(255, lum + 54)}, ${Math.min(255, lum + 44)}, 0.95)`);
+                g.addColorStop(0.55, `rgba(${lum}, ${lum + 4}, ${lum - 2}, 0.92)`);
+                g.addColorStop(1, `rgba(${Math.max(0, lum - 70)}, ${Math.max(0, lum - 66)}, ${Math.max(0, lum - 72)}, 0.88)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(x, y, rad, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          };
+          // trouées sombres (sous-bois)
+          for (let i = 0; i < 160; i++) {
+            ctx.fillStyle = `rgba(40,46,40,${0.25 + r() * 0.3})`;
             ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.arc(r() * N, r() * N, 6 + r() * 14, 0, Math.PI * 2);
             ctx.fill();
+          }
+          for (let layer = 0; layer < 3; layer++) {
+            const count = layer === 0 ? 380 : layer === 1 ? 330 : 240;
+            const rmin = layer === 0 ? 14 : layer === 1 ? 10 : 6;
+            for (let i = 0; i < count; i++) {
+              const lum = 118 + Math.floor(r() * 76) + layer * 14;
+              crown(r() * N, r() * N, rmin + r() * (rmin * 0.9), lum);
+            }
+          }
+          // grain fin
+          for (let i = 0; i < 6000; i++) {
+            const l = Math.floor(r() * 255);
+            ctx.fillStyle = `rgba(${l},${l},${l},0.08)`;
+            ctx.fillRect(r() * N, r() * N, 1.5, 1.5);
           }
           const tex = new THREE.CanvasTexture(cnv);
           tex.wrapS = THREE.RepeatWrapping;
           tex.wrapT = THREE.RepeatWrapping;
+          tex.anisotropy = 4;
           return tex;
         }
 
@@ -45050,6 +45125,38 @@
           });
         }
 
+        // Bouton « Style visuel » v3.9 : Cinéma (défaut) -> Aquarelle -> Heure dorée -> Original (filtre + vignette, mémorisé)
+        (function initSceneStyle() {
+          const styles = [
+            { id: "cine", label: "Cin&eacute;ma", ico: "&#x1F39E;&#xFE0F;" },
+            { id: "pastel", label: "Aquarelle", ico: "&#x1F3A8;" },
+            { id: "dusk", label: "Heure dor&eacute;e", ico: "&#x1F305;" },
+            { id: "off", label: "Original", ico: "&#x1F5BC;&#xFE0F;" },
+          ];
+          let saved = "cine";
+          try { saved = localStorage.getItem("stromuald.sceneStyle") || "cine"; } catch (e) {}
+          let idx = Math.max(0, styles.findIndex((s) => s.id === saved));
+          const btn = document.getElementById("hud-toggle-style");
+          const apply = () => {
+            const st = styles[idx];
+            document.body.dataset.sceneStyle = st.id;
+            if (window.__LITE_PC_EDITION) document.body.dataset.sceneLite = "1";
+            if (btn) {
+              btn.innerHTML = st.ico + " Style: " + st.label;
+              btn.classList.toggle("active-cam", st.id !== "off");
+            }
+            try { localStorage.setItem("stromuald.sceneStyle", st.id); } catch (e) {}
+          };
+          apply();
+          if (btn) {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              idx = (idx + 1) % styles.length;
+              apply();
+            });
+          }
+        })();
+
         // Bouton de bascule de qualité / résolution 3D à 3 paliers : HD (1.65x) -> Ultra (2.0x + Ombres 2K) -> Éco (0.75x)
         const qualityToggleBtn = document.getElementById("hud-toggle-quality");
         if (qualityToggleBtn) {
@@ -45169,6 +45276,431 @@
           { mat: levisRoofBlue, role: "roof", base: 0x1e3a8a, autumn: 0x1e3a8a, dormant: 0x1e367d, frost: 0x5670b0, winter: 0xa5b8de },
           { mat: waterMat, role: "water", base: 0x0369a1, autumn: 0x04588a, dormant: 0x07466e, frost: 0x0b3555, winter: 0x0c2438 }
         ];
+
+        // =====================================================================================
+        // 🏙️ PACK BÂTIMENTS RÉELS v3.9 — Québec, Sainte-Foy, Lévis & Saint-Romuald + quartiers résidentiels
+        // Édifice Marie-Guyart (Observatoire de la Capitale), Hôtel Le Concorde, Basilique-cathédrale Notre-Dame,
+        // Gare du Palais, Musée de la civilisation, Centre Vidéotron, Hôpital de l'Enfant-Jésus, Université Laval,
+        // Place de la Cité, Collège de Lévis, Siège social Desjardins, Hôtel-Dieu de Lévis, Église de Saint-Romuald,
+        // Carrefour Saint-Romuald + maisons/immeubles instanciés (éclairés la nuit, toits enneigés l'hiver).
+        // =====================================================================================
+        (function buildRealBuildingsPack() {
+          const LITE = !!window.__LITE_PC_EDITION;
+          const pack = new THREE.Group();
+          pack.name = "realBuildingsPack";
+          scene.add(pack);
+          window.__realBuildingsPack = pack;
+          const toRad = Math.PI / 180;
+          let seed = 7319;
+          const rnd = () => {
+            seed = (seed * 16807) % 2147483647;
+            return seed / 2147483647;
+          };
+          const lerp = (a, b, t) => a + (b - a) * t;
+          const maxAniso = Math.min(4, renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+
+          function profile(pts, x) {
+            if (x <= pts[0][0]) return pts[0][1];
+            for (let i = 0; i < pts.length - 1; i++) {
+              if (x <= pts[i + 1][0]) return lerp(pts[i][1], pts[i + 1][1], (x - pts[i][0]) / (pts[i + 1][0] - pts[i][0]));
+            }
+            return pts[pts.length - 1][1];
+          }
+          // Altitude du sol (reprise des profils de rubans de terrain Rive-Nord / Rive-Sud)
+          function northGround(az, off) {
+            const cH = getNorthCliffHeight(az);
+            const low = az >= 8.5 && az <= 18.5;
+            const mid = low ? Math.max(cH, 11.5) : cH + 2.0;
+            const esc = low ? 52.0 : 76.0;
+            return profile([[24, cH], [190, mid], [460, esc], [860, 88]], off);
+          }
+          function southGround(az, off) {
+            const hillH = getSouthCliffHeight(az);
+            return profile([[48, hillH], [175, Math.max(hillH + 1.2, 41.0)], [440, 45.5], [820, 50.0]], off);
+          }
+          function northPoint(az, off) {
+            return azDistToVec3(az, getNorthShoreDist(az) + off, northGround(az, off) - 0.4);
+          }
+          function southPoint(az, off) {
+            return azDistToVec3(az, getSouthShoreDist(az) + off, southGround(az, off) - 0.4);
+          }
+          function placeGroup(g, p, yawExtraDeg) {
+            g.position.copy(p);
+            g.rotation.y = Math.atan2(-p.x, -p.z) + (yawExtraDeg || 0) * toRad;
+            pack.add(g);
+            return g;
+          }
+
+          // --- Textures de façades modernes (jour + fenêtres éclairées la nuit) ---
+          const facadeCache = {};
+          function pow2(n) {
+            let p = 16;
+            while (p < n && p < 512) p *= 2;
+            return p;
+          }
+          function getFacadeMat(cols, rows, kind, tint) {
+            cols = Math.max(2, Math.min(40, cols));
+            rows = Math.max(2, Math.min(60, rows));
+            const key = `${cols}x${rows}_${kind}_${tint}`;
+            if (facadeCache[key]) return facadeCache[key];
+            const W = pow2(cols * 8);
+            const H = pow2(rows * 8);
+            const cd = document.createElement("canvas");
+            cd.width = W;
+            cd.height = H;
+            const cx = cd.getContext("2d");
+            const ce = document.createElement("canvas");
+            ce.width = W;
+            ce.height = H;
+            const ex = ce.getContext("2d");
+            const glassA = kind === "glass" ? "#5f8db0" : (kind === "stone" ? "#3a4552" : "#46607a");
+            cx.fillStyle = kind === "glass" ? "#9fb7c9" : (kind === "stone" ? "#d8d0c2" : "#cfd5db");
+            cx.fillRect(0, 0, W, H);
+            ex.fillStyle = "#000";
+            ex.fillRect(0, 0, W, H);
+            const cw = W / cols;
+            const ch = H / rows;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const x = c * cw + cw * (kind === "glass" ? 0.06 : 0.17);
+                const y = r * ch + ch * (kind === "glass" ? 0.1 : 0.2);
+                const w = cw * (kind === "glass" ? 0.88 : 0.66);
+                const h = ch * (kind === "glass" ? 0.74 : 0.58);
+                const grd = cx.createLinearGradient(x, y, x, y + h);
+                grd.addColorStop(0, "#b9d4e8");
+                grd.addColorStop(0.45, glassA);
+                grd.addColorStop(1, "#27384a");
+                cx.fillStyle = grd;
+                cx.fillRect(x, y, w, h);
+                if (rnd() < 0.4) {
+                  ex.fillStyle = rnd() < 0.55 ? "#ffd98a" : "#fff1c2";
+                  ex.fillRect(x, y, w, h);
+                }
+              }
+            }
+            const dayTex = new THREE.CanvasTexture(cd);
+            const emTex = new THREE.CanvasTexture(ce);
+            dayTex.anisotropy = maxAniso;
+            const mat = new THREE.MeshPhongMaterial({
+              color: tint,
+              map: dayTex,
+              emissive: 0xffffff,
+              emissiveMap: emTex,
+              emissiveIntensity: 0.0,
+              shininess: 38,
+            });
+            heritageLitMats3D.push(mat);
+            facadeCache[key] = mat;
+            return mat;
+          }
+
+          const stoneMat = new THREE.MeshLambertMaterial({ color: 0xd9d2c5 });
+          const brickPackMat = new THREE.MeshLambertMaterial({ color: 0xb9836a });
+          const concreteMat = new THREE.MeshLambertMaterial({ color: 0xbfc5cc });
+          const darkMat = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
+          const glassBandMat = new THREE.MeshPhongMaterial({ color: 0x7db4d8, shininess: 90, emissive: 0x0b1e30 });
+          const asphaltMat = new THREE.MeshLambertMaterial({ color: 0x3b414a });
+          const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+          const roofFlat = qcRoofTin;
+
+          const unitPyramid = new THREE.ConeGeometry(1, 1, 4);
+          unitPyramid.rotateY(Math.PI / 4);
+          const unitOctSpire = new THREE.ConeGeometry(1, 1, 8);
+
+          function box(g, w, h, d, mat, x, y, z) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function facadeBox(g, w, h, d, kind, tint, x, y, z) {
+            const fW = getFacadeMat(Math.round(w / 3.8), Math.round(h / 4.0), kind, tint);
+            const fD = getFacadeMat(Math.round(d / 3.8), Math.round(h / 4.0), kind, tint);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [fD, fD, roofFlat, roofFlat, fW, fW]);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function pyramid(g, w, d, h, mat, x, y, z) {
+            const m = new THREE.Mesh(unitPyramid, mat);
+            m.scale.set(w * 0.7071, h, d * 0.7071);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function spire(g, r, h, mat, x, y, z) {
+            const m = new THREE.Mesh(unitOctSpire, mat);
+            m.scale.set(r, h, r);
+            m.position.set(x, y + h / 2, z);
+            g.add(m);
+            return m;
+          }
+          function gableGeo(w, rise, len) {
+            const hw = w / 2;
+            const hl = len / 2;
+            const geo = new THREE.BufferGeometry();
+            const v = [-hw, 0, -hl, hw, 0, -hl, 0, rise, -hl, -hw, 0, hl, hw, 0, hl, 0, rise, hl];
+            geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+            geo.setIndex([3, 4, 5, 1, 0, 2, 4, 1, 2, 4, 2, 5, 0, 3, 5, 0, 5, 2]);
+            geo.computeVertexNormals();
+            return geo;
+          }
+          function gable(g, w, rise, len, mat, x, y, z, rotY) {
+            const m = new THREE.Mesh(gableGeo(w, rise, len), mat);
+            m.position.set(x, y, z);
+            m.rotation.y = rotY || 0;
+            g.add(m);
+            return m;
+          }
+
+          // --- Modèles ---
+          function buildChurch(o) {
+            const g = new THREE.Group();
+            box(g, o.w, o.wallH, o.len, o.wall || stoneMat, 0, 0, 0);
+            gable(g, o.w + 1.4, o.rise, o.len + 1.2, qcRoofTin, 0, o.wallH, 0, 0);
+            const tw = o.tw;
+            const towers = o.twin ? [-(o.w / 2 - tw / 2), o.w / 2 - tw / 2] : [0];
+            towers.forEach((tx) => {
+              box(g, tw, o.towerH, tw, o.wall || stoneMat, tx, 0, o.len / 2 + tw / 2 - 0.5);
+              box(g, tw * 0.5, o.towerH * 0.16, tw + 0.3, darkMat, tx, o.towerH * 0.62, o.len / 2 + tw / 2 - 0.5);
+              spire(g, tw * 0.74, o.spireH, qcRoofTin, tx, o.towerH, o.len / 2 + tw / 2 - 0.5);
+            });
+            return g;
+          }
+          function buildSlab(o) {
+            const g = new THREE.Group();
+            facadeBox(g, o.w, o.h, o.d, o.kind || "mid", o.tint || 0xffffff, 0, 0, 0);
+            if (o.podium) facadeBox(g, o.w * 1.25, o.podium, o.d * 1.35, "mid", 0xffffff, 0, 0, 3);
+            if (o.wing) facadeBox(g, o.wing.w, o.wing.h, o.wing.d, o.kind || "mid", o.tint || 0xffffff, o.wing.x, 0, o.wing.z);
+            return g;
+          }
+          function buildTower(o) {
+            const g = new THREE.Group();
+            let y = 0;
+            o.sections.forEach((s) => {
+              facadeBox(g, s.w, s.h, s.d, o.kind || "glass", o.tint || 0xffffff, 0, y, 0);
+              y += s.h;
+            });
+            if (o.crown === "observatory") {
+              box(g, o.sections[o.sections.length - 1].w + 2.2, 5.5, o.sections[o.sections.length - 1].d + 2.2, glassBandMat, 0, y, 0);
+              box(g, o.sections[o.sections.length - 1].w + 3.2, 1.2, o.sections[o.sections.length - 1].d + 3.2, whiteMat, 0, y + 5.5, 0);
+              box(g, 0.7, 24, 0.7, concreteMat, 0, y + 6.7, 0);
+            } else if (o.crown === "mast") {
+              box(g, 0.8, 18, 0.8, concreteMat, 0, y, 0);
+            }
+            return g;
+          }
+          function buildConcorde() {
+            const g = new THREE.Group();
+            facadeBox(g, 24, 56, 20, "mid", 0xe5e7eb, 0, 0, 0);
+            const disc = new THREE.Mesh(new THREE.CylinderGeometry(15, 12.5, 6.5, 24), glassBandMat);
+            disc.position.set(0, 56 + 3.5, 0);
+            g.add(disc);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 14.5, 2.2, 24), whiteMat);
+            cap.position.set(0, 56 + 7.5, 0);
+            g.add(cap);
+            const lobe = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 8, 16), concreteMat);
+            lobe.position.set(0, 56 + 12, 0);
+            g.add(lobe);
+            box(g, 0.7, 14, 0.7, concreteMat, 0, 56 + 16, 0);
+            return g;
+          }
+          function buildGareDuPalais() {
+            const g = new THREE.Group();
+            box(g, 52, 13, 16, brickPackMat, 0, 0, 0);
+            pyramid(g, 54, 18, 9, qcRoofCopper, 0, 13, 0);
+            box(g, 9, 30, 9, brickPackMat, 0, 0, 0);
+            box(g, 6, 5.5, 0.4, whiteMat, 0, 21, 4.8);
+            pyramid(g, 11, 11, 17, qcRoofCopper, 0, 30, 0);
+            [-24, 24].forEach((x) => {
+              box(g, 10, 20, 12, brickPackMat, x, 0, 1);
+              pyramid(g, 11, 13, 8, qcRoofCopper, x, 20, 1);
+            });
+            return g;
+          }
+          function buildMusee() {
+            const g = new THREE.Group();
+            facadeBox(g, 46, 17, 26, "stone", 0xffffff, 0, 0, 0);
+            facadeBox(g, 22, 25, 18, "glass", 0xffffff, 14, 0, -3);
+            const tower = new THREE.Mesh(new THREE.BoxGeometry(5, 36, 5), concreteMat);
+            tower.position.set(-12, 18, 6);
+            g.add(tower);
+            const slope = new THREE.Mesh(new THREE.BoxGeometry(24, 1.4, 20), qcRoofTin);
+            slope.position.set(-9, 17.7, -2);
+            slope.rotation.z = 0.16;
+            g.add(slope);
+            return g;
+          }
+          function buildVideotron() {
+            const g = new THREE.Group();
+            const drum = new THREE.Mesh(new THREE.CylinderGeometry(38, 40, 20, 28), concreteMat);
+            drum.position.y = 10;
+            g.add(drum);
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(39, 39, 6, 28), glassBandMat);
+            band.position.y = 15;
+            g.add(band);
+            const roof = new THREE.Mesh(new THREE.CylinderGeometry(30, 38.5, 6, 28), whiteMat);
+            roof.position.y = 23;
+            g.add(roof);
+            return g;
+          }
+          function buildCollegeLevis() {
+            const g = new THREE.Group();
+            box(g, 70, 17, 18, stoneMat, 0, 0, 0);
+            [-31, 31].forEach((x) => {
+              box(g, 15, 22, 21, stoneMat, x, 0, 0.5);
+              pyramid(g, 17, 22, 10, qcRoofCopper, x, 22, 0.5);
+            });
+            pyramid(g, 68, 17, 7, qcRoofTin, 0, 17, 0);
+            box(g, 10, 12, 10, stoneMat, 0, 17, 0);
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(5.6, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), qcRoofCopper);
+            dome.position.set(0, 29, 0);
+            g.add(dome);
+            spire(g, 1.4, 9, qcRoofCopper, 0, 34, 0);
+            return g;
+          }
+          function buildDesjardins() {
+            const g = new THREE.Group();
+            facadeBox(g, 44, 34, 20, "glass", 0xdbe7f0, 0, 0, 0);
+            facadeBox(g, 26, 44, 18, "glass", 0xdbe7f0, -30, 0, -8);
+            facadeBox(g, 30, 26, 18, "glass", 0xdbe7f0, 34, 0, 6);
+            facadeBox(g, 92, 7, 36, "mid", 0xffffff, 0, 0, 3);
+            return g;
+          }
+          function buildBigBox(o) {
+            const g = new THREE.Group();
+            box(g, o.w, 10, o.d, concreteMat, 0, 0, 0);
+            box(g, o.w + 1.2, 1.1, o.d + 1.2, darkMat, 0, 10, 0);
+            box(g, o.w * 0.34, 4.8, 0.5, new THREE.MeshLambertMaterial({ color: 0xdc2626 }), -o.w * 0.2, 4.4, o.d / 2 + 0.3);
+            const lot = new THREE.Mesh(new THREE.BoxGeometry(o.w * 1.15, 0.25, o.d * 1.6), asphaltMat);
+            lot.position.set(0, 0.12, o.d / 2 + o.d * 0.8);
+            g.add(lot);
+            box(g, 1.2, 22, 1.2, concreteMat, o.w * 0.62, 0, o.d * 0.9);
+            box(g, 7, 6, 0.8, new THREE.MeshLambertMaterial({ color: 0x2563eb }), o.w * 0.62, 17, o.d * 0.9);
+            return g;
+          }
+
+          // --- Rive-Nord : Québec & Sainte-Foy ---
+          const NORTH = [
+            { n: "Édifice Marie-Guyart / Observatoire de la Capitale", az: 3.6, off: 380, y: 0, b: () => buildTower({ sections: [{ w: 32, h: 70, d: 22 }, { w: 26, h: 50, d: 18 }, { w: 21, h: 16, d: 15 }], kind: "glass", tint: 0xe6edf3, crown: "observatory" }) },
+            { n: "Hôtel Le Concorde", az: 1.7, off: 330, b: buildConcorde },
+            { n: "Basilique-cathédrale Notre-Dame de Québec", az: 7.9, off: 60, b: () => buildChurch({ w: 20, len: 40, wallH: 17, rise: 12, tw: 8, towerH: 29, spireH: 17, twin: true }) },
+            { n: "Musée de la civilisation", az: 9.1, off: 30, b: buildMusee },
+            { n: "Gare du Palais", az: 10.5, off: 78, b: buildGareDuPalais },
+            { n: "Centre Vidéotron", az: 12.4, off: 250, b: buildVideotron },
+            { n: "Hôpital de l'Enfant-Jésus", az: 14.8, off: 330, b: () => buildSlab({ w: 66, h: 46, d: 20, kind: "mid", podium: 12, wing: { w: 24, h: 30, d: 36, x: 38, z: 14 } }) },
+            { n: "CHU / Hôtel-Dieu de Québec", az: 5.2, off: 150, b: () => buildSlab({ w: 40, h: 28, d: 17, kind: "stone", tint: 0xe8e0d2 }) },
+            { n: "Université Laval — Pavillon Alexandre-Vachon", az: 344.5, off: 520, b: () => buildTower({ sections: [{ w: 34, h: 56, d: 16 }], kind: "mid", tint: 0xe5e7eb, crown: "mast" }) },
+            { n: "Université Laval — Pavillon Charles-De Koninck", az: 341.2, off: 470, b: () => buildSlab({ w: 54, h: 24, d: 22, kind: "mid", tint: 0xd1d5db }) },
+            { n: "Place de la Cité / Sainte-Foy", az: 350.4, off: 420, b: () => buildTower({ sections: [{ w: 28, h: 54, d: 20 }, { w: 22, h: 14, d: 16 }], kind: "glass", tint: 0xdbe7f0, crown: "mast" }) },
+            { n: "Église Saint-Jean-Baptiste", az: 358.2, off: 150, b: () => buildChurch({ w: 18, len: 34, wallH: 15, rise: 10, tw: 7.5, towerH: 25, spireH: 20, twin: true }) },
+            { n: "Hôtel du Capitole / Grande Allée", az: 2.4, off: 140, b: () => buildSlab({ w: 36, h: 24, d: 16, kind: "stone", tint: 0xe3d9c7 }) },
+            { n: "Église Notre-Dame-de-Jacques-Cartier", az: 357.2, off: 360, b: () => buildChurch({ w: 16, len: 30, wallH: 13, rise: 9, tw: 6.5, towerH: 22, spireH: 17, twin: false }) },
+          ];
+          NORTH.forEach((e) => {
+            const g = e.b();
+            g.userData.name = e.n;
+            placeGroup(g, northPoint(e.az, e.off), 0);
+          });
+
+          // --- Rive-Sud : Lévis & Saint-Romuald ---
+          const SOUTH = [
+            { n: "Collège de Lévis", az: 31.4, off: 70, b: buildCollegeLevis },
+            { n: "Siège social Desjardins (Lévis)", az: 34.6, off: 160, b: buildDesjardins },
+            { n: "Hôtel-Dieu de Lévis", az: 47.8, off: 260, b: () => buildSlab({ w: 58, h: 34, d: 18, kind: "mid", podium: 10, wing: { w: 22, h: 24, d: 30, x: -34, z: 12 } }) },
+            { n: "Église Saint-David de Lévis", az: 52.5, off: 110, b: () => buildChurch({ w: 17, len: 32, wallH: 14, rise: 9, tw: 7, towerH: 24, spireH: 22, twin: false }) },
+            { n: "Église de Saint-Romuald", az: 171.5, off: 84, b: () => buildChurch({ w: 19, len: 36, wallH: 15, rise: 11, tw: 8, towerH: 26, spireH: 24, twin: true }) },
+            { n: "Carrefour Saint-Romuald", az: 188.5, off: 250, b: () => buildBigBox({ w: 88, d: 46 }) },
+            { n: "Cégep Lévis-Lauzon", az: 203.5, off: 190, b: () => buildSlab({ w: 74, h: 18, d: 24, kind: "mid", tint: 0xe5e7eb }) },
+            { n: "Hôpital / Complexe Chaudière-Appalaches", az: 62.5, off: 310, b: () => buildSlab({ w: 50, h: 36, d: 20, kind: "mid", podium: 9 }) },
+          ];
+          SOUTH.forEach((e) => {
+            const g = e.b();
+            g.userData.name = e.n;
+            placeGroup(g, southPoint(e.az, e.off), 0);
+          });
+
+          // --- Quartiers résidentiels instanciés (maisons à toit pyramidal + immeubles) ---
+          const houseGeo = new THREE.BoxGeometry(1, 1, 1);
+          const wallPalette = [0xf5efe6, 0xe9dcc3, 0xd9c7a8, 0xcfd8dc, 0xe7e5e4, 0xc08a6a, 0xa8b8c8, 0xf0e0b5, 0xb86f5a, 0xd7e3d2];
+          const wallColor = new THREE.Color();
+          function scatter(cfg) {
+            const items = [];
+            const want = Math.round(cfg.count * (LITE ? 0.45 : 1));
+            let tries = 0;
+            while (items.length < want && tries < want * 12) {
+              tries++;
+              const az = lerp(cfg.az0, cfg.az1, rnd());
+              const off = lerp(cfg.off0, cfg.off1, rnd());
+              if (cfg.avoid && cfg.avoid.some((a) => az >= a[0] && az <= a[1])) continue;
+              if (cfg.skip && cfg.skip(az, off)) continue;
+              const p = cfg.side === "N" ? northPoint(az % 360, off) : southPoint(az, off);
+              items.push({ p, az });
+            }
+            return items;
+          }
+          function buildHouses(items, big) {
+            if (!items.length) return;
+            const n = items.length;
+            const body = new THREE.InstancedMesh(houseGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), n);
+            const roofs = [levisRoofRed, levisRoofBlue, qcRoofTin, qcRoofCopper].map((m) => new THREE.InstancedMesh(unitPyramid, m, n));
+            const roofCount = [0, 0, 0, 0];
+            const lights = new THREE.InstancedMesh(houseGeo, cityLightsMat, n);
+            const dummy = new THREE.Object3D();
+            items.forEach((it, i) => {
+              const w = big ? 18 + rnd() * 10 : 9 + rnd() * 5;
+              const d = big ? 14 + rnd() * 7 : 8 + rnd() * 4;
+              const h = big ? 16 + rnd() * 16 : 6 + rnd() * 3.5;
+              const yaw = Math.atan2(-it.p.x, -it.p.z) + (rnd() < 0.5 ? 0 : Math.PI / 2) * 0 + (rnd() - 0.5) * 0.25;
+              dummy.position.set(it.p.x, it.p.y + h / 2, it.p.z);
+              dummy.rotation.set(0, yaw, 0);
+              dummy.scale.set(w, h, d);
+              dummy.updateMatrix();
+              body.setMatrixAt(i, dummy.matrix);
+              wallColor.setHex(wallPalette[Math.floor(rnd() * wallPalette.length) % wallPalette.length]);
+              body.setColorAt(i, wallColor);
+              const ri = Math.floor(rnd() * 4) % 4;
+              const rh = big ? 3.0 : 3.4 + rnd() * 2.4;
+              dummy.position.set(it.p.x, it.p.y + h + rh / 2, it.p.z);
+              dummy.scale.set(w * 1.06 * 0.7071, rh, d * 1.06 * 0.7071);
+              dummy.updateMatrix();
+              roofs[ri].setMatrixAt(roofCount[ri]++, dummy.matrix);
+              // fenêtre éclairée la nuit (face avant, côté fleuve)
+              const fx = Math.sin(yaw) * (d / 2 + 0.15);
+              const fz = Math.cos(yaw) * (d / 2 + 0.15);
+              dummy.position.set(it.p.x + fx, it.p.y + h * 0.55, it.p.z + fz);
+              dummy.rotation.set(0, yaw, 0);
+              dummy.scale.set(w * 0.5, h * 0.22, 0.3);
+              dummy.updateMatrix();
+              lights.setMatrixAt(i, dummy.matrix);
+            });
+            body.instanceMatrix.needsUpdate = true;
+            if (body.instanceColor) body.instanceColor.needsUpdate = true;
+            lights.instanceMatrix.needsUpdate = true;
+            body.frustumCulled = false;
+            lights.frustumCulled = false;
+            pack.add(body);
+            roofs.forEach((r, ri) => {
+              r.count = roofCount[ri];
+              r.instanceMatrix.needsUpdate = true;
+              r.frustumCulled = false;
+              pack.add(r);
+            });
+            pack.add(lights);
+            cityLightsList.push(lights);
+          }
+
+          // Québec : Sainte-Foy / Sillery / Haute-Ville / Limoilou / Beauport
+          buildHouses(scatter({ side: "N", az0: 322, az1: 359, off0: 90, off1: 560, count: 260, skip: (az, off) => off < 110 && az > 354 }), false);
+          buildHouses(scatter({ side: "N", az0: 359, az1: 368, off0: 170, off1: 480, count: 90, avoid: [[1.2, 3.1], [3.0, 4.4]] }), false);
+          buildHouses(scatter({ side: "N", az0: 11, az1: 26, off0: 120, off1: 520, count: 170 }), false);
+          buildHouses(scatter({ side: "N", az0: 322, az1: 384, off0: 140, off1: 560, count: 38 }), true);
+          // Lévis (Terrasse, Lauzon) & Saint-Romuald
+          buildHouses(scatter({ side: "S", az0: 28.5, az1: 66, off0: 80, off1: 440, count: 230 }), false);
+          buildHouses(scatter({ side: "S", az0: 160, az1: 218, off0: 70, off1: 430, count: 260, skip: (az, off) => off < 90 && (az > 223 || az < 163) }), false);
+          buildHouses(scatter({ side: "S", az0: 28.5, az1: 66, off0: 140, off1: 460, count: 26 }), true);
+          buildHouses(scatter({ side: "S", az0: 164, az1: 218, off0: 120, off1: 440, count: 28 }), true);
+        })();
 
         // --- BOUCLE D'ANIMATION TEMPS RÉEL 3D (60 FPS) ---
         // Activer les ombres portees et reflets metalliques photo-realistes sur les navires (Postes 86 & 87) et le quai en T
@@ -46875,6 +47407,35 @@
         const lastDiag3D = {};
         window.__get3DWeatherDiagnostics = () => lastDiag3D;
 
+        // Modèle de tenue à la mer : périodes de roulis / tangage réalistes (pétrolier ~11,5 s / 7,4 s,
+        // remorqueur ~4,6 s / 3,6 s), deux composantes non synchrones (mouvement jamais répétitif),
+        // amplitude proportionnelle à la mer (vent) et réduite de moitié à quai (navire amarré),
+        // avec transition amortie entre « en route » et « amarré ».
+        const seaMotionOut = { roll: 0, pitch: 0 };
+        function createSeaState(phase, isShip) {
+          return { phase, isShip, moored: 0 };
+        }
+        function computeSeakeeping(st, t, dt, windKn, speedKn, moored) {
+          const TAU = Math.PI * 2;
+          const sea = Math.min(Math.max(windKn, 0) / 30, 1);
+          const target = moored ? 1 : 0;
+          st.moored += (target - st.moored) * Math.min(1, dt * 0.7);
+          const damp = 1 - 0.5 * st.moored;
+          const wRoll = TAU / (st.isShip ? 11.5 : 4.6);
+          const wPitch = TAU / (st.isShip ? 7.4 : 3.6);
+          const scale = st.isShip ? 1 : 1.55;
+          const rollAmp = (0.012 + sea * 0.055) * scale * damp;
+          const pitchAmp = (0.006 + sea * 0.028) * scale * damp;
+          seaMotionOut.roll = rollAmp * (Math.sin(t * wRoll + st.phase) * 0.8 + Math.sin(t * wRoll * 1.73 + st.phase * 2.1) * 0.2);
+          seaMotionOut.pitch = pitchAmp * (Math.cos(t * wPitch + st.phase * 1.3) * 0.75 + Math.sin(t * wPitch * 0.61 + st.phase) * 0.25);
+          return seaMotionOut;
+        }
+        const seaState87 = createSeaState(0.0, true);
+        const seaState86 = createSeaState(0.9, true);
+        const seaStateTugBow = createSeaState(0.4, false);
+        const seaStateTugStern = createSeaState(1.7, false);
+        let wake87Fade = 0;
+
         let lastLite3DRenderMs = 0;
         let lite3DFrameCounter = 0;
         function render3DLoop(nowMs) {
@@ -47890,8 +48451,11 @@
           tankerGroup.position.z = pos87NowZ;
           tankerGroup.rotation.y = rot87Now;
           tankerGroup.position.y = waterLevelY + shipWaveY * 0.45;
-          tankerGroup.rotation.x = Math.sin(t * 1.45) * rollAmp;
-          tankerGroup.rotation.z = Math.cos(t * 1.1) * pitchAmp;
+          {
+            const sm87 = computeSeakeeping(seaState87, t, dt3D, windKnots, sec87SpeedKnots, sec87SpeedKnots <= 0.3);
+            tankerGroup.rotation.x = sm87.roll;
+            tankerGroup.rotation.z = sm87.pitch;
+          }
           if (showShip87 && ship87Flag && ship87Flag.mesh) {
             const cF87 = Math.cos(tankerGroup.rotation.y);
             const sF87 = Math.sin(tankerGroup.rotation.y);
@@ -47926,8 +48490,9 @@
             vessel86Group.position.z = pos86NowZ;
             vessel86Group.rotation.y = rot86Now;
             vessel86Group.position.y = waterLevelY + ship86WaveY * 0.45;
-            vessel86Group.rotation.x = Math.sin(t * 1.62 + 0.9) * rollAmp * 1.08;
-            vessel86Group.rotation.z = Math.cos(t * 1.24 + 0.5) * pitchAmp * 1.08;
+            const sm86 = computeSeakeeping(seaState86, t, dt3D, windKnots, sec86SpeedKnots, sec86SpeedKnots <= 0.3);
+            vessel86Group.rotation.x = sm86.roll;
+            vessel86Group.rotation.z = sm86.pitch;
             const spd86Boost = sec86SpeedKnots > 0.3 ? Math.min(0.45, sec86SpeedKnots * 0.055) : 0;
             wake86RingMesh.scale.x = 1.62 + spd86Boost + Math.sin(t * 2.85 + 0.7) * 0.06;
             wake86RingMesh.scale.z = 0.30 + spd86Boost * 0.25 + Math.cos(t * 2.85 + 0.7) * 0.025;
@@ -47974,14 +48539,20 @@
           const bowWave = sampleWaveHeight(bowTugTarget.x, bowTugTarget.z, t, windKnots, flowSign);
           tugBow.group.position.set(bowTugTarget.x, waterLevelY + bowWave * 0.45, bowTugTarget.z);
           tugBow.group.rotation.y = bowTugRot;
-          tugBow.group.rotation.z = Math.sin(t * 2.2) * 0.035;
-          tugBow.group.rotation.x = Math.cos(t * 1.8) * 0.02;
+          {
+            const smTb = computeSeakeeping(seaStateTugBow, t, dt3D, windKnots, 0, false);
+            tugBow.group.rotation.z = smTb.pitch;
+            tugBow.group.rotation.x = smTb.roll;
+          }
 
           const sternWave = sampleWaveHeight(sternTugTarget.x, sternTugTarget.z, t, windKnots, flowSign);
           tugStern.group.position.set(sternTugTarget.x, waterLevelY + sternWave * 0.45, sternTugTarget.z);
           tugStern.group.rotation.y = sternTugRot;
-          tugStern.group.rotation.z = Math.sin(t * 2.0 + 1.2) * 0.035;
-          tugStern.group.rotation.x = Math.cos(t * 1.6 + 0.8) * 0.02;
+          {
+            const smTs = computeSeakeeping(seaStateTugStern, t, dt3D, windKnots, 0, false);
+            tugStern.group.rotation.z = smTs.pitch;
+            tugStern.group.rotation.x = smTs.roll;
+          }
 
           for (let tr = 0; tr < tugRadars3D.length; tr++) {
             tugRadars3D[tr].rotation.y = t * (3.6 + tr * 0.4);
@@ -47989,10 +48560,14 @@
 
           // Mettre à jour l'écume des propulseurs Z-Drive
           const washPulse = 0.8 + Math.sin(t * 12) * 0.25;
-          tugBow.wash.scale.set(washPulse * thrustIntensity * 2.0, 1, washPulse * thrustIntensity * 1.5);
-          tugBow.wash.material.opacity = Math.min(0.85, thrustIntensity * 0.9);
-          tugStern.wash.scale.set(washPulse * thrustIntensity * 2.0, 1, washPulse * thrustIntensity * 1.5);
-          tugStern.wash.material.opacity = Math.min(0.85, thrustIntensity * 0.9);
+          // Poussée lissée (les hélices Z-Drive montent/descendent en régime progressivement, sans à-coups visuels)
+          if (typeof window.__smoothThrust !== "number") window.__smoothThrust = thrustIntensity;
+          window.__smoothThrust += (thrustIntensity - window.__smoothThrust) * Math.min(1, dt3D * 2.2);
+          const washThrust = window.__smoothThrust;
+          tugBow.wash.scale.set(washPulse * washThrust * 2.0, 1, washPulse * washThrust * 1.5);
+          tugBow.wash.material.opacity = Math.min(0.85, washThrust * 0.9);
+          tugStern.wash.scale.set(washPulse * washThrust * 2.0, 1, washPulse * washThrust * 1.5);
+          tugStern.wash.material.opacity = Math.min(0.85, washThrust * 0.9);
 
           // Mettre à jour les lignes de remorquage 3D en chaînette 11 points (Poste 87 ou Poste 86!)
           const activeTowShipVis = isTm86 ? showShip86 : showShip87;
@@ -48040,11 +48615,13 @@
           }
           if (tankerKelvinWakeMesh && tankerKelvinWakeMat) {
             const shipSpd = sec87SpeedKnots;
-            const showWake87 = showShip87 && shipSpd > 0.30;
+            const wantWake87 = showShip87 && shipSpd > 0.30;
+            wake87Fade += ((wantWake87 ? 1 : 0) - wake87Fade) * Math.min(1, dt3D * 2.4);
+            const showWake87 = wake87Fade > 0.02;
             tankerKelvinWakeMesh.visible = showWake87;
             if (showWake87) {
               const spdNorm = Math.min(1.0, shipSpd / 7.5);
-              tankerKelvinWakeMat.opacity = 0.14 + spdNorm * 0.44;
+              tankerKelvinWakeMat.opacity = (0.14 + spdNorm * 0.44) * wake87Fade;
               const wScaleX = 0.55 + spdNorm * 0.65 + Math.sin(t * 2.9) * 0.03;
               tankerKelvinWakeMesh.scale.set(wScaleX, 1, 0.72 + spdNorm * 0.34);
             }
@@ -50160,7 +50737,7 @@
             map.origin = idx;
           } else if (map.dest === undefined && h.startsWith("DEST")) {
             map.dest = idx;
-          } else if (map.opCode === undefined && (h === "C/D" || h === "CD")) {
+          } else if (map.opCode === undefined && (h === "C/D" || h === "CD" || h === "C / D" || h.startsWith("C/D"))) {
             map.opCode = idx;
           } else if (map.cargo === undefined && (h.includes("REMARQUE") || h.includes("REMARK") || h.includes("MARCHANDISE") || h.includes("CARGAISON") || h.includes("CARGO") || h.includes("PRODUIT") || h.includes("OPERAT"))) {
             map.cargo = idx;
@@ -50560,8 +51137,26 @@
 
         if (totalPortRows < 2) return null;
 
+        const portUpdatedAtIso = portUpdatedLabel ? parsePortQcDateToIso(portUpdatedLabel, refNowMs) : null;
+        const portUpdatedAtMs = portUpdatedAtIso ? Date.parse(portUpdatedAtIso) : null;
+        const refSortMs = (typeof portUpdatedAtMs === "number" && !isNaN(portUpdatedAtMs)) ? portUpdatedAtMs : refNowMs;
+
         const buildBerthState = (berthKey) => {
-          const live = inPortList[berthKey][0] || null;
+          const liveCandidates = [...inPortList[berthKey]];
+          if (liveCandidates.length > 1) {
+            liveCandidates.sort((a, b) => {
+              const aMs = a.timeIso ? Date.parse(a.timeIso) : NaN;
+              const bMs = b.timeIso ? Date.parse(b.timeIso) : NaN;
+              const aFuture = !isNaN(aMs) && aMs > refSortMs;
+              const bFuture = !isNaN(bMs) && bMs > refSortMs;
+              if (aFuture !== bFuture) return aFuture ? -1 : 1;
+              if (!isNaN(aMs) && !isNaN(bMs) && aMs !== bMs) return bMs - aMs;
+              const aRes = parseInt(String(a.resNo || "").replace(/\D/g, ""), 10) || 0;
+              const bRes = parseInt(String(b.resNo || "").replace(/\D/g, ""), 10) || 0;
+              return bRes - aRes;
+            });
+          }
+          const live = liveCandidates[0] || null;
           const upcoming = expectedList[berthKey];
           const exp = upcoming[0] || null;
           if (live) {
@@ -50617,10 +51212,12 @@
         };
 
         return {
-          version: 3,
+          version: 4,
           source: "live_portqc",
           syncChannel,
           portUpdatedLabel: portUpdatedLabel || "Port de Qu\u00e9bec \u2022 Horaire officiel",
+          portUpdatedAtIso,
+          portUpdatedAtMs: (typeof portUpdatedAtMs === "number" && !isNaN(portUpdatedAtMs)) ? portUpdatedAtMs : null,
           updatedAtIso: new Date(refNowMs).toISOString(),
           fetchedAt: refNowMs,
           totalPortRows,
@@ -50630,6 +51227,444 @@
         };
       }
       window.parsePortQuebecSchedule = parsePortQuebecSchedule;
+
+      // =========================================================================
+      // FUSION AIS TEMPS RÉEL (OPEN WATERS AIS) — POSTES 86 & 87 VALERO ST-ROMUALD
+      // =========================================================================
+      const VALERO_WHARF_LAT = 46.78183;
+      const VALERO_WHARF_LON = -71.21000;
+      const VALERO_AXIS_DEG = 38;
+      const OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h&kind=vessel";
+      const OPENWATERS_AIS_FALLBACK_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h";
+      window.latestAisSnapshot = window.latestAisSnapshot || null;
+
+      function projectToValeroLocalMeters(lat, lon) {
+        const cosLat = Math.cos((VALERO_WHARF_LAT * Math.PI) / 180);
+        const dNorthM = (lat - VALERO_WHARF_LAT) * 111320;
+        const dEastM = (lon - VALERO_WHARF_LON) * 111320 * cosLat;
+        const axRad = (VALERO_AXIS_DEG * Math.PI) / 180;
+        const alongM = dNorthM * Math.cos(axRad) + dEastM * Math.sin(axRad);
+        const crossM = -dNorthM * Math.sin(axRad) + dEastM * Math.cos(axRad);
+        const distM = Math.hypot(alongM, crossM);
+        return { alongM, crossM, distM };
+      }
+
+      function normalizeVesselNameKey(name) {
+        let s = stripDiacriticsSimple(String(name || "")).toUpperCase().trim();
+        if (!s) return "";
+        s = s.replace(/^(?:M\s*\/\s*[TV]|M[TV]|T\s*\/\s*V|TV)\s+/i, "");
+        s = s.replace(/\s*-\s*[A-Z0-9]{0,6}\s*$/, "");
+        s = s.replace(/\s+(?=[A-Z0-9]{5,8}$)[A-Z0-9]*\d[A-Z0-9]*$/, "");
+        s = s.replace(/[^A-Z0-9]+/g, " ").trim();
+        return s;
+      }
+
+      function isLikelyServiceVesselName(name) {
+        const u = stripDiacriticsSimple(String(name || "")).toUpperCase();
+        if (!u) return false;
+        return /\b(?:OCEAN\s+[A-Z]+|TUG|REMORQ|PILOT|TRAVERSIER|LOMER\s+GOUIN|ALPHONSE\s+DESJARDINS|FELIX\s+ANTOINE|DIDACE|NGCC|CCGS|PIERRE\s+RADISSON|RADISSON|SIMEC|ECRC|CARILLONS|JMC\s+\d+|OMNI\s+ATLAS|GRUE\s+DES\s+ILES|POSEIDON)\b/.test(u);
+      }
+
+      function isCommercialTankerOrScheduled(feat, scheduledNameKeys, inTightWharfZone = false) {
+        const props = (feat && feat.properties) || {};
+        const key = normalizeVesselNameKey(props.name);
+        if (key && scheduledNameKeys && scheduledNameKeys.has(key)) return true;
+        if (isLikelyServiceVesselName(props.name)) return false;
+        const type = (props.type !== undefined && props.type !== null && props.type !== "") ? Number(props.type) : NaN;
+        const length = Number(props.length) || 0;
+        if (
+          type === 30 ||
+          type === 31 ||
+          type === 32 ||
+          type === 33 ||
+          type === 36 ||
+          type === 37 ||
+          (type >= 50 && type <= 55) ||
+          (type >= 60 && type <= 69)
+        ) {
+          return false;
+        }
+        if (length > 0 && length < 65) return false;
+        if (type >= 80 && type <= 89) return true;
+        if (length >= 65) return true;
+        if (inTightWharfZone && (isNaN(type) || type === 0 || (type >= 70 && type <= 79) || type >= 90)) {
+          return true;
+        }
+        return false;
+      }
+
+      function classifyAisSnapshotForValero(aisGeoJson, portQcPayload, nowMs = Date.now()) {
+        const features = Array.isArray(aisGeoJson && aisGeoJson.features) ? aisGeoJson.features : [];
+        const scheduledNameKeys = new Map();
+        if (portQcPayload) {
+          ["86", "87"].forEach((k) => {
+            const b = k === "86" ? portQcPayload.berth86 : portQcPayload.berth87;
+            if (!b) return;
+            if (b.occupied && b.name) {
+              const key = normalizeVesselNameKey(b.name);
+              if (key) scheduledNameKeys.set(key, { berth: k, entry: b, isInPort: true });
+            }
+            const ups = Array.isArray(b.upcoming) ? b.upcoming : (b.expected ? [b.expected] : []);
+            ups.forEach((u) => {
+              if (!u || !u.name) return;
+              const key = normalizeVesselNameKey(u.name);
+              if (key && !scheduledNameKeys.has(key)) {
+                scheduledNameKeys.set(key, { berth: k, entry: u, isInPort: false });
+              }
+            });
+          });
+        }
+
+        let activeHarbourVessels = 0;
+        const mooredCandidates = { "86": [], "87": [] };
+        const allMooredByKey = new Map();
+        const nearbyTankers = [];
+        const vesselsByNameKey = new Map();
+
+        for (let i = 0; i < features.length; i++) {
+          const feat = features[i];
+          const coords = feat && feat.geometry && feat.geometry.coordinates;
+          if (!Array.isArray(coords) || coords.length < 2) continue;
+          const lon = Number(coords[0]);
+          const lat = Number(coords[1]);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+          const props = feat.properties || {};
+          const seenMs = props.seen ? Date.parse(props.seen) : NaN;
+          const ageMs = !isNaN(seenMs) ? (nowMs - seenMs) : Infinity;
+
+          if (ageMs <= 30 * 60 * 1000) activeHarbourVessels++;
+
+          const proj = projectToValeroLocalMeters(lat, lon);
+          const nameKey = normalizeVesselNameKey(props.name);
+          const sog = (props.sog !== undefined && props.sog !== null && props.sog !== "") ? Number(props.sog) : undefined;
+          const navStatus = (props.nav_status !== undefined && props.nav_status !== null && props.nav_status !== "") ? Number(props.nav_status) : undefined;
+          const heading = (props.heading !== undefined && props.heading !== null && props.heading !== "") ? Number(props.heading) : null;
+          const length = Number(props.length) || 0;
+          const beam = Number(props.beam) || 0;
+
+          if (nameKey && ageMs <= 30 * 60 * 1000) {
+            const prevV = vesselsByNameKey.get(nameKey);
+            if (!prevV || seenMs > prevV.seenMs) {
+              vesselsByNameKey.set(nameKey, {
+                name: String(props.name || "").trim().toUpperCase(),
+                mmsi: props.mmsi || null,
+                lat,
+                lon,
+                distM: proj.distM,
+                alongM: proj.alongM,
+                crossM: proj.crossM,
+                sog: Number.isFinite(sog) ? sog : null,
+                heading: Number.isFinite(heading) ? heading : null,
+                nav_status: Number.isFinite(navStatus) ? navStatus : null,
+                seen: props.seen || null,
+                seenMs,
+                source: props.source || "openwaters_ais"
+              });
+            }
+          }
+
+          const inValeroGeofence = Math.abs(proj.alongM) <= 360 && Math.abs(proj.crossM) <= 160;
+          const isMoored = (sog === undefined || !Number.isFinite(sog) || sog <= 0.8 || navStatus === 5);
+
+          if (!isCommercialTankerOrScheduled(feat, scheduledNameKeys, inValeroGeofence && isMoored)) continue;
+
+          const sched = nameKey ? scheduledNameKeys.get(nameKey) : null;
+          if (proj.distM <= 25000 && ageMs <= 30 * 60 * 1000) {
+            nearbyTankers.push({
+              name: String(props.name || "").trim().toUpperCase(),
+              nameKey,
+              mmsi: props.mmsi || null,
+              lat,
+              lon,
+              distKm: Math.round((proj.distM / 1000) * 100) / 100,
+              sog: Number.isFinite(sog) ? sog : null,
+              heading: Number.isFinite(heading) ? heading : null,
+              nav_status: Number.isFinite(navStatus) ? navStatus : null,
+              seen: props.seen || null,
+              matchedBerth: sched ? sched.berth : null
+            });
+          }
+
+          if (inValeroGeofence && isMoored && ageMs <= 8 * 3600 * 1000) {
+            let targetBerth = null;
+            if (sched && (sched.berth === "87" ? proj.crossM <= 55 : proj.crossM >= -55)) {
+              targetBerth = sched.berth;
+            } else if (proj.crossM < -5) {
+              targetBerth = "87";
+            } else if (proj.crossM > 5) {
+              targetBerth = "86";
+            } else if (length >= 210) {
+              targetBerth = "87";
+            } else {
+              targetBerth = "86";
+            }
+
+            const candidate = {
+              name: String(props.name || (props.mmsi ? "MMSI " + props.mmsi : "NAVIRE AIS")).trim().toUpperCase(),
+              nameKey,
+              mmsi: props.mmsi || null,
+              flag: props.flag || "",
+              length,
+              beam,
+              type: Number(props.type) || 0,
+              lat,
+              lon,
+              alongM: proj.alongM,
+              crossM: proj.crossM,
+              distM: proj.distM,
+              sog: Number.isFinite(sog) ? sog : 0,
+              heading: Number.isFinite(heading) ? heading : null,
+              nav_status: Number.isFinite(navStatus) ? navStatus : null,
+              seen: props.seen || null,
+              seenMs: !isNaN(seenMs) ? seenMs : 0,
+              source: props.source || "openwaters_ais",
+              schedBerth: sched ? sched.berth : null,
+              targetBerth
+            };
+
+            const dedupeKey = props.mmsi ? String(props.mmsi) : (nameKey || (lat.toFixed(5) + "," + lon.toFixed(5)));
+            const prevCand = allMooredByKey.get(dedupeKey);
+            if (!prevCand || candidate.seenMs >= prevCand.seenMs) {
+              allMooredByKey.set(dedupeKey, candidate);
+            }
+          }
+        }
+
+        const allMoored = Array.from(allMooredByKey.values());
+        for (let j = 0; j < allMoored.length; j++) {
+          mooredCandidates[allMoored[j].targetBerth].push(allMoored[j]);
+        }
+
+        const pickBestMoored = (arr) => {
+          if (!arr.length) return null;
+          arr.sort((a, b) => {
+            if (Math.abs(a.distM - b.distM) > 15) return a.distM - b.distM;
+            return b.seenMs - a.seenMs;
+          });
+          return arr[0];
+        };
+
+        let ais86 = pickBestMoored(mooredCandidates["86"]);
+        let ais87 = pickBestMoored(mooredCandidates["87"]);
+
+        if (allMoored.length >= 2 && (!ais86 || !ais87)) {
+          const sorted = allMoored.slice().sort((a, b) => {
+            if (Math.abs(a.distM - b.distM) > 15) return a.distM - b.distM;
+            return b.seenMs - a.seenMs;
+          });
+          const s1 = sorted[0];
+          const s2 = sorted[1];
+          if (s1.schedBerth === "86" && s2.schedBerth !== "86") {
+            ais86 = s1;
+            ais87 = s2;
+          } else if (s2.schedBerth === "86" && s1.schedBerth !== "86") {
+            ais86 = s2;
+            ais87 = s1;
+          } else if (s1.schedBerth === "87" && s2.schedBerth !== "87") {
+            ais87 = s1;
+            ais86 = s2;
+          } else if (s2.schedBerth === "87" && s1.schedBerth !== "87") {
+            ais87 = s2;
+            ais86 = s1;
+          } else if (s1.crossM <= s2.crossM) {
+            ais87 = s1;
+            ais86 = s2;
+          } else {
+            ais87 = s2;
+            ais86 = s1;
+          }
+        }
+
+        nearbyTankers.sort((a, b) => a.distKm - b.distKm);
+
+        return {
+          available: true,
+          activeCoverage: activeHarbourVessels >= 3,
+          activeHarbourVessels,
+          aisBerth: {
+            "86": ais86,
+            "87": ais87
+          },
+          nearbyTankers,
+          vesselsByNameKey
+        };
+      }
+
+      function fusePortQcWithAis(portQcPayload, aisGeoJson, nowMs = Date.now()) {
+        const fused = JSON.parse(JSON.stringify(portQcPayload || {}));
+        if (!fused.berth86) fused.berth86 = { berth: "86", occupied: false, upcoming: [] };
+        if (!fused.berth87) fused.berth87 = { berth: "87", occupied: false, upcoming: [] };
+
+        if (!aisGeoJson || !Array.isArray(aisGeoJson.features)) {
+          fused.aisMeta = {
+            available: false,
+            activeCoverage: false,
+            activeHarbourVessels: 0,
+            fetchedAt: nowMs,
+            nearbyTankers: []
+          };
+          return fused;
+        }
+
+        const cls = classifyAisSnapshotForValero(aisGeoJson, fused, nowMs);
+        fused.aisMeta = {
+          available: true,
+          activeCoverage: cls.activeCoverage,
+          activeHarbourVessels: cls.activeHarbourVessels,
+          fetchedAt: nowMs,
+          nearbyTankers: cls.nearbyTankers.slice(0, 12)
+        };
+
+        const trackByNameKey = new Map();
+        cls.nearbyTankers.forEach((nt) => {
+          if (nt.nameKey && !trackByNameKey.has(nt.nameKey)) {
+            trackByNameKey.set(nt.nameKey, nt);
+          }
+        });
+
+        const portUpdatedRefMs = fused.portUpdatedAtMs || fused.fetchedAt || 0;
+
+        const findAndRemoveUpcoming = (nameKey, preferredBerth) => {
+          if (!nameKey) return null;
+          const order = preferredBerth === "87" ? ["87", "86"] : ["86", "87"];
+          for (const k of order) {
+            const bb = k === "86" ? fused.berth86 : fused.berth87;
+            if (!bb || !Array.isArray(bb.upcoming)) continue;
+            const idx = bb.upcoming.findIndex((u) => normalizeVesselNameKey(u && u.name) === nameKey);
+            if (idx >= 0) {
+              const removed = bb.upcoming.splice(idx, 1)[0];
+              bb.expected = bb.upcoming[0] || null;
+              return removed;
+            }
+          }
+          return null;
+        };
+
+        ["86", "87"].forEach((berthKey) => {
+          const prop = berthKey === "86" ? "berth86" : "berth87";
+          const b = fused[prop];
+          const aisShip = cls.aisBerth[berthKey];
+          const portShipKey = b.occupied ? normalizeVesselNameKey(b.name) : "";
+          const portQcHadSameShip = Boolean(aisShip && b.occupied && portShipKey && portShipKey === aisShip.nameKey);
+
+          b.aisDeparted = false;
+
+          if (aisShip) {
+            b.occupied = true;
+            b.aisVerified = true;
+            b.verificationSource = portQcHadSameShip ? "ais_portqc" : "ais_live";
+            b.aisMmsi = aisShip.mmsi;
+            b.aisLat = aisShip.lat;
+            b.aisLon = aisShip.lon;
+            b.aisHeading = aisShip.heading;
+            b.aisSog = aisShip.sog;
+            b.aisSeenIso = aisShip.seen;
+            b.aisSource = aisShip.source;
+
+            if (!portQcHadSameShip) {
+              const matchedUp = findAndRemoveUpcoming(aisShip.nameKey, berthKey);
+              if (matchedUp) {
+                b.name = matchedUp.name || aisShip.name;
+                b.resNo = matchedUp.resNo || "";
+                b.flag = matchedUp.flag || (aisShip.flag ? normalizePortQcFlag(aisShip.flag).flag : "CA");
+                b.flagName = matchedUp.flagName || (aisShip.flag ? normalizePortQcFlag(aisShip.flag).flagName : "Canada");
+                b.loa = matchedUp.loa || aisShip.length || (berthKey === "87" ? 229 : 149);
+                b.gt = matchedUp.gt || 0;
+                b.beam = matchedUp.beam || aisShip.beam || (berthKey === "87" ? 40 : 25);
+                b.dwtApprox = matchedUp.dwtApprox || "";
+                b.typeLabel = matchedUp.typeLabel || "P\u00e9trolier / Chimiquier";
+                b.arrival = matchedUp.arrival || matchedUp.eta || "";
+                b.etd = matchedUp.etd || "";
+                b.etdIso = matchedUp.etdIso || null;
+                b.agent = matchedUp.agent || "";
+                b.origin = matchedUp.origin || "";
+                b.dest = matchedUp.dest || "";
+                b.opCode = matchedUp.opCode || "";
+                b.operation = matchedUp.operation || matchedUp.cargo || "Vrac liquide";
+                b.cargo = matchedUp.cargo || matchedUp.operation || "Vrac liquide";
+              } else {
+                const fl = normalizePortQcFlag(aisShip.flag || "");
+                const specs = inferTankerSpecsFromLoa(aisShip.length || (berthKey === "87" ? 229 : 149), berthKey, aisShip.name, "");
+                b.name = aisShip.name;
+                b.resNo = "";
+                b.flag = fl.flag;
+                b.flagName = fl.flagName;
+                b.loa = specs.loa;
+                b.gt = 0;
+                b.beam = aisShip.beam || specs.beam;
+                b.dwtApprox = specs.dwtApprox;
+                b.typeLabel = specs.typeLabel;
+                b.arrival = "";
+                b.etd = "";
+                b.etdIso = null;
+                b.agent = "";
+                b.origin = "";
+                b.dest = "";
+                b.opCode = "";
+                b.operation = "Vrac liquide";
+                b.cargo = "Vrac liquide";
+              }
+            }
+          } else if (b.occupied) {
+            const seenElsewhere = portShipKey ? cls.vesselsByNameKey.get(portShipKey) : null;
+            const etdMs = b.etdIso ? Date.parse(b.etdIso) : NaN;
+            if (seenElsewhere && seenElsewhere.distM > 500) {
+              b.occupied = false;
+              b.aisDeparted = true;
+              b.aisVerified = true;
+              b.verificationSource = "ais_live";
+              b.etd = "";
+              b.etdIso = null;
+              b.name = b.expected ? b.expected.name : ("POSTE " + berthKey + " LIBRE");
+            } else if (
+              cls.activeCoverage &&
+              !isNaN(etdMs) &&
+              nowMs >= etdMs + 30 * 60 * 1000 &&
+              portUpdatedRefMs < etdMs
+            ) {
+              b.occupied = false;
+              b.aisDeparted = true;
+              b.aisVerified = true;
+              b.verificationSource = "ais_live";
+              b.etd = "";
+              b.etdIso = null;
+              b.name = b.expected ? b.expected.name : ("POSTE " + berthKey + " LIBRE");
+            } else {
+              b.aisVerified = false;
+              b.verificationSource = "portqc";
+            }
+          } else {
+            b.aisVerified = cls.activeCoverage;
+            b.verificationSource = cls.activeCoverage ? "ais_portqc" : "portqc";
+          }
+        });
+
+        ["86", "87"].forEach((berthKey) => {
+          const b = berthKey === "86" ? fused.berth86 : fused.berth87;
+          if (Array.isArray(b.upcoming)) {
+            b.upcoming.forEach((u) => {
+              const key = normalizeVesselNameKey(u && u.name);
+              const tr = key ? trackByNameKey.get(key) : null;
+              if (tr) {
+                u.aisTrack = {
+                  distKm: tr.distKm,
+                  sog: tr.sog,
+                  heading: tr.heading,
+                  nav_status: tr.nav_status,
+                  seen: tr.seen,
+                  mmsi: tr.mmsi
+                };
+              }
+            });
+            b.expected = b.upcoming[0] || null;
+          }
+        });
+
+        return fused;
+      }
+      window.projectToValeroLocalMeters = projectToValeroLocalMeters;
+      window.normalizeVesselNameKey = normalizeVesselNameKey;
+      window.fusePortQcWithAis = fusePortQcWithAis;
 
       // Chargement des éventuelles saisies manuelles opérateur (hors-ligne / quart de travail)
       if (!window.manualBerthOverrides) {
@@ -50655,12 +51690,31 @@
       }
 
       function reconcilePortQcTimeline(rawSnap, nowMs = (typeof getEffectiveTimeMs === "function" ? getEffectiveTimeMs() : Date.now())) {
-        const fallbackSnap = window.DEFAULT_PORTQC_SNAPSHOT || { version: 3, source: "seed_portqc", berth86: { berth: "86", occupied: false, upcoming: [] }, berth87: { berth: "87", occupied: false, upcoming: [] } };
-        const base = rawSnap ? JSON.parse(JSON.stringify(rawSnap)) : JSON.parse(JSON.stringify(fallbackSnap));
+        const fallbackSnap = window.DEFAULT_PORTQC_SNAPSHOT || { version: 4, source: "loading_portqc", berth86: { berth: "86", occupied: false, upcoming: [] }, berth87: { berth: "87", occupied: false, upcoming: [] } };
+        let base = rawSnap ? JSON.parse(JSON.stringify(rawSnap)) : JSON.parse(JSON.stringify(fallbackSnap));
+        const isTimeLapse =
+          (typeof window.scrubberOffsetMins === "number" && Math.abs(window.scrubberOffsetMins) >= 1) ||
+          Math.abs(nowMs - Date.now()) > 5 * 60 * 1000;
+
+        // En mode temps réel, fusionner immédiatement le dernier instantané AIS frais (< 20 min)
+        if (
+          !isTimeLapse &&
+          window.latestAisSnapshot &&
+          window.latestAisSnapshot.geojson &&
+          (Date.now() - (window.latestAisSnapshot.fetchedAt || 0)) < 20 * 60 * 1000
+        ) {
+          base = fusePortQcWithAis(base, window.latestAisSnapshot.geojson, nowMs);
+        }
+
         const refParseMs = base.fetchedAt || Date.now();
+        const snapRefMs = Math.max(
+          (typeof base.portUpdatedAtMs === "number" && !isNaN(base.portUpdatedAtMs)) ? base.portUpdatedAtMs : 0,
+          (typeof base.fetchedAt === "number" && !isNaN(base.fetchedAt)) ? base.fetchedAt : 0
+        );
         const APPROACH_MS = typeof window.ARRIVAL_APPROACH_WINDOW_MS === "number" ? window.ARRIVAL_APPROACH_WINDOW_MS : 90 * 60 * 1000;
         const TUG_RETURN_MS = typeof window.ARRIVAL_TUG_RETURN_WINDOW_MS === "number" ? window.ARRIVAL_TUG_RETURN_WINDOW_MS : 12 * 60 * 1000;
         let nextTransitionMs = Infinity;
+        let needRefreshReason = "";
 
         ["86", "87"].forEach((berthKey) => {
           const prop = berthKey === "86" ? "berth86" : "berth87";
@@ -50668,6 +51722,8 @@
           b.approaching = null;
           b.postArrivalTugReturn = null;
           b.arrivedAtEtaMs = null;
+          b.etdDelayed = false;
+          b.staleWarning = false;
           const upcomingRaw = Array.isArray(b.upcoming)
             ? b.upcoming
             : (b.expected ? [b.expected] : []);
@@ -50684,6 +51740,7 @@
             const uEtdMs = uEtdIso ? Date.parse(uEtdIso) : NaN;
             parsedUpcoming.push({
               ...u,
+              etaDelayed: false,
               timeIso: iso || u.timeIso || null,
               _etaMs: etaMs,
               _etdMs: uEtdMs,
@@ -50691,32 +51748,47 @@
           });
           parsedUpcoming.sort((a, bU) => (isNaN(a._etaMs) ? 9e15 : a._etaMs) - (isNaN(bU._etaMs) ? 9e15 : bU._etaMs));
 
-          // 1) Vérifier si le navire actuellement à quai a atteint son heure de départ prévue (ETD) à l'instant nowMs
+          // 1) Vérifier l'heure prévue de départ (ETD) du navire actuellement à quai
           if (b.occupied) {
             const etdIso = b.etdIso || parsePortQcDateToIso(b.etd, refParseMs);
             const etdMs = etdIso ? Date.parse(etdIso) : NaN;
             if (!isNaN(etdMs)) {
-              if (nowMs >= etdMs) {
-                b.lastDepartedSpec = {
-                  berth: berthKey,
-                  name: b.name,
-                  flag: b.flag || "CA",
-                  flagName: b.flagName || "Canada",
-                  loa: b.loa || (berthKey === "87" ? 274 : 149),
-                  agent: b.agent || "",
-                  etd: b.etd || "",
-                  etdMs,
-                };
-                b.occupied = false;
-                b.etd = "";
-                b.etdIso = null;
-              } else if (etdMs > nowMs && etdMs < nextTransitionMs) {
-                nextTransitionMs = etdMs;
+              if (isTimeLapse) {
+                if (nowMs >= etdMs) {
+                  b.lastDepartedSpec = {
+                    berth: berthKey,
+                    name: b.name,
+                    flag: b.flag || "CA",
+                    flagName: b.flagName || "Canada",
+                    loa: b.loa || (berthKey === "87" ? 274 : 149),
+                    agent: b.agent || "",
+                    etd: b.etd || "",
+                    etdMs,
+                  };
+                  b.occupied = false;
+                  b.etd = "";
+                  b.etdIso = null;
+                } else if (etdMs > nowMs && etdMs < nextTransitionMs) {
+                  nextTransitionMs = etdMs;
+                }
+              } else {
+                // Mode LIVE : ne JAMAIS expulser un navire confirmé à quai simplement parce que son ETD est dépassée !
+                if (nowMs >= etdMs) {
+                  b.etdDelayed = true;
+                  if (nowMs >= etdMs + 8 * 3600000 && snapRefMs < etdMs) {
+                    b.staleWarning = true;
+                  }
+                  if (snapRefMs < etdMs) {
+                    needRefreshReason = needRefreshReason || "etd_passed";
+                  }
+                } else if (etdMs < nextTransitionMs) {
+                  nextTransitionMs = etdMs;
+                }
               }
             }
           }
 
-          // 2) Vérifier les fenêtres d'approche 1h30 (ETA - 90 min -> ETA) et les accostages à l'ETA exacte
+          // 2) Vérifier les fenêtres d'approche 1h30 (ETA - 90 min -> ETA) et l'occupation
           const DEFAULT_STAY_MS = 18 * 3600000;
           const futureUpcoming = [];
           for (let i = 0; i < parsedUpcoming.length; i++) {
@@ -50732,46 +51804,66 @@
             const tugReturnEndMs = u._etaMs + TUG_RETURN_MS;
 
             if (nowMs >= u._etaMs) {
-              if (!b.occupied && nowMs < stayEndMs) {
-                b.occupied = true;
-                b.arrivedAtEtaMs = u._etaMs;
-                b.name = u.name;
-                b.resNo = u.resNo || "";
-                b.flag = u.flag || "CA";
-                b.flagName = u.flagName || "Canada";
-                b.loa = u.loa || (berthKey === "87" ? 229 : 149);
-                b.gt = u.gt || 0;
-                b.beam = u.beam || (berthKey === "87" ? 40 : 25);
-                b.dwtApprox = u.dwtApprox || "";
-                b.typeLabel = u.typeLabel || "P\u00e9trolier / Chimiquier";
-                b.arrival = u.arrival || u.eta || "";
-                b.etd = u.etd || "";
-                b.etdIso = !isNaN(u._etdMs) ? new Date(u._etdMs).toISOString() : null;
-                b.agent = u.agent || "";
-                b.origin = u.origin || "";
-                b.dest = u.dest || "";
-                b.operation = u.operation || u.cargo || "Vrac liquide";
-                b.cargo = u.cargo || u.operation || "Vrac liquide";
-                if (nowMs < tugReturnEndMs) {
-                  b.postArrivalTugReturn = {
-                    berth: berthKey,
-                    name: u.name,
-                    eta: u.eta || u.arrival || "",
-                    etaMs: u._etaMs,
-                    returnEndMs: tugReturnEndMs,
-                  };
-                  if (tugReturnEndMs < nextTransitionMs) {
-                    nextTransitionMs = tugReturnEndMs;
+              if (isTimeLapse) {
+                if (!b.occupied && nowMs < stayEndMs) {
+                  b.occupied = true;
+                  b.arrivedAtEtaMs = u._etaMs;
+                  b.name = u.name;
+                  b.resNo = u.resNo || "";
+                  b.flag = u.flag || "CA";
+                  b.flagName = u.flagName || "Canada";
+                  b.loa = u.loa || (berthKey === "87" ? 229 : 149);
+                  b.gt = u.gt || 0;
+                  b.beam = u.beam || (berthKey === "87" ? 40 : 25);
+                  b.dwtApprox = u.dwtApprox || "";
+                  b.typeLabel = u.typeLabel || "P\u00e9trolier / Chimiquier";
+                  b.arrival = u.arrival || u.eta || "";
+                  b.etd = u.etd || "";
+                  b.etdIso = !isNaN(u._etdMs) ? new Date(u._etdMs).toISOString() : null;
+                  b.agent = u.agent || "";
+                  b.origin = u.origin || "";
+                  b.dest = u.dest || "";
+                  b.operation = u.operation || u.cargo || "Vrac liquide";
+                  b.cargo = u.cargo || u.operation || "Vrac liquide";
+                  if (nowMs < tugReturnEndMs) {
+                    b.postArrivalTugReturn = {
+                      berth: berthKey,
+                      name: u.name,
+                      eta: u.eta || u.arrival || "",
+                      etaMs: u._etaMs,
+                      returnEndMs: tugReturnEndMs,
+                    };
+                    if (tugReturnEndMs < nextTransitionMs) {
+                      nextTransitionMs = tugReturnEndMs;
+                    }
+                  }
+                  if (stayEndMs > nowMs && stayEndMs < nextTransitionMs) {
+                    nextTransitionMs = stayEndMs;
                   }
                 }
-                if (stayEndMs > nowMs && stayEndMs < nextTransitionMs) {
-                  nextTransitionMs = stayEndMs;
+              } else {
+                // Mode LIVE : NE PAS inventer un accostage de 18h quand l'ETA est dépassée sans confirmation AIS/Port QC !
+                if (nowMs - u._etaMs <= 12 * 3600000) {
+                  u.etaDelayed = true;
+                  futureUpcoming.push(u);
+                  if (snapRefMs < u._etaMs) {
+                    needRefreshReason = needRefreshReason || "eta_passed";
+                  }
                 }
               }
-              // Si déjà reparti (nowMs >= stayEndMs) ou déjà promu à quai, ne reste plus dans la file future
             } else {
+              const aisFarMoored = Boolean(
+                !isTimeLapse &&
+                u.aisTrack &&
+                typeof u.aisTrack.distKm === "number" &&
+                u.aisTrack.distKm > 30 &&
+                (u.aisTrack.sog === null || u.aisTrack.sog === undefined || u.aisTrack.sog < 1)
+              );
+              if (aisFarMoored) {
+                u.etaDelayed = true;
+              }
               futureUpcoming.push(u);
-              if (!b.occupied && !b.approaching && nowMs >= approachStartMs) {
+              if (!b.occupied && !b.approaching && !aisFarMoored && nowMs >= approachStartMs) {
                 const prog = Math.max(0, Math.min(1, (nowMs - approachStartMs) / APPROACH_MS));
                 b.approaching = {
                   berth: berthKey,
@@ -50811,7 +51903,7 @@
               b.agent = b.expected.agent || "";
               b.typeLabel = b.expected.typeLabel || "Poste libre";
             } else {
-              b.name = `POSTE ${berthKey} LIBRE`;
+              b.name = base.source === "loading_portqc" ? "SYNCHRONISATION..." : `POSTE ${berthKey} LIBRE`;
             }
           }
 
@@ -50822,7 +51914,9 @@
               b.occupied = false;
               b.approaching = null;
               b.postArrivalTugReturn = null;
+              b.etdDelayed = false;
               b.isManual = true;
+              b.verificationSource = "manual";
               b.etd = "";
               b.name = b.expected ? b.expected.name : `POSTE ${berthKey} LIBRE`;
             } else if (man.mode === "occupied" && man.name) {
@@ -50832,9 +51926,10 @@
               const manEtdIso = man.etd ? parsePortQcDateToIso(man.etd, manRefMs) : null;
               const manEtdMs = manEtdIso ? Date.parse(manEtdIso) : NaN;
               if (!isNaN(manEtdMs) && nowMs >= manEtdMs) {
-                // ETD manuelle atteinte : le navire appareille automatiquement!
                 b.occupied = false;
+                b.etdDelayed = false;
                 b.isManual = true;
+                b.verificationSource = "manual";
                 b.etd = "";
                 b.etdIso = null;
                 b.name = b.expected ? b.expected.name : `POSTE ${berthKey} LIBRE`;
@@ -50845,7 +51940,9 @@
                 b.occupied = true;
                 b.approaching = null;
                 b.postArrivalTugReturn = null;
+                b.etdDelayed = false;
                 b.isManual = true;
+                b.verificationSource = "manual";
                 b.name = String(man.name).trim().toUpperCase();
                 b.flag = flagInfo.flag;
                 b.flagName = flagInfo.flagName;
@@ -50868,6 +51965,11 @@
         });
 
         window._nextPortQcTransitionMs = nextTransitionMs;
+        if (!isTimeLapse && needRefreshReason) {
+          window._needPortQcRefreshReason = needRefreshReason;
+        } else if (!isTimeLapse) {
+          window._needPortQcRefreshReason = "";
+        }
         return base;
       }
 
@@ -51065,28 +52167,62 @@
 
       let portQcFetchInFlight = false;
 
+      function getPortQcDataTimeMs(snap) {
+        if (!snap) return 0;
+        if (typeof snap.portUpdatedAtMs === "number" && !isNaN(snap.portUpdatedAtMs) && snap.portUpdatedAtMs > 0) {
+          return snap.portUpdatedAtMs;
+        }
+        if (snap.portUpdatedLabel && !/synchronisation|en cours/i.test(snap.portUpdatedLabel)) {
+          const iso = parsePortQcDateToIso(snap.portUpdatedLabel, snap.fetchedAt || Date.now());
+          const ms = iso ? Date.parse(iso) : NaN;
+          if (!isNaN(ms) && ms > 0) return ms;
+        }
+        return (typeof snap.fetchedAt === "number" && !isNaN(snap.fetchedAt)) ? snap.fetchedAt : 0;
+      }
+      window.getPortQcDataTimeMs = getPortQcDataTimeMs;
+
+      function formatSnapshotAgeShort(ageMs) {
+        if (!Number.isFinite(ageMs) || ageMs < 0) return "--";
+        const mins = Math.floor(ageMs / 60000);
+        if (mins < 60) return Math.max(1, mins) + "m";
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 48) return hrs + "h";
+        return Math.floor(hrs / 24) + "j";
+      }
+
       function applyIncomingPortQcSnapshot(snap, persistToStorage = true, syncReason = "snapshot") {
-        if (!snap || !snap.berth86 || !snap.berth87) return;
+        if (!snap || !snap.berth86 || !snap.berth87) return false;
+        const cur = window.rawPortVesselsSnapshot;
         if (
           syncReason === "snapshot" &&
           snap.syncChannel !== "manual_paste" &&
           _hasHydratedInitialLivePortQc &&
-          window.rawPortVesselsSnapshot &&
-          window.rawPortVesselsSnapshot.source === "live_portqc" &&
-          typeof window.rawPortVesselsSnapshot.fetchedAt === "number" &&
-          typeof snap.fetchedAt === "number" &&
-          snap.fetchedAt < window.rawPortVesselsSnapshot.fetchedAt
+          cur &&
+          cur.source === "live_portqc"
         ) {
-          return;
+          const incomingDataMs = getPortQcDataTimeMs(snap);
+          const curDataMs = getPortQcDataTimeMs(cur);
+          if (incomingDataMs > 0 && curDataMs > 0 && incomingDataMs < curDataMs) {
+            return false;
+          }
+          if (incomingDataMs > 0 && curDataMs > 0 && incomingDataMs === curDataMs) {
+            const inAisMs = (snap.aisMeta && snap.aisMeta.fetchedAt) || 0;
+            const curAisMs = (cur.aisMeta && cur.aisMeta.fetchedAt) || 0;
+            if (inAisMs <= curAisMs && (snap.fetchedAt || 0) <= (cur.fetchedAt || 0)) {
+              return false;
+            }
+          }
         }
         window.rawPortVesselsSnapshot = snap;
         if (persistToStorage) {
           try {
-            localStorage.setItem("valero_live_portqc_v3", JSON.stringify(snap));
+            localStorage.setItem("valero_live_portqc_v4", JSON.stringify(snap));
           } catch (e) {}
         }
         syncPortQcScheduleAndAutoTugs(!_hasHydratedInitialLivePortQc && syncReason === "snapshot" ? "initial_snapshot" : syncReason);
+        return true;
       }
+      window.applyIncomingPortQcSnapshot = applyIncomingPortQcSnapshot;
 
       function escapeHtmlSimple(str) {
         return String(str || "")
@@ -51109,7 +52245,14 @@
           ? "Direct Port de Qu\u00e9bec"
           : (pv.syncChannel === "github_actions_portqc" || pv.syncChannel === "github_relay"
             ? "Relais Cloud Port de Qu\u00e9bec (GitHub)"
-            : (pv.syncChannel === "manual_paste" ? "Import Horaire Port QC" : "Horaire Port de Qu\u00e9bec"));
+            : (pv.syncChannel === "manual_paste" ? "Import Horaire Port QC" : (pv.syncChannel === "local_offline_seed" ? "Archive locale hors-ligne" : "Horaire Port de Qu\u00e9bec")));
+        const aisMetaNow = pv.aisMeta || (window.latestAisSnapshot && window.latestAisSnapshot.geojson ? { available: true, activeHarbourVessels: window.latestAisSnapshot.geojson.features.length, activeCoverage: window.latestAisSnapshot.geojson.features.length >= 3 } : null);
+        const aisActive = Boolean(aisMetaNow && aisMetaNow.available && aisMetaNow.activeCoverage);
+        const dataTimeMsModal = getPortQcDataTimeMs(pv);
+        const dataAgeStrModal = dataTimeMsModal > 0 ? formatSnapshotAgeShort(Date.now() - dataTimeMsModal) : "";
+        const aisStatusLbl = aisActive
+          ? `AIS Temps R\u00e9el : ${aisMetaNow.activeHarbourVessels || 0} navires capt\u00e9s`
+          : "AIS : en attente";
         const fetchedStr = pv.fetchedAt
           ? new Date(pv.fetchedAt).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
           : "--:--";
@@ -51140,7 +52283,7 @@
             ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;padding:0.42rem 0.5rem;border-radius:6px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">` +
                 `<div>` +
                   `<div style="font-weight:800;font-size:0.78rem;color:#10b981;">\uD83D\uDFE2 \u00C0 QUAI : ${flagIsoToEmoji(bState.flag)} ${escapeHtmlSimple(bState.name)}</div>` +
-                  `<div class="mono" style="font-size:0.64rem;color:var(--text-light);margin-top:2px;">LOA ${Math.round(bState.loa || 185)}m \u2022 ${escapeHtmlSimple(bState.typeLabel || "P\u00e9trolier")} \u2022 D\u00e9p. pr\u00e9vu: <strong>${escapeHtmlSimple(bState.etd || "En cours")}</strong>${bState.agent ? " \u2022 Agent " + escapeHtmlSimple(bState.agent) : ""}</div>` +
+                  `<div class="mono" style="font-size:0.64rem;color:${bState.etdDelayed ? "#f59e0b" : "var(--text-light)"};margin-top:2px;">LOA ${Math.round(bState.loa || 185)}m \u2022 ${escapeHtmlSimple(bState.typeLabel || "P\u00e9trolier")} \u2022 ${bState.etdDelayed ? "<strong>D\u00e9p. retard\u00e9 (ETD " + escapeHtmlSimple(bState.etd || "--") + ")</strong>" : "D\u00e9p. pr\u00e9vu: <strong>" + escapeHtmlSimple(bState.etd || "En cours") + "</strong>"}${bState.agent ? " \u2022 Agent " + escapeHtmlSimple(bState.agent) : ""}${bState.aisVerified ? " \u2022 \u2713 AIS" : ""}</div>` +
                 `</div>` +
                 `<button type="button" data-focus3d="${berthNum}" class="theme-toggle" style="font-size:0.62rem;padding:0.2rem 0.45rem;">\uD83C\uDFAF Voir 3D</button>` +
               `</div>`
@@ -51155,7 +52298,7 @@
               : `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;padding:0.42rem 0.5rem;border-radius:6px;background:var(--surface-subtle);border:1px solid var(--border);">` +
                   `<div>` +
                     `<div style="font-weight:800;font-size:0.75rem;color:var(--text-muted);">\u2693 POSTE ${berthNum} ACTUELLEMENT LIBRE</div>` +
-                    `<div class="mono" style="font-size:0.63rem;color:var(--text-light);margin-top:2px;">${bState.expected ? `Prochain attendu : ${flagIsoToEmoji(bState.expected.flag)} ${escapeHtmlSimple(bState.expected.name)} (${escapeHtmlSimple(bState.expected.eta || "")})` : "Aucun navire amarr\u00e9 en ce moment"}</div>` +
+                    `<div class="mono" style="font-size:0.63rem;color:${bState.expected && bState.expected.etaDelayed ? "#f59e0b" : "var(--text-light)"};margin-top:2px;">${bState.expected ? (bState.expected.etaDelayed ? `ETA d\u00e9pass\u00e9e (${escapeHtmlSimple(bState.expected.eta || "")}) \u2014 non confirm\u00e9 \u00e0 quai : ${flagIsoToEmoji(bState.expected.flag)} ${escapeHtmlSimple(bState.expected.name)}` : `Prochain attendu : ${flagIsoToEmoji(bState.expected.flag)} ${escapeHtmlSimple(bState.expected.name)} (${escapeHtmlSimple(bState.expected.eta || "")})`) : "Aucun navire amarr\u00e9 en ce moment"}</div>` +
                   `</div>` +
                   `<button type="button" data-sim-toggle="${berthNum}" class="theme-toggle" style="font-size:0.62rem;padding:0.2rem 0.45rem;${simActive ? "border-color:#38bdf8;color:#38bdf8;" : ""}">${simActive ? "\uD83D\uDC41\uFE0F 3D Actif" : "\uD83D\uDC41\uFE0F Aper\u00e7u 3D"}</button>` +
                 `</div>`);
@@ -51165,7 +52308,7 @@
                 `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;padding:0.26rem 0.38rem;border-bottom:1px solid var(--border);font-size:0.64rem;">` +
                   `<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">` +
                     `<strong>${flagIsoToEmoji(u.flag)} ${escapeHtmlSimple(u.name)}</strong> ` +
-                    `<span class="mono" style="color:var(--text-light);">(${Math.round(u.loa || 180)}m \u2022 ETA ${escapeHtmlSimple(u.eta || u.arrival || "--")} \u2022 ${escapeHtmlSimple(u.cargo || u.operation || "Vrac liquide")})</span>` +
+                    `<span class="mono" style="color:${u.etaDelayed ? "#f59e0b" : "var(--text-light)"};">(${Math.round(u.loa || 180)}m \u2022 ${u.etaDelayed ? "ETA d\u00e9pass\u00e9e " : "ETA "}${escapeHtmlSimple(u.eta || u.arrival || "--")}${u.aisTrack && typeof u.aisTrack.distKm === "number" ? " \u2022 AIS " + u.aisTrack.distKm.toFixed(1) + " km" + (u.aisTrack.sog && u.aisTrack.sog > 0.5 ? " @ " + u.aisTrack.sog.toFixed(1) + " nds" : "") : ""} \u2022 ${escapeHtmlSimple(u.cargo || u.operation || "Vrac liquide")})</span>` +
                   `</div>` +
                   `<button type="button" data-preview-upcoming="${berthNum}:${idx}" class="theme-toggle" style="font-size:0.56rem;padding:0.08rem 0.32rem;flex-shrink:0;" title="Pr\u00e9visualiser ce navire en 3D au Poste ${berthNum}">\uD83D\uDC41\uFE0F 3D</button>` +
                 `</div>`
@@ -51207,7 +52350,8 @@
             `<div style="min-width:0;">` +
               `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${isLive ? "#10b981" : "#f59e0b"};margin-right:5px;"></span>` +
               `<strong>${chanLbl}</strong> \u2022 Synchro ${fetchedStr}` +
-              (pv.portUpdatedLabel ? `<div class="mono" style="font-size:0.59rem;color:var(--text-light);margin-top:2px;">Port de Qu\u00e9bec : ${escapeHtmlSimple(pv.portUpdatedLabel)}</div>` : "") +
+              (pv.portUpdatedLabel ? `<div class="mono" style="font-size:0.59rem;color:var(--text-light);margin-top:2px;">Port de Qu\u00e9bec : ${escapeHtmlSimple(pv.portUpdatedLabel)}${dataAgeStrModal ? " (\u00e2ge " + escapeHtmlSimple(dataAgeStrModal) + ")" : ""}</div>` : "") +
+              `<div class="mono" style="font-size:0.58rem;color:${aisActive ? "#10b981" : "var(--text-muted)"};margin-top:1px;">${escapeHtmlSimple(aisStatusLbl)}</div>` +
             `</div>` +
             `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">` +
               `<button type="button" id="portqc-modal-sync-btn" class="theme-toggle" style="font-size:0.64rem;padding:0.22rem 0.52rem;border-color:#38bdf8;color:#38bdf8;">${portQcFetchInFlight ? "\u27F3 Synchronisation..." : "\u27F3 Actualiser en direct"}</button>` +
@@ -51454,9 +52598,11 @@
               : (isApproachingNow && activeAppSpec
                 ? `LOA ${Math.round(activeAppSpec.loa || 180)}m \u2022 Remorqueurs Oc\u00e9an${appHere && appHere.eta ? ` \u2022 ETA ${appHere.eta}` : ""}${appRemNow ? ` (-${appRemNow})` : ""}`
                 : (occ
-                  ? `LOA ${Math.round(bState.loa || (berthNum === "87" ? 274 : 149))}m \u2022 ${bState.etd ? `D\u00e9p: ${bState.etd}` : (bState.typeLabel || "\u00C0 quai")}${nextNote}`
+                  ? `LOA ${Math.round(bState.loa || (berthNum === "87" ? 274 : 149))}m \u2022 ${bState.etdDelayed ? `D\u00e9p. retard\u00e9 (ETD ${bState.etd})` : (bState.etd ? `D\u00e9p: ${bState.etd}` : (bState.typeLabel || "\u00C0 quai"))}${nextNote}`
                   : (bState.expected
-                    ? `Libre \u2022 Arr: ${bState.expected.eta || "Sous peu"} (${Math.round(bState.expected.loa || 149)}m)`
+                    ? (bState.expected.etaDelayed
+                      ? `ETA d\u00e9pass\u00e9e (${bState.expected.eta || "--"}) \u2014 non confirm\u00e9 \u00e0 quai`
+                      : `Libre \u2022 Arr: ${bState.expected.eta || "Sous peu"} (${Math.round(bState.expected.loa || 149)}m)`)
                     : `${srcTag}`)));
 
             // Conformité automatique de l'ETA / ETD du navire par rapport aux règles officielles 86 & 87
@@ -51489,8 +52635,31 @@
               ? `<button type="button" data-act="sim-berth" data-berth="${berthNum}" class="theme-toggle" style="padding:0.02rem 0.18rem;font-size:0.51rem;line-height:1.2;${isSimOn ? "border-color:#38bdf8;color:#38bdf8;" : ""}" title="Afficher/masquer le prochain navire attendu en 3D au Poste ${berthNum}">3D</button>`
               : "";
 
-            const badgeLabel = bState.isManual ? "MANUEL" : (isLive ? "LIVE" : "HORAIRE");
-            const badgeColor = bState.isManual ? "#38bdf8" : (isLive ? "#10b981" : "#f59e0b");
+            const dataTimeMs = getPortQcDataTimeMs(pv);
+            const dataAgeMs = dataTimeMs > 0 ? Math.max(0, Date.now() - dataTimeMs) : Infinity;
+            const vSrc = bState.verificationSource || "";
+            const isLoadingState = pv.source === "loading_portqc";
+            let badgeLabel = "HORAIRE";
+            let badgeColor = "#f59e0b";
+            if (bState.isManual) {
+              badgeLabel = "MANUEL";
+              badgeColor = "#38bdf8";
+            } else if (isLoadingState) {
+              badgeLabel = "SYNCHRO";
+              badgeColor = "#64748b";
+            } else if (vSrc === "ais_portqc") {
+              badgeLabel = "AIS+PORT";
+              badgeColor = "#10b981";
+            } else if (vSrc === "ais_live") {
+              badgeLabel = "AIS LIVE";
+              badgeColor = "#10b981";
+            } else if (isLive && dataAgeMs < 2 * 3600 * 1000) {
+              badgeLabel = "LIVE";
+              badgeColor = "#10b981";
+            } else if (isLive) {
+              badgeLabel = `ANCIEN (${formatSnapshotAgeShort(dataAgeMs)})`;
+              badgeColor = "#f59e0b";
+            }
 
             pill.innerHTML =
               `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.18rem;min-width:0;">` +
@@ -51561,46 +52730,61 @@
         return new TextDecoder("utf-8").decode(bytes);
       }
 
-      // Canal 1 : Relais Cloud GitHub (instantané, Access-Control-Allow-Origin: * partout y compris depuis file:// !)
-      async function fetchGithubRelaySnapshot(timeoutMs = 9000) {
+      // Canal 1 : Relais Cloud GitHub (Raw sans quota + API GitHub Contents sans cache CDN)
+      // IMPORTANT : ./live-vessels-86-87.json N'EST JAMAIS mis en course ici (sinon l'archive figée de l'APK gagnerait !).
+      async function fetchGithubRelaySnapshot(timeoutMs = 9000, onResult = null) {
         const bust = Math.floor(Date.now() / 30000);
-        const tasks = [
-          // 1A. API GitHub Contents (zéro délai de cache CDN)
-          fetchCorsSafeText(`${PORTQC_GITHUB_API_URL}&_t=${bust}`, timeoutMs).then((raw) => {
+        const parseAndTag = (raw, isApi) => {
+          let snap;
+          if (isApi) {
             const meta = JSON.parse(raw);
             const jsonStr = meta && meta.content ? decodeBase64Utf8(meta.content) : raw;
-            const snap = JSON.parse(jsonStr);
-            if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid GH API JSON");
-            snap.source = "live_portqc";
-            snap.syncChannel = snap.syncChannel || "github_relay";
-            return snap;
-          }),
-          // 1B. GitHub Raw CDN
-          fetchCorsSafeText(`${PORTQC_GITHUB_RAW_URL}?_t=${bust}`, timeoutMs).then((raw) => {
-            const snap = JSON.parse(raw);
-            if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid GH Raw JSON");
-            snap.source = "live_portqc";
-            snap.syncChannel = snap.syncChannel || "github_relay";
-            return snap;
-          })
-        ];
+            snap = JSON.parse(jsonStr);
+          } else {
+            snap = JSON.parse(raw);
+          }
+          if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid GH JSON");
+          snap.source = "live_portqc";
+          snap.syncChannel = snap.syncChannel || "github_relay";
+          return snap;
+        };
 
-        // 1C. Lecture locale même-origine (si servi via HTTP/HTTPS/GitHub Pages)
-        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-          tasks.unshift(
-            fetchCorsSafeText(`./live-vessels-86-87.json?_t=${bust}`, 3500).then((raw) => {
-              const snap = JSON.parse(raw);
-              if (!snap || !snap.berth86 || !snap.berth87) throw new Error("Invalid local JSON");
-              snap.source = "live_portqc";
-              return snap;
-            })
-          );
-        }
+        const rawP = fetchCorsSafeText(`${PORTQC_GITHUB_RAW_URL}?_t=${bust}`, timeoutMs)
+          .then((raw) => {
+            const s = parseAndTag(raw, false);
+            if (typeof onResult === "function") onResult(s);
+            return s;
+          });
+        const apiP = fetchCorsSafeText(`${PORTQC_GITHUB_API_URL}&_t=${bust}`, timeoutMs)
+          .then((raw) => {
+            const s = parseAndTag(raw, true);
+            if (typeof onResult === "function") onResult(s);
+            return s;
+          });
 
-        return Promise.any(tasks);
+        const settled = await Promise.allSettled([rawP, apiP]);
+        const ok = settled.filter((r) => r.status === "fulfilled" && r.value).map((r) => r.value);
+        if (!ok.length) return null;
+        ok.sort((a, b) => getPortQcDataTimeMs(b) - getPortQcDataTimeMs(a));
+        return ok[0];
       }
 
-      // Canal 2 : Course par vagues contrôlées directement sur portquebec.ca (et pont HTTPS natif sans CORS dans l'APK Android)
+      // Archive locale de tout dernier recours (uniquement si GitHub ET Direct Port QC ont échoué et sans cache live)
+      async function fetchOfflineLocalSnapshot(timeoutMs = 3500) {
+        if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return null;
+        try {
+          const raw = await fetchCorsSafeText(`./live-vessels-86-87.json?_t=${Date.now()}`, timeoutMs);
+          const snap = JSON.parse(raw);
+          if (!snap || !snap.berth86 || !snap.berth87) return null;
+          snap.source = "live_portqc";
+          snap.syncChannel = snap.syncChannel || "local_offline_seed";
+          return snap;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Canal 2 : Lecture directe Port de Québec (pont HTTPS natif dans l'APK Android, passerelles sans cache puis secours navigateur)
       async function fetchDirectPortQcLive(timeoutMs = 8000) {
         const bust = Math.floor(Date.now() / 60000);
         const frBust = `${PORTQC_SCHEDULE_URL}?_t=${bust}`;
@@ -51609,7 +52793,7 @@
         if (window.__IS_ANDROID_APK || window.AndroidGyroBridge) {
           try {
             const apkTxt = await fetchCorsSafeText(`https://appassets.androidplatform.net/api/portqc-live?_t=${bust}`, timeoutMs);
-            const apkParsed = parsePortQuebecSchedule(apkTxt, "apk_direct_portqc");
+            const apkParsed = parsePortQuebecSchedule(apkTxt, "direct_portqc");
             if (apkParsed && apkParsed.berth86 && apkParsed.berth87) {
               return apkParsed;
             }
@@ -51632,22 +52816,49 @@
           return await tryGatewayWave(
             [
               `https://api.allorigins.win/get?url=${encodeURIComponent(frBust)}`,
-              `https://r.jina.ai/${PORTQC_SCHEDULE_URL}`,
-              `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(PORTQC_SCHEDULE_URL)}`
+              `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(frBust)}`,
+              `https://corsproxy.io/?url=${encodeURIComponent(frBust)}`
             ],
             timeoutMs
           );
         } catch (e) {
           return await tryGatewayWave(
             [
-              `https://api.allorigins.win/get?url=${encodeURIComponent(enBust)}`,
+              `https://r.jina.ai/${PORTQC_SCHEDULE_URL}`,
               `https://r.jina.ai/${PORTQC_EN_SCHEDULE_URL}`,
-              `https://corsproxy.io/?url=${encodeURIComponent(PORTQC_SCHEDULE_URL)}`
+              `https://api.allorigins.win/get?url=${encodeURIComponent(enBust)}`
             ],
             timeoutMs
           );
         }
       }
+
+      // Canal 3 : AIS temps réel Open Waters (vérité terrain position/vitesse autour du Quai Valero)
+      async function fetchLiveAisSnapshot(timeoutMs = 6500) {
+        const bust = Math.floor(Date.now() / 30000);
+        const candidates = [];
+        if (window.__IS_ANDROID_APK || window.AndroidGyroBridge) {
+          candidates.push(`https://appassets.androidplatform.net/api/ais-live?_t=${bust}`);
+        }
+        candidates.push(OPENWATERS_AIS_URL);
+        candidates.push(OPENWATERS_AIS_FALLBACK_URL);
+
+        for (const url of candidates) {
+          try {
+            const raw = await fetchCorsSafeText(url, timeoutMs);
+            const obj = JSON.parse(raw);
+            if (obj && obj.type === "FeatureCollection" && Array.isArray(obj.features)) {
+              const rec = { geojson: obj, fetchedAt: Date.now() };
+              window.latestAisSnapshot = rec;
+              return rec;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+      window.fetchLiveAisSnapshot = fetchLiveAisSnapshot;
+
+      let _lastPortQcFetchCompletedAt = 0;
 
       async function fetchLiveBerthVessels(manualTrigger = false) {
         if (portQcFetchInFlight && !manualTrigger) return;
@@ -51655,33 +52866,49 @@
         updateLiveVesselDOMBadges();
         renderPortQcModalBodyIfOpen();
 
-        let appliedDirect = false;
         try {
           const timeoutRelay = manualTrigger ? 10000 : 9000;
-          const timeoutDirect = manualTrigger ? 8500 : 7000;
+          const timeoutDirect = manualTrigger ? 8500 : 7500;
+          const timeoutAis = manualTrigger ? 7500 : 6500;
 
-          // Priorité immédiate au Canal 1 (Relais Cloud GitHub / JSON local : léger, fiable à 100%, < 300 ms)
-          const relaySnap = await fetchGithubRelaySnapshot(timeoutRelay).catch(() => null);
-          if (relaySnap && !appliedDirect) {
-            applyIncomingPortQcSnapshot(relaySnap, true);
-          }
+          // Exécution concurrente des 3 canaux : le plus récent (selon portUpdatedAtMs) gagne toujours !
+          const aisP = fetchLiveAisSnapshot(timeoutAis)
+            .then((aisRec) => {
+              if (aisRec) {
+                syncPortQcScheduleAndAutoTugs("snapshot");
+              }
+              return aisRec;
+            })
+            .catch(() => null);
 
-          // Canal 2 en arrière-plan (ou immédiat si le relais a échoué) pour capter une mise à jour minute par minute directe
-          const directPromise = fetchDirectPortQcLive(timeoutDirect)
+          const relayP = fetchGithubRelaySnapshot(timeoutRelay, (snap) => {
+            applyIncomingPortQcSnapshot(snap, true, "snapshot");
+          }).catch(() => null);
+
+          const directP = fetchDirectPortQcLive(timeoutDirect)
             .then((directSnap) => {
               if (directSnap) {
-                appliedDirect = true;
-                applyIncomingPortQcSnapshot(directSnap, true);
+                applyIncomingPortQcSnapshot(directSnap, true, "snapshot");
               }
               return directSnap;
             })
             .catch(() => null);
 
-          if (!relaySnap || manualTrigger) {
-            await directPromise;
+          const [relaySnap, directSnap] = await Promise.all([relayP, directP, aisP]);
+
+          if (
+            !relaySnap &&
+            !directSnap &&
+            (!window.rawPortVesselsSnapshot || window.rawPortVesselsSnapshot.source !== "live_portqc")
+          ) {
+            const offlineSnap = await fetchOfflineLocalSnapshot(3500);
+            if (offlineSnap) {
+              applyIncomingPortQcSnapshot(offlineSnap, false, "snapshot");
+            }
           }
         } finally {
           portQcFetchInFlight = false;
+          _lastPortQcFetchCompletedAt = Date.now();
           syncPortQcScheduleAndAutoTugs(!_hasHydratedInitialLivePortQc ? "initial_snapshot" : "snapshot");
         }
       }
@@ -51690,8 +52917,8 @@
       syncPortQcScheduleAndAutoTugs("initial_boot");
       fetchLiveBerthVessels(false);
       setInterval(() => {
-        fetchLiveBerthVessels(false);
-      }, 300000);
+        if (!document.hidden) fetchLiveBerthVessels(false);
+      }, 120000);
       // Veille temps réel à la seconde près (zéro GC tant que la prochaine échéance ETA/ETD n'est pas atteinte!)
       setInterval(() => {
         if (!window.rawPortVesselsSnapshot) return;
@@ -51703,13 +52930,21 @@
       setInterval(() => {
         if (window.rawPortVesselsSnapshot) {
           syncPortQcScheduleAndAutoTugs("periodic");
+          if (
+            !document.hidden &&
+            window._needPortQcRefreshReason &&
+            !portQcFetchInFlight &&
+            (Date.now() - _lastPortQcFetchCompletedAt) > 60000
+          ) {
+            fetchLiveBerthVessels(false);
+          }
         }
       }, 60000);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && window.livePortVessels) {
           if (window.rawPortVesselsSnapshot) syncPortQcScheduleAndAutoTugs("periodic");
           const ageMs = Date.now() - (window.livePortVessels.fetchedAt || 0);
-          if (ageMs > 120000) fetchLiveBerthVessels(false);
+          if (ageMs > 90000) fetchLiveBerthVessels(false);
         }
       });
 

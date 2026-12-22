@@ -46,7 +46,11 @@ import java.util.Map;
 public class MainActivity extends Activity implements SensorEventListener {
 
     private static final String APP_ENTRY_URL = "https://appassets.androidplatform.net/assets/index.html";
-    private static final String PORTQC_LIVE_URL = "https://www.portquebec.ca/operations-maritimes/mouvements-des-navires/rapport-des-navires-presents";
+    private static final String PORTQC_LIVE_URL_FR = "https://www.portquebec.ca/affaires-et-operations/horaire-des-navires/";
+    private static final String PORTQC_LIVE_URL_EN = "https://www.portquebec.ca/en/business-and-operations/ship-schedule/";
+    private static final String OPENWATERS_AIS_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h&kind=vessel";
+    private static final String OPENWATERS_AIS_FALLBACK_URL = "https://ais.openwaters.io/v1/vessels?bbox=46.70,-71.32,46.86,-71.12&max_age=12h";
+    private static final String OPENWATERS_USER_AGENT = "StRomualdTerminal360/4.0 (https://github.com/monmoi9059/meteo-mediocre)";
 
     private WebView webView;
     private SensorManager sensorManager;
@@ -128,6 +132,9 @@ public class MainActivity extends Activity implements SensorEventListener {
                     if ("/api/portqc-live".equals(path)) {
                         return proxyPortQuebecLive();
                     }
+                    if ("/api/ais-live".equals(path)) {
+                        return proxyOpenWatersAis();
+                    }
                     return assetLoader.shouldInterceptRequest(uri);
                 }
                 return super.shouldInterceptRequest(view, request);
@@ -158,45 +165,113 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /**
-     * Relais HTTPS natif sans restriction CORS vers le rapport officiel du Port de Québec
-     * pour les Sections 86 & 87 (en complément du relais GitHub temps réel).
+     * Relais HTTPS natif sans restriction CORS vers l'horaire officiel du Port de Québec (FR puis EN)
+     * pour les Sections 86 & 87 (en complément du relais GitHub et de l'AIS temps réel).
      */
     private WebResourceResponse proxyPortQuebecLive() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Access-Control-Allow-Origin", "*");
         headers.put("Cache-Control", "no-store");
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(PORTQC_LIVE_URL);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(6500);
-            conn.setReadTimeout(6500);
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) StRomualdTerminal/3.0");
-            conn.setRequestProperty("Accept", "text/html,application/xhtml+xml");
-            int status = conn.getResponseCode();
-            if (status >= 200 && status < 300) {
-                InputStream in = conn.getInputStream();
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) != -1) {
-                    bos.write(buf, 0, n);
+        String[] urls = new String[]{PORTQC_LIVE_URL_FR, PORTQC_LIVE_URL_EN};
+        for (String targetUrl : urls) {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(targetUrl);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+                conn.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+                conn.setRequestProperty("Accept-Language", "fr-CA,fr;q=0.9,en;q=0.8");
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                int status = conn.getResponseCode();
+                if (status >= 200 && status < 300) {
+                    InputStream in = conn.getInputStream();
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        bos.write(buf, 0, n);
+                    }
+                    in.close();
+                    byte[] payload = bos.toByteArray();
+                    if (payload.length > 500) {
+                        return new WebResourceResponse(
+                                "text/html",
+                                "UTF-8",
+                                200,
+                                "OK",
+                                headers,
+                                new ByteArrayInputStream(payload)
+                        );
+                    }
                 }
-                in.close();
-                return new WebResourceResponse(
-                        "text/html",
-                        "UTF-8",
-                        200,
-                        "OK",
-                        headers,
-                        new ByteArrayInputStream(bos.toByteArray())
-                );
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
             }
-        } catch (Exception ignored) {
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
+        }
+        return new WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                502,
+                "Bad Gateway",
+                headers,
+                new ByteArrayInputStream("Unavailable".getBytes(StandardCharsets.UTF_8))
+        );
+    }
+
+    /**
+     * Relais HTTPS natif vers l'API GeoJSON temps réel Open Waters AIS (secteur Québec / Lévis / Valero).
+     */
+    private WebResourceResponse proxyOpenWatersAis() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Access-Control-Allow-Origin", "*");
+        headers.put("Cache-Control", "no-store");
+        String[] urls = new String[]{OPENWATERS_AIS_URL, OPENWATERS_AIS_FALLBACK_URL};
+        for (String targetUrl : urls) {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(targetUrl);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(7000);
+                conn.setReadTimeout(7000);
+                conn.setRequestProperty("User-Agent", OPENWATERS_USER_AGENT);
+                conn.setRequestProperty("Accept", "application/geo+json, application/json");
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                int status = conn.getResponseCode();
+                if (status >= 200 && status < 300) {
+                    InputStream in = conn.getInputStream();
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        bos.write(buf, 0, n);
+                    }
+                    in.close();
+                    byte[] payload = bos.toByteArray();
+                    if (payload.length > 2) {
+                        return new WebResourceResponse(
+                                "application/json",
+                                "UTF-8",
+                                200,
+                                "OK",
+                                headers,
+                                new ByteArrayInputStream(payload)
+                        );
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
             }
         }
         return new WebResourceResponse(
