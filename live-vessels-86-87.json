@@ -2,14 +2,32 @@
   "version": 5,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "lundi 21 décembre 2026 à 20:15",
-  "portUpdatedAtIso": "2026-12-22T01:15:00.000Z",
-  "portUpdatedAtMs": 1797902100000,
-  "updatedAtIso": "2026-12-22T01:21:10.494Z",
-  "fetchedAt": 1797902470494,
+  "portUpdatedLabel": "lundi 21 décembre 2026 à 21:00",
+  "portUpdatedAtIso": "2026-12-22T02:00:00.000Z",
+  "portUpdatedAtMs": 1797904800000,
+  "updatedAtIso": "2026-12-22T02:07:16.367Z",
+  "fetchedAt": 1797905236367,
   "totalPortRows": 45,
   "inPortElsewhere": [
-    "ACADIA DESGAGNES"
+    "FEDERAL KUSHIRO",
+    "FEDERAL IZUMI",
+    "DESERT LION",
+    "ZALIV",
+    "FEDERAL FRANKLIN",
+    "SERENE MONACO",
+    "ACADIA DESGAGNES",
+    "AXION ESTI",
+    "401",
+    "FELIX ANTOINE",
+    "FLEXI 100",
+    "LAC ST JEAN",
+    "NT 1524",
+    "PETER FRASER",
+    "JEAN JOSEPH",
+    "LA MARJOLAINE",
+    "AML GRAND FLEUVE",
+    "BORROMEE VERREAULT",
+    "CRT EXPRESS"
   ],
   "otherValeroTankers": [
     {
@@ -48,8 +66,6 @@
     "dwtApprox": "~18 500 TPL",
     "typeLabel": "Chimiquier / Produits Glace 1A",
     "arrival": "20 déc. 22:45",
-    "arrivedAtIso": "2026-12-21T03:45:00.000Z",
-    "stayUntilIso": "2026-12-22T07:45:00.000Z",
     "etd": "",
     "etdIso": null,
     "agent": "PETRO",
@@ -128,7 +144,9 @@
     ],
     "aisDeparted": false,
     "aisVerified": false,
-    "verificationSource": "valero_confirmed"
+    "verificationSource": "valero_confirmed",
+    "arrivedAtIso": "2026-12-21T03:45:00.000Z",
+    "stayUntilIso": "2026-12-22T07:45:00.000Z"
   },
   "berth87": {
     "berth": "87",
@@ -143,8 +161,6 @@
     "dwtApprox": "~49 900 TPL",
     "typeLabel": "Pétrolier / Chimiquier MR2",
     "arrival": "21 déc. 18:45",
-    "arrivedAtIso": "2026-12-21T23:45:00.000Z",
-    "stayUntilIso": "2026-12-23T03:45:00.000Z",
     "etd": "",
     "etdIso": null,
     "agent": "OT",
@@ -201,7 +217,16 @@
     ],
     "aisDeparted": false,
     "aisVerified": false,
-    "verificationSource": "valero_confirmed"
+    "verificationSource": "valero_confirmed",
+    "arrivedAtIso": "2026-12-21T23:45:00.000Z",
+    "stayUntilIso": "2026-12-23T03:45:00.000Z"
+  },
+  "aisMeta": {
+    "available": true,
+    "activeCoverage": false,
+    "activeHarbourVessels": 0,
+    "fetchedAt": 1797905237629,
+    "nearbyTankers": []
   },
   "persistedBerths": {
     "86": {
@@ -256,12 +281,5 @@
       "cargo": "Vrac liquide",
       "verificationSource": "valero_confirmed"
     }
-  },
-  "aisMeta": {
-    "available": true,
-    "activeCoverage": false,
-    "activeHarbourVessels": 0,
-    "fetchedAt": 1797902471565,
-    "nearbyTankers": []
   }
 }
