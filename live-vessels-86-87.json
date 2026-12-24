@@ -2,17 +2,18 @@
   "version": 5,
   "source": "live_portqc",
   "syncChannel": "github_actions_portqc",
-  "portUpdatedLabel": "jeudi 24 décembre 2026 à 09:15",
-  "portUpdatedAtIso": "2026-12-24T14:15:00.000Z",
-  "portUpdatedAtMs": 1798121700000,
-  "updatedAtIso": "2026-12-24T14:28:23.602Z",
-  "fetchedAt": 1798122503602,
-  "totalPortRows": 46,
+  "portUpdatedLabel": "jeudi 24 décembre 2026 à 15:00",
+  "portUpdatedAtIso": "2026-12-24T20:00:00.000Z",
+  "portUpdatedAtMs": 1798142400000,
+  "updatedAtIso": "2026-12-24T20:13:12.870Z",
+  "fetchedAt": 1798143192870,
+  "totalPortRows": 47,
   "inPortElsewhere": [
     "ACADIA DESGAGNES",
-    "FEDERAL IZUMI",
+    "THEO G",
     "FEDERAL FRANKLIN",
     "KAMINISTIQUA",
+    "FEDERAL IZUMI",
     "AXION ESTI",
     "401",
     "FELIX ANTOINE",
@@ -32,22 +33,11 @@
       "name": "ACADIA DESGAGNES",
       "flag": "CA",
       "loa": 120,
-      "etd": "24 déc. 12:00",
+      "etd": "26 déc. 11:11",
       "eta": "",
       "isExpected": false,
       "agent": "DESG",
       "cargo": "Services portuaires"
-    },
-    {
-      "berth": "103",
-      "name": "GAIA DESGAGNES",
-      "flag": "CA",
-      "loa": 150,
-      "etd": "",
-      "eta": "24 déc. 18:00",
-      "isExpected": true,
-      "agent": "PETRO",
-      "cargo": "En attente"
     },
     {
       "berth": "51",
@@ -59,6 +49,17 @@
       "isExpected": true,
       "agent": "PETRO",
       "cargo": "Vrac liquide"
+    },
+    {
+      "berth": "103",
+      "name": "GAIA DESGAGNES",
+      "flag": "CA",
+      "loa": 150,
+      "etd": "",
+      "eta": "25 déc. 17:00",
+      "isExpected": true,
+      "agent": "PETRO",
+      "cargo": "En attente"
     }
   ],
   "berth86": {
@@ -277,7 +278,7 @@
     "available": true,
     "activeCoverage": false,
     "activeHarbourVessels": 0,
-    "fetchedAt": 1798122504464,
+    "fetchedAt": 1798143193747,
     "nearbyTankers": []
   },
   "persistedBerths": {
