@@ -17825,10 +17825,11 @@
                   <label>Largeur — Beam (m)</label>
                   <input type="number" id="l-beam" placeholder="Ex: 32.2" step="0.1" />
                 </div>
-                <button id="l-btn-estimate-h" class="btn-calc" style="padding: 0.52rem">
+                <button type="button" id="l-btn-estimate-h" class="btn-calc" style="padding: 0.52rem">
                   Estimer Hauteur
                 </button>
               </div>
+              <div id="l-config-notice" style="display: none; margin-top: 0.65rem; font-size: 0.8rem; padding: 0.5rem 0.7rem; border-radius: 0.4rem; border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.12); color: var(--text);"></div>
             </div>
 
             <div class="mob-stack-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
@@ -17879,14 +17880,14 @@
                 </label>
                 <input type="datetime-local" id="l-load-start" />
               </div>
-              <button id="l-btn-add-prod" class="theme-toggle mob-full-w" style="background: var(--valero-teal); color: white; border: none; padding: 0.5rem 1rem">
+              <button type="button" id="l-btn-add-prod" class="theme-toggle mob-full-w" style="background: var(--valero-teal); color: white; border: none; padding: 0.5rem 1rem">
                 + Ajouter un produit
               </button>
             </div>
 
             <div id="l-load-products-container" style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1rem"></div>
 
-            <button id="l-btn-calc-load" class="btn-calc">Calculer le Chargement</button>
+            <button type="button" id="l-btn-calc-load" class="btn-calc">Calculer le Chargement</button>
 
             <div id="l-load-results" class="calc-results" style="display: none; margin-top: 1rem"></div>
           </div>
@@ -17917,14 +17918,14 @@
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem">
               <h4 style="margin: 0">Séquence des réservoirs à terre</h4>
-              <button id="l-btn-add-tank" class="theme-toggle" style="background: var(--valero-teal); color: white; border: none; padding: 0.5rem 1rem">
+              <button type="button" id="l-btn-add-tank" class="theme-toggle" style="background: var(--valero-teal); color: white; border: none; padding: 0.5rem 1rem">
                 + Ajouter un réservoir
               </button>
             </div>
 
             <div id="l-unload-tanks-container" style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1rem"></div>
 
-            <button id="l-btn-calc-unload" class="btn-calc">Calculer le Déchargement</button>
+            <button type="button" id="l-btn-calc-unload" class="btn-calc">Calculer le Déchargement</button>
 
             <div id="l-unload-results" class="calc-results" style="display: none; margin-top: 1rem"></div>
           </div>
@@ -34211,9 +34212,35 @@
         }
       }
 
+      function copyTextSafe(txt, btn, defaultLabel) {
+        const done = () => {
+          if (!btn) return;
+          btn.textContent = "✅ Copié!";
+          setTimeout(() => (btn.textContent = defaultLabel), 1500);
+        };
+        const fallback = () => {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = txt;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+            done();
+          } catch (e) {}
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(txt).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
       function runQuickEtaCalc() {
         const totalRaw = parseFloat(document.getElementById("calc-total").value);
-        const doneRaw = parseFloat(document.getElementById("calc-done").value) || 0;
+        const doneRaw = Math.max(0, parseFloat(document.getElementById("calc-done").value) || 0);
         const rateRaw = parseFloat(document.getElementById("calc-rate").value);
         const totalUnit = document.getElementById("calc-total-unit")?.value || "m3";
         const doneUnit = document.getElementById("calc-done-unit")?.value || "m3";
@@ -34280,17 +34307,12 @@
         const eta = document.getElementById("res-eta").textContent;
         const pct = document.getElementById("res-pct").textContent;
         const txt = `Transfert Maritime — Progression: ${pct} | Reste: ${rem} | Temps restant: ${t} | ETA: ${eta}`;
-        navigator.clipboard?.writeText(txt);
-        const btn = document.getElementById("btn-copy-eta");
-        if (btn) {
-          btn.textContent = "✅ Copié!";
-          setTimeout(() => (btn.textContent = "📋 Copier"), 1500);
-        }
+        copyTextSafe(txt, document.getElementById("btn-copy-eta"), "📋 Copier");
       });
 
       function runDurationEtaCalc() {
-        const h = parseFloat(document.getElementById("calc-dur-hours").value) || 0;
-        const m = parseFloat(document.getElementById("calc-dur-mins").value) || 0;
+        const h = Math.max(0, parseFloat(document.getElementById("calc-dur-hours").value) || 0);
+        const m = Math.max(0, parseFloat(document.getElementById("calc-dur-mins").value) || 0);
         const resDurEta = document.getElementById("res-dur-eta");
         if (h === 0 && m === 0) {
           if (resDurEta) resDurEta.textContent = "--";
@@ -34582,7 +34604,31 @@
       const lOpenBtn = document.getElementById("langlois-calc-toggle");
       const lCloseBtn = document.getElementById("close-langlois-calc");
 
+      const escapeCalcHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
       const toLocalISOString = (date) => {
+        const tz = (dateOptions && dateOptions.timeZone) || window.currentLocationTimeZone || "America/Toronto";
+        try {
+          const parts = Object.fromEntries(
+            new Intl.DateTimeFormat("en-CA", {
+              timeZone: tz,
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+            }).formatToParts(date).map((p) => [p.type, p.value])
+          );
+          if (parts.year && parts.month && parts.day && parts.hour && parts.minute) {
+            return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+          }
+        } catch (e) {}
         const pad = (n) => (n < 10 ? "0" + n : n);
         return (
           date.getFullYear() +
@@ -34597,8 +34643,105 @@
         );
       };
 
+      const parseTerminalDateTimeLocal = (valStr) => {
+        const m = String(valStr || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (!m) return new Date(valStr);
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10);
+        const d = parseInt(m[3], 10);
+        const hr = parseInt(m[4], 10);
+        const mi = parseInt(m[5], 10);
+        const tz = (dateOptions && dateOptions.timeZone) || window.currentLocationTimeZone || "America/Toronto";
+        const desiredUtc = Date.UTC(y, mo - 1, d, hr, mi, 0, 0);
+        try {
+          const fmt = new Intl.DateTimeFormat("en-CA", {
+            timeZone: tz,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23",
+          });
+          const getTzOffsetMs = (utcMs) => {
+            const pts = Object.fromEntries(fmt.formatToParts(new Date(utcMs)).map((p) => [p.type, p.value]));
+            const asUtc = Date.UTC(
+              parseInt(pts.year, 10),
+              parseInt(pts.month, 10) - 1,
+              parseInt(pts.day, 10),
+              parseInt(pts.hour, 10),
+              parseInt(pts.minute, 10),
+              parseInt(pts.second || "0", 10)
+            );
+            return asUtc - utcMs;
+          };
+          const off1 = getTzOffsetMs(desiredUtc);
+          let guess = desiredUtc - off1;
+          const off2 = getTzOffsetMs(guess);
+          if (off2 !== off1) guess = desiredUtc - off2;
+          return new Date(guess);
+        } catch (e) {
+          return new Date(valStr);
+        }
+      };
+
+      const setLangloisConfigNotice = (msg, tone = "warn") => {
+        const box = document.getElementById("l-config-notice");
+        if (!box) return;
+        if (!msg) {
+          box.style.display = "none";
+          box.textContent = "";
+          return;
+        }
+        const isOk = tone === "ok";
+        box.style.borderLeftColor = isOk ? "#10b981" : "#f59e0b";
+        box.style.background = isOk ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)";
+        box.textContent = msg;
+        box.style.display = "block";
+      };
+
+      let tankHeightAutoEstimated = false;
+
+      const estimateTankHeightFromConfig = (showMissingNotice = true) => {
+        const dwt = parseFloat(document.getElementById("l-dwt").value) || 0;
+        const dens = parseFloat(document.getElementById("l-density").value) || 0;
+        const loa = parseFloat(document.getElementById("l-loa").value) || 0;
+        const beam = parseFloat(document.getElementById("l-beam").value) || 0;
+
+        if (dwt > 0 && dens >= 0.4 && dens <= 2 && loa > 0 && beam > 0) {
+          const totalVol = (dwt * 0.98) / dens;
+          const estHeight = totalVol / (loa * beam * 0.85);
+          document.getElementById("l-tank-height").value = estHeight.toFixed(1);
+          tankHeightAutoEstimated = true;
+          setLangloisConfigNotice(
+            `Hauteur estimée automatiquement : ${estHeight.toFixed(1)} m (coeff. bloc 0.85).`,
+            "ok"
+          );
+          updateLanglois1m();
+          recalcVisibleLangloisPlans();
+          return true;
+        }
+        if (showMissingNotice) {
+          const missing = [];
+          if (!(dwt > 0)) missing.push("DWT");
+          if (!(dens >= 0.4 && dens <= 2)) missing.push("produit (densité)");
+          if (!(loa > 0)) missing.push("LOA");
+          if (!(beam > 0)) missing.push("Beam");
+          setLangloisConfigNotice(
+            `Pour estimer la hauteur des réservoirs, renseignez : ${missing.join(", ")}.`,
+            "warn"
+          );
+        }
+        return false;
+      };
+
       lOpenBtn?.addEventListener("click", () => {
         lModal.classList.add("active");
+        const activeTab = document.querySelector(".langlois-tab.active");
+        if (activeTab && activeTab.getAttribute("data-target") === "l-tab-converter") {
+          switchLangloisTab("l-tab-config");
+        }
         updateLanglois1m();
       });
       lCloseBtn?.addEventListener("click", () =>
@@ -34608,33 +34751,53 @@
         if (e.target === lModal) lModal.classList.remove("active");
       });
 
-      // Gabarits rapides de navires (MR1, MR2, LR1/Panamax, Suezmax)
+      // Gabarits rapides de navires (MR1, MR2, LR1/Panamax, Suezmax) — sans alert() bloquant
       document.querySelectorAll(".vessel-preset-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const dwt = parseFloat(btn.getAttribute("data-dwt"));
           const loa = parseFloat(btn.getAttribute("data-loa"));
           const beam = parseFloat(btn.getAttribute("data-beam"));
-          const tanks = parseInt(btn.getAttribute("data-tanks"));
+          const tanks = parseInt(btn.getAttribute("data-tanks"), 10);
 
           document.getElementById("l-dwt").value = dwt;
           document.getElementById("l-loa").value = loa;
           document.getElementById("l-beam").value = beam;
           document.getElementById("l-num-tanks").value = tanks;
-          document.getElementById("l-btn-estimate-h").click();
+          syncLoadTankPlaceholders();
+
+          const dens = parseFloat(lDensity.value);
+          if (dens >= 0.4 && dens <= 2) {
+            estimateTankHeightFromConfig(false);
+          } else {
+            document.getElementById("l-tank-height").value = "";
+            tankHeightAutoEstimated = false;
+            setLangloisConfigNotice(
+              "Gabarit appliqué — choisissez maintenant un type de produit (densité) pour estimer la hauteur des réservoirs.",
+              "warn"
+            );
+            updateLanglois1m();
+            recalcVisibleLangloisPlans();
+          }
         });
       });
 
-      // Impression du plan de transfert
+      // Impression du plan de transfert (avec repli iframe si popup bloquée / WebView Android)
       document
         .getElementById("l-btn-print-plan")
         ?.addEventListener("click", () => {
-          const loadRes = document.getElementById("l-load-results")?.innerHTML || "";
-          const unloadRes =
-            document.getElementById("l-unload-results")?.innerHTML || "";
-          const dwt = document.getElementById("l-dwt").value;
-          const w = window.open("", "_blank");
-          if (!w) return;
-          w.document.write(`
+          const loadBox = document.getElementById("l-load-results");
+          const unloadBox = document.getElementById("l-unload-results");
+          const loadRes = loadBox && loadBox.style.display !== "none" ? loadBox.innerHTML : "";
+          const unloadRes = unloadBox && unloadBox.style.display !== "none" ? unloadBox.innerHTML : "";
+          if (!loadRes && !unloadRes) {
+            switchLangloisTab("l-tab-load");
+            showLangloisCalcError("l-load-results", [
+              "Calculez d'abord une séquence de chargement ou de déchargement avant d'imprimer.",
+            ]);
+            return;
+          }
+          const dwt = escapeCalcHtml(document.getElementById("l-dwt").value || "—");
+          const docHtml = `
             <html><head><title>Plan de Transfert Maritime — Terminal St-Romuald</title>
             <style>
               body { font-family: Inter, Arial, sans-serif; padding: 24px; color: #0f172a; background: #ffffff; }
@@ -34656,9 +34819,29 @@
             ${loadRes ? `<h3>Séquence de Chargement</h3>${loadRes}` : ""}
             ${unloadRes ? `<h3>Séquence de Déchargement</h3>${unloadRes}` : ""}
             </body></html>
-          `);
-          w.document.close();
-          w.print();
+          `;
+          let w = null;
+          try {
+            w = window.open("", "_blank");
+          } catch (e) {}
+          if (w && w.document) {
+            w.document.write(docHtml);
+            w.document.close();
+            w.print();
+          } else {
+            const iframe = document.createElement("iframe");
+            iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+            document.body.appendChild(iframe);
+            const idoc = iframe.contentDocument || iframe.contentWindow?.document;
+            if (idoc) {
+              idoc.open();
+              idoc.write(docHtml);
+              idoc.close();
+              iframe.contentWindow?.focus();
+              iframe.contentWindow?.print();
+            }
+            setTimeout(() => iframe.remove(), 2000);
+          }
         });
 
       // Navigation par onglets robuste
@@ -34672,6 +34855,15 @@
         });
 
         if (targetId === "l-tab-1m") updateLanglois1m();
+        if (targetId === "l-tab-load") {
+          syncLoadTankPlaceholders();
+          if (document.getElementById("l-load-results")?.style.display === "block") {
+            runLangloisLoadCalc();
+          }
+        }
+        if (targetId === "l-tab-unload" && document.getElementById("l-unload-results")?.style.display === "block") {
+          runLangloisUnloadCalc();
+        }
         if (targetId === "l-tab-converter" && typeof updateUniversalConverter === "function") {
           updateUniversalConverter();
         }
@@ -34703,27 +34895,25 @@
         if (e.target.value === "custom") {
           lDensity.disabled = false;
           lDensity.focus();
-        } else {
+        } else if (e.target.value) {
           lDensity.disabled = true;
           lDensity.value = parseFloat(e.target.value).toFixed(3);
+          const hasH = parseFloat(document.getElementById("l-tank-height").value) > 0;
+          if (!hasH || tankHeightAutoEstimated) {
+            estimateTankHeightFromConfig(false);
+          }
         }
         updateLanglois1m();
+        recalcVisibleLangloisPlans();
       });
 
       document.getElementById("l-btn-estimate-h").addEventListener("click", () => {
-        const dwt = parseFloat(document.getElementById("l-dwt").value) || 0;
-        const dens = parseFloat(lDensity.value) || 0;
-        const loa = parseFloat(document.getElementById("l-loa").value) || 0;
-        const beam = parseFloat(document.getElementById("l-beam").value) || 0;
+        estimateTankHeightFromConfig(true);
+      });
 
-        if (dwt > 0 && dens > 0 && loa > 0 && beam > 0) {
-          const totalVol = (dwt * 0.98) / dens;
-          const estHeight = totalVol / (loa * beam * 0.85);
-          document.getElementById("l-tank-height").value = estHeight.toFixed(1);
-          updateLanglois1m();
-        } else {
-          alert("Veuillez entrer le DWT, choisir un produit (densité), puis la longueur (LOA) et la largeur (Beam).");
-        }
+      document.getElementById("l-tank-height").addEventListener("input", () => {
+        tankHeightAutoEstimated = false;
+        setLangloisConfigNotice("");
       });
 
       function updateLanglois1m() {
@@ -34768,12 +34958,40 @@
         box.innerHTML =
           `<div style="border-left:3px solid #f59e0b; background:rgba(245,158,11,0.1); padding:0.7rem 0.85rem; border-radius:4px; font-size:0.85rem;">` +
           `<strong style="color:#f59e0b;">⚠️ Informations manquantes</strong>` +
-          `<ul style="margin:0.4rem 0 0 1.1rem; padding:0;">${messages.map((m) => `<li>${m}</li>`).join("")}</ul></div>`;
+          `<ul style="margin:0.4rem 0 0 1.1rem; padding:0;">${messages.map((m) => `<li>${escapeCalcHtml(m)}</li>`).join("")}</ul></div>`;
         box.style.display = "block";
       }
 
+      function syncLoadTankPlaceholders() {
+        const numTanks = parseInt(document.getElementById("l-num-tanks").value, 10) || 0;
+        document.querySelectorAll(".lp-1m-tanks").forEach((inp) => {
+          inp.placeholder = `Ex: ${Math.max(1, Math.floor(numTanks / 2))}`;
+          if (numTanks > 0) inp.setAttribute("max", String(numTanks));
+          else inp.removeAttribute("max");
+        });
+      }
+
+      function recalcVisibleLangloisPlans() {
+        if (document.getElementById("l-load-results")?.style.display === "block") {
+          runLangloisLoadCalc();
+        }
+        if (document.getElementById("l-unload-results")?.style.display === "block") {
+          runLangloisUnloadCalc();
+        }
+      }
+
       ["l-dwt", "l-density", "l-tank-height", "l-num-tanks"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", updateLanglois1m);
+        document.getElementById(id).addEventListener("input", () => {
+          if (id === "l-density") {
+            const dens = parseFloat(lDensity.value);
+            if (dens >= 0.4 && dens <= 2 && tankHeightAutoEstimated) {
+              estimateTankHeightFromConfig(false);
+            }
+          }
+          if (id === "l-num-tanks") syncLoadTankPlaceholders();
+          updateLanglois1m();
+          recalcVisibleLangloisPlans();
+        });
       });
 
       // ONGLET 3 : CHARGEMENT MULTI-PRODUITS
@@ -34788,7 +35006,7 @@
           "background: var(--surface-subtle); padding: 1rem; border-radius: 0.55rem; border: 1px solid var(--border); position: relative;";
 
         const numTanks =
-          parseInt(document.getElementById("l-num-tanks").value) || 0;
+          parseInt(document.getElementById("l-num-tanks").value, 10) || 0;
 
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
@@ -34847,19 +35065,34 @@
           </div>
         `;
 
+        const maybeRecalcLoad = () => {
+          if (document.getElementById("l-load-results")?.style.display === "block") {
+            runLangloisLoadCalc();
+          }
+        };
+
         div.querySelector(".remove-prod").addEventListener("click", () => {
           div.remove();
+          maybeRecalcLoad();
         });
         const check1m = div.querySelector(".lp-1m-check");
         const details1m = div.querySelector(".lp-1m-details");
         check1m.addEventListener("change", (e) => {
           details1m.style.display = e.target.checked ? "block" : "none";
+          maybeRecalcLoad();
         });
 
         const checkShift = div.querySelector(".lp-shift-check");
         const detailsShift = div.querySelector(".lp-shift-details");
         checkShift.addEventListener("change", (e) => {
           detailsShift.style.display = e.target.checked ? "grid" : "none";
+          maybeRecalcLoad();
+        });
+
+        div.querySelectorAll("input").forEach((inp) => {
+          if (inp === check1m || inp === checkShift) return;
+          inp.addEventListener("input", maybeRecalcLoad);
+          inp.addEventListener("change", maybeRecalcLoad);
         });
 
         loadContainer.appendChild(div);
@@ -34870,13 +35103,14 @@
         .addEventListener("click", addLoadProduct);
       addLoadProduct();
 
-      document.getElementById("l-btn-calc-load").addEventListener("click", () => {
-        let startVal = document.getElementById("l-load-start").value;
+      function runLangloisLoadCalc() {
+        let startVal = document.getElementById("l-load-start")?.value;
+        let currentTime;
         if (!startVal) {
-          const defaultDate = typeof getEffectiveDate === "function" ? getEffectiveDate() : new Date();
-          startVal = toLocalISOString(defaultDate);
+          currentTime = typeof getEffectiveDate === "function" ? new Date(getEffectiveDate().getTime()) : new Date();
+        } else {
+          currentTime = parseTerminalDateTimeLocal(startVal);
         }
-        let currentTime = new Date(startVal);
         if (isNaN(currentTime.getTime())) {
           showLangloisCalcError("l-load-results", ["Date/heure de début invalide."]);
           return;
@@ -34890,11 +35124,17 @@
         loadItemsPre.forEach((item, i) => {
           const label = item.querySelector(".lp-name").value.trim() || `Produit #${i + 1}`;
           const tgt = parseFloat(item.querySelector(".lp-target").value);
-          const cur = parseFloat(item.querySelector(".lp-current").value) || 0;
+          const curRaw = item.querySelector(".lp-current").value;
+          const cur = curRaw === "" ? 0 : parseFloat(curRaw);
           const rt = parseFloat(item.querySelector(".lp-rate").value);
+          const delRaw = item.querySelector(".lp-delay-after").value;
+          const del = delRaw === "" ? 0 : parseFloat(delRaw);
+
           if (!(tgt > 0)) loadErrors.push(`${label} : entrez la quantité cible (m³).`);
-          else if (cur >= tgt) loadErrors.push(`${label} : la quantité déjà à bord (${cur} m³) atteint ou dépasse la cible (${tgt} m³).`);
+          if (isNaN(cur) || cur < 0) loadErrors.push(`${label} : la quantité déjà à bord ne peut pas être négative.`);
+          else if (tgt > 0 && cur >= tgt) loadErrors.push(`${label} : la quantité déjà à bord (${cur} m³) atteint ou dépasse la cible (${tgt} m³).`);
           if (!(rt > 0)) loadErrors.push(`${label} : entrez le débit (m³/h).`);
+          if (isNaN(del) || del < 0) loadErrors.push(`${label} : le délai après produit ne peut pas être négatif.`);
           if (item.querySelector(".lp-1m-check").checked) {
             const t1 = parseInt(item.querySelector(".lp-1m-tanks").value, 10);
             if (!calc1mData) loadErrors.push(`${label} : l'arrêt 1m requiert DWT, produit, hauteur et nombre de réservoirs (onglet Configuration).`);
@@ -34914,30 +35154,26 @@
 
         let html = `<h4 style="margin-bottom:0.75rem; color:var(--accent);">📋 Résumé de la séquence de chargement</h4>`;
         const items = loadContainer.querySelectorAll(".load-prod-item");
+        let totalVolToLoad = 0;
 
-        items.forEach((item) => {
-          const name = item.querySelector(".lp-name").value || `Produit`;
-          const target =
-            parseFloat(item.querySelector(".lp-target").value) || 0;
-          const current =
-            parseFloat(item.querySelector(".lp-current").value) || 0;
+        items.forEach((item, i) => {
+          const name = escapeCalcHtml(item.querySelector(".lp-name").value.trim() || `Produit #${i + 1}`);
+          const target = parseFloat(item.querySelector(".lp-target").value) || 0;
+          const current = Math.max(0, parseFloat(item.querySelector(".lp-current").value) || 0);
           const rate = parseFloat(item.querySelector(".lp-rate").value);
           const has1m = item.querySelector(".lp-1m-check").checked;
-          const tanks1m =
-            parseInt(item.querySelector(".lp-1m-tanks").value, 10) || 0;
+          const tanks1m = parseInt(item.querySelector(".lp-1m-tanks").value, 10) || 0;
           const hasShift = item.querySelector(".lp-shift-check").checked;
-          const shiftRem =
-            parseFloat(item.querySelector(".lp-shift-rem").value) || 0;
-          const shiftDur =
-            parseFloat(item.querySelector(".lp-shift-dur").value) || 0;
-          const delayAfter =
-            parseFloat(item.querySelector(".lp-delay-after").value) || 0;
+          const shiftRem = parseFloat(item.querySelector(".lp-shift-rem").value) || 0;
+          const shiftDur = parseFloat(item.querySelector(".lp-shift-dur").value) || 0;
+          const delayAfter = Math.max(0, parseFloat(item.querySelector(".lp-delay-after").value) || 0);
 
           const remToLoad = Math.max(0, target - current);
+          totalVolToLoad += remToLoad;
           const prodStart = new Date(currentTime);
 
           let eventsHtml = "";
-          let totalProdHours = remToLoad / rate;
+          const totalProdHours = remToLoad / rate;
           let extraMins = 0;
           let did1mStop = false;
           let vol1mReq = 0;
@@ -34948,32 +35184,32 @@
               did1mStop = true;
               const volTo1m = vol1mReq - current;
               const hoursTo1m = volTo1m / rate;
-              const timeAt1m = new Date(
-                currentTime.getTime() + hoursTo1m * 3600000
-              );
+              const timeAt1m = new Date(currentTime.getTime() + hoursTo1m * 3600000);
               const timeResume1m = new Date(timeAt1m.getTime() + 45 * 60000);
               extraMins += 45;
-              eventsHtml += `<div style="font-size:0.8rem; color:#f59e0b; margin-left:1rem;">• 🛑 Arrêt 1m (${Math.round(vol1mReq)} m³) à <strong>${timeAt1m.toLocaleString("fr-CA", dateOptions)}</strong> (Reprise à ${timeResume1m.toLocaleTimeString("fr-CA", timeOptions)})</div>`;
+              eventsHtml += `<div style="font-size:0.8rem; color:#f59e0b; margin-left:1rem;">• 🛑 Arrêt 1m (${Math.round(vol1mReq).toLocaleString("fr-CA")} m³) à <strong>${timeAt1m.toLocaleString("fr-CA", dateOptions)}</strong> (Reprise à ${timeResume1m.toLocaleTimeString("fr-CA", timeOptions)})</div>`;
+            } else if (current >= vol1mReq) {
+              eventsHtml += `<div style="font-size:0.8rem; color:var(--text-light); margin-left:1rem;">• ℹ️ Arrêt 1m déjà dépassé (${Math.round(vol1mReq).toLocaleString("fr-CA")} m³ ≤ ${Math.round(current).toLocaleString("fr-CA")} m³ à bord)</div>`;
+            } else {
+              eventsHtml += `<div style="font-size:0.8rem; color:var(--text-light); margin-left:1rem;">• ℹ️ Arrêt 1m non atteint (${Math.round(vol1mReq).toLocaleString("fr-CA")} m³ ≥ cible ${Math.round(target).toLocaleString("fr-CA")} m³)</div>`;
             }
           }
 
-          if (hasShift && shiftRem < remToLoad) {
-            const volBeforeShift = remToLoad - shiftRem;
-            const hoursToShift = volBeforeShift / rate;
-            let shiftStartMs =
-              currentTime.getTime() + hoursToShift * 3600000;
-            if (
-              did1mStop &&
-              (vol1mReq - current) < volBeforeShift
-            ) {
-              shiftStartMs += 45 * 60000;
+          if (hasShift) {
+            if (shiftRem < remToLoad) {
+              const volBeforeShift = remToLoad - shiftRem;
+              const hoursToShift = volBeforeShift / rate;
+              let shiftStartMs = currentTime.getTime() + hoursToShift * 3600000;
+              if (did1mStop && (vol1mReq - current) < volBeforeShift) {
+                shiftStartMs += 45 * 60000;
+              }
+              const timeAtShift = new Date(shiftStartMs);
+              const timeResumeShift = new Date(shiftStartMs + shiftDur * 60000);
+              extraMins += shiftDur;
+              eventsHtml += `<div style="font-size:0.8rem; color:#38bdf8; margin-left:1rem;">• ⚓ Arrêt déplacement (reste ${Math.round(shiftRem).toLocaleString("fr-CA")} m³) de <strong>${timeAtShift.toLocaleTimeString("fr-CA", timeOptions)}</strong> à <strong>${timeResumeShift.toLocaleTimeString("fr-CA", timeOptions)}</strong> (${shiftDur}m)</div>`;
+            } else {
+              eventsHtml += `<div style="font-size:0.8rem; color:#f59e0b; margin-left:1rem;">• ⚠️ Arrêt déplacement ignoré : il ne reste que ${Math.round(remToLoad).toLocaleString("fr-CA")} m³ à charger (≤ ${Math.round(shiftRem).toLocaleString("fr-CA")} m³ demandés)</div>`;
             }
-            const timeAtShift = new Date(shiftStartMs);
-            const timeResumeShift = new Date(
-              shiftStartMs + shiftDur * 60000
-            );
-            extraMins += shiftDur;
-            eventsHtml += `<div style="font-size:0.8rem; color:#38bdf8; margin-left:1rem;">• ⚓ Arrêt déplacement (reste ${shiftRem} m³) de <strong>${timeAtShift.toLocaleTimeString("fr-CA", timeOptions)}</strong> à <strong>${timeResumeShift.toLocaleTimeString("fr-CA", timeOptions)}</strong> (${shiftDur}m)</div>`;
           }
 
           const prodDurationMs = totalProdHours * 3600000 + extraMins * 60000;
@@ -34982,17 +35218,15 @@
 
           html += `
             <div style="border-bottom: 1px dashed var(--border); padding: 0.6rem 0;">
-              <div style="display:flex; justify-content:space-between; font-weight:700;">
-                <span>🛢️ ${name} (${remToLoad.toLocaleString("fr-CA")} m³ @ ${rate} m³/h)</span>
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.35rem; font-weight:700;">
+                <span>🛢️ ${name} (${remToLoad.toLocaleString("fr-CA")} m³ @ ${rate.toLocaleString("fr-CA")} m³/h)</span>
                 <span class="mono" style="color:var(--accent);">${prodStart.toLocaleTimeString("fr-CA", timeOptions)} ➔ ${prodEnd.toLocaleString("fr-CA", dateOptions)}</span>
               </div>
               ${eventsHtml}
           `;
 
           if (delayAfter > 0) {
-            currentTime = new Date(
-              currentTime.getTime() + delayAfter * 60000
-            );
+            currentTime = new Date(currentTime.getTime() + delayAfter * 60000);
             html += `<div style="font-size:0.8rem; color:var(--text-light); margin-left:1rem;">• ⏳ Délai après produit : ${delayAfter} min (Fin délai: ${currentTime.toLocaleTimeString("fr-CA", timeOptions)})</div>`;
           }
           html += `</div>`;
@@ -35004,6 +35238,10 @@
 
         html += `
           <div class="res-item" style="margin-top:0.75rem; border-top: 2px solid var(--border); padding-top:0.75rem;">
+            <span>Volume total à charger :</span>
+            <strong class="mono">${Math.round(totalVolToLoad).toLocaleString("fr-CA")} m³</strong>
+          </div>
+          <div class="res-item">
             <span>Durée totale de l'opération :</span>
             <strong class="mono">${th}h ${tm}m</strong>
           </div>
@@ -35014,8 +35252,18 @@
         `;
 
         const resBox = document.getElementById("l-load-results");
-        resBox.innerHTML = html;
-        resBox.style.display = "block";
+        if (resBox) {
+          resBox.innerHTML = html;
+          resBox.style.display = "block";
+        }
+      }
+
+      document.getElementById("l-btn-calc-load").addEventListener("click", runLangloisLoadCalc);
+      document.getElementById("l-load-start")?.addEventListener("input", () => {
+        if (document.getElementById("l-load-results")?.style.display === "block") runLangloisLoadCalc();
+      });
+      document.getElementById("l-load-start")?.addEventListener("change", () => {
+        if (document.getElementById("l-load-results")?.style.display === "block") runLangloisLoadCalc();
       });
 
       // ONGLET 4 : DÉCHARGEMENT MULTI-RÉSERVOIRS
@@ -35100,6 +35348,7 @@
         });
 
         div.querySelectorAll("input").forEach((inp) => {
+          if (inp === checkSlow) return;
           inp.addEventListener("input", () => {
             if (document.getElementById("l-unload-results")?.style.display === "block") {
               runLangloisUnloadCalc();
@@ -35121,12 +35370,13 @@
       addUnloadTank();
 
       function runLangloisUnloadCalc() {
-        let startVal = document.getElementById("l-unload-start")?.value;
+        const startVal = document.getElementById("l-unload-start")?.value;
+        let currentTime;
         if (!startVal) {
-          const defaultDate = typeof getEffectiveDate === "function" ? getEffectiveDate() : new Date();
-          startVal = toLocalISOString(defaultDate);
+          currentTime = typeof getEffectiveDate === "function" ? new Date(getEffectiveDate().getTime()) : new Date();
+        } else {
+          currentTime = parseTerminalDateTimeLocal(startVal);
         }
-        let currentTime = new Date(startVal);
         if (isNaN(currentTime.getTime())) {
           showLangloisCalcError("l-unload-results", ["Date/heure de début invalide."]);
           return;
@@ -35135,18 +35385,25 @@
 
         const baseRate = parseFloat(document.getElementById("l-unload-rate")?.value);
         const initVol = parseFloat(document.getElementById("l-unload-init-vol")?.value);
-        const doneVol = parseFloat(document.getElementById("l-unload-done-vol")?.value) || 0;
+        const doneRaw = document.getElementById("l-unload-done-vol")?.value;
+        const doneVol = doneRaw === "" || doneRaw === undefined ? 0 : parseFloat(doneRaw);
 
         const unloadErrors = [];
         if (!(baseRate > 0)) unloadErrors.push("Entrez le débit de pompage du navire (m³/h).");
         if (!(initVol > 0)) unloadErrors.push("Entrez le volume initial à bord (m³).");
-        else if (doneVol > initVol) unloadErrors.push(`Le volume déjà déchargé (${doneVol} m³) dépasse le volume initial (${initVol} m³).`);
+        if (isNaN(doneVol) || doneVol < 0) unloadErrors.push("Le volume déjà déchargé ne peut pas être négatif.");
+        else if (initVol > 0 && doneVol > initVol) unloadErrors.push(`Le volume déjà déchargé (${doneVol} m³) dépasse le volume initial (${initVol} m³).`);
         const unloadItemsPre = unloadContainer.querySelectorAll(".unload-tank-item");
         if (!unloadItemsPre.length) unloadErrors.push("Ajoutez au moins un réservoir à terre.");
         unloadItemsPre.forEach((item, i) => {
           const label = item.querySelector(".ut-name")?.value.trim() || `Réservoir ${i + 1}`;
+          const delRaw = item.querySelector(".ut-delay-before")?.value;
+          const del = delRaw === "" || delRaw === undefined ? 0 : parseFloat(delRaw);
           if (!(parseFloat(item.querySelector(".ut-qty")?.value) > 0)) {
             unloadErrors.push(`${label} : entrez la quantité à recevoir (m³).`);
+          }
+          if (isNaN(del) || del < 0) {
+            unloadErrors.push(`${label} : le délai avant ce réservoir ne peut pas être négatif.`);
           }
           if (item.querySelector(".ut-slowdown-check")?.checked) {
             if (!(parseFloat(item.querySelector(".ut-slow-rate")?.value) > 0) || !(parseFloat(item.querySelector(".ut-slow-dur")?.value) > 0)) {
@@ -35162,7 +35419,6 @@
 
         let html = `<h4 style="margin-bottom:0.75rem; color:var(--accent);">📋 Résumé de la séquence de déchargement</h4>`;
         const items = unloadContainer.querySelectorAll(".unload-tank-item");
-        let totalAssignedVol = 0;
         let totalRemToDischarge = 0;
         let remainingDoneToDistribute = doneVol;
         let completedTanksCount = 0;
@@ -35170,21 +35426,14 @@
         let upcomingTanksCount = 0;
 
         items.forEach((item, idx) => {
-          const name = item.querySelector(".ut-name")?.value || `Réservoir ${idx + 1}`;
+          const name = escapeCalcHtml(item.querySelector(".ut-name")?.value.trim() || `Réservoir ${idx + 1}`);
           const qty = Math.max(0, parseFloat(item.querySelector(".ut-qty")?.value) || 0);
-          const delayBefore =
-            parseFloat(item.querySelector(".ut-delay-before")?.value) || 0;
+          const delayBefore = Math.max(0, parseFloat(item.querySelector(".ut-delay-before")?.value) || 0);
           const bypassEl = item.querySelector(".ut-bypass-slow");
           const bypassSlow = bypassEl ? bypassEl.checked : false;
-          const hasManualSlow = item.querySelector(
-            ".ut-slowdown-check"
-          )?.checked;
-          const manualSlowRate =
-            parseFloat(item.querySelector(".ut-slow-rate")?.value) || 0;
-          const manualSlowDur =
-            parseFloat(item.querySelector(".ut-slow-dur")?.value) || 0;
-
-          totalAssignedVol += qty;
+          const hasManualSlow = item.querySelector(".ut-slowdown-check")?.checked;
+          const manualSlowRate = parseFloat(item.querySelector(".ut-slow-rate")?.value) || 0;
+          const manualSlowDur = parseFloat(item.querySelector(".ut-slow-dur")?.value) || 0;
 
           let tankDone = 0;
           let tankRemaining = qty;
@@ -35198,7 +35447,7 @@
 
             html += `
               <div style="border-bottom: 1px dashed var(--border); padding: 0.6rem 0.5rem; margin-bottom: 0.35rem; border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.08); border-radius: 4px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem; font-weight:700;">
                   <span style="color:#10b981;">✅ ${name} (${qty.toLocaleString("fr-CA")} m³) — DÉJÀ DÉCHARGÉ</span>
                   <span class="mono" style="color:#10b981; font-size:0.85rem; font-weight:800;">✔ 100% fait (${qty.toLocaleString("fr-CA")} m³)</span>
                 </div>
@@ -35222,7 +35471,7 @@
 
             eventsHtml += `<div style="font-size:0.8rem; color:#38bdf8; margin-left:0.5rem; margin-top:0.2rem;">• ⚡ Déchargement déjà amorcé : <strong>${tankDone.toLocaleString("fr-CA")} m³ déjà reçus</strong> (${((tankDone / qty) * 100).toFixed(1)}% du réservoir)</div>`;
 
-            if (hasManualSlow && manualSlowDur > 0 && remTankQty > 0) {
+            if (hasManualSlow && manualSlowDur > 0 && manualSlowRate > 0 && remTankQty > 0) {
               const slowHours = manualSlowDur / 60;
               const volInManualSlow = manualSlowRate * slowHours;
               if (remTankQty <= volInManualSlow) {
@@ -35239,16 +35488,14 @@
               tankDurationHours += remTankQty / baseRate;
             }
 
-            currentTime = new Date(
-              currentTime.getTime() + tankDurationHours * 3600000
-            );
+            currentTime = new Date(currentTime.getTime() + tankDurationHours * 3600000);
             const tankEnd = new Date(currentTime);
 
             html += `
               <div style="border-bottom: 1px dashed var(--border); padding: 0.6rem 0.5rem; margin-bottom: 0.35rem; border-left: 3px solid #38bdf8; background: rgba(56, 189, 248, 0.08); border-radius: 4px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem; font-weight:700;">
                   <span style="color:#38bdf8;">🔄 ${name} (Reste ${tankRemaining.toLocaleString("fr-CA")} m³ sur ${qty.toLocaleString("fr-CA")} m³) — EN COURS</span>
-                  <span class="mono" style="color:var(--accent);">${tankStart.toLocaleTimeString("fr-CA", timeOptions)} ➔ ${tankEnd.toLocaleTimeString("fr-CA", dateOptions)}</span>
+                  <span class="mono" style="color:var(--accent);">${tankStart.toLocaleTimeString("fr-CA", timeOptions)} ➔ ${tankEnd.toLocaleString("fr-CA", dateOptions)}</span>
                 </div>
                 ${eventsHtml}
               </div>
@@ -35263,9 +35510,7 @@
             let eventsHtml = "";
 
             if (delayBefore > 0) {
-              currentTime = new Date(
-                currentTime.getTime() + delayBefore * 60000
-              );
+              currentTime = new Date(currentTime.getTime() + delayBefore * 60000);
               eventsHtml += `<div style="font-size:0.8rem; color:var(--text-light); margin-left:0.5rem;">• ⏳ Délai avant ouverture de ligne : ${delayBefore} min (Début à ${currentTime.toLocaleTimeString("fr-CA", timeOptions)})</div>`;
             }
 
@@ -35286,7 +35531,7 @@
               eventsHtml += `<div style="font-size:0.8rem; color:#f59e0b; margin-left:0.5rem;">• 🐢 Départ lent (30 min @ ${slowStartRate} m³/h)</div>`;
             }
 
-            if (hasManualSlow && manualSlowDur > 0 && remTankQty > 0) {
+            if (hasManualSlow && manualSlowDur > 0 && manualSlowRate > 0 && remTankQty > 0) {
               const slowHours = manualSlowDur / 60;
               const volInManualSlow = manualSlowRate * slowHours;
               if (remTankQty <= volInManualSlow) {
@@ -35303,16 +35548,14 @@
               tankDurationHours += remTankQty / baseRate;
             }
 
-            currentTime = new Date(
-              currentTime.getTime() + tankDurationHours * 3600000
-            );
+            currentTime = new Date(currentTime.getTime() + tankDurationHours * 3600000);
             const tankEnd = new Date(currentTime);
 
             html += `
               <div style="border-bottom: 1px dashed var(--border); padding: 0.6rem 0.5rem; margin-bottom: 0.35rem; border-left: 3px solid var(--border); border-radius: 4px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem; font-weight:700;">
                   <span>⏳ ${name} (${qty.toLocaleString("fr-CA")} m³ @ ${baseRate} m³/h)</span>
-                  <span class="mono" style="color:var(--accent);">${tankStart.toLocaleTimeString("fr-CA", timeOptions)} ➔ ${tankEnd.toLocaleTimeString("fr-CA", dateOptions)}</span>
+                  <span class="mono" style="color:var(--accent);">${tankStart.toLocaleTimeString("fr-CA", timeOptions)} ➔ ${tankEnd.toLocaleString("fr-CA", dateOptions)}</span>
                 </div>
                 ${eventsHtml}
               </div>
@@ -35746,8 +35989,13 @@
         resDiv.textContent = res;
 
         if (formulaLbl) {
-          const sample1 = convertValues(currentConvCat, 1, fromU, toU, sgVal);
-          formulaLbl.textContent = `1 ${fromU} = ${sample1} ${toU}`;
+          if (currentConvCat === "temp") {
+            const uSym = (u) => (u === "c" ? "°C" : u === "f" ? "°F" : "K");
+            formulaLbl.textContent = `${val} ${uSym(fromU)} = ${res} ${uSym(toU)}`;
+          } else {
+            const sample1 = convertValues(currentConvCat, 1, fromU, toU, sgVal);
+            formulaLbl.textContent = `1 ${fromU} = ${sample1} ${toU}`;
+          }
         }
 
         if (contextBox && typeof cat.context === "function") {
@@ -35870,26 +36118,34 @@
           const res = document.getElementById("conv-to-val")?.textContent || "";
           const toSel = document.getElementById("conv-to-unit");
           const unit = toSel?.options[toSel.selectedIndex]?.text || "";
-          navigator.clipboard?.writeText(`${res} ${unit}`);
-          const btn = document.getElementById("conv-btn-copy");
-          if (btn) {
-            btn.textContent = "✅ Copié!";
-            setTimeout(() => (btn.textContent = "📋 Copier Résultat"), 1500);
-          }
+          copyTextSafe(`${res} ${unit}`, document.getElementById("conv-btn-copy"), "📋 Copier Résultat");
         });
 
         document.getElementById("conv-btn-send-calc")?.addEventListener("click", () => {
           const cat = currentConvCat;
           const val = parseFloat(document.getElementById("conv-from-val")?.value);
           const fromU = document.getElementById("conv-from-unit")?.value;
+          const sgVal = parseFloat(document.getElementById("conv-density-val")?.value) || 0.850;
 
           if (cat === "volume") {
             const totalIn = document.getElementById("calc-total");
             const totalUnitSelect = document.getElementById("calc-total-unit");
-            if (totalIn && !isNaN(val)) totalIn.value = val;
-            let targetUnit = fromU;
-            if (fromU === "l") targetUnit = "litres";
-            if (totalUnitSelect && ["m3", "bbl", "mt", "usgal", "litres"].includes(targetUnit)) {
+            let sendVal = val;
+            let targetUnit = fromU === "l" ? "litres" : fromU;
+            const supportedVol = ["m3", "bbl", "mt", "usgal", "litres"];
+            const needM3Convert =
+              !isNaN(val) &&
+              (!supportedVol.includes(targetUnit) || (targetUnit === "mt" && Math.abs(sgVal - 0.850) > 0.0005));
+            if (needM3Convert) {
+              const rawM3 = convertValues("volume", val, fromU, "m3", sgVal);
+              const parsedM3 = parseFloat(String(rawM3).replace(/[\s\u00A0\u202F]/g, "").replace(",", "."));
+              if (!isNaN(parsedM3)) {
+                sendVal = Math.round(parsedM3 * 100) / 100;
+                targetUnit = "m3";
+              }
+            }
+            if (totalIn && !isNaN(sendVal)) totalIn.value = sendVal;
+            if (totalUnitSelect && supportedVol.includes(targetUnit)) {
               totalUnitSelect.value = targetUnit;
             }
             lModal.classList.remove("active");
@@ -35898,9 +36154,22 @@
           } else if (cat === "flow") {
             const rateIn = document.getElementById("calc-rate");
             const rateUnitSelect = document.getElementById("calc-rate-unit");
-            if (rateIn && !isNaN(val)) rateIn.value = val;
+            let sendVal = val;
             let targetUnit = fromU;
-            if (rateUnitSelect && ["m3h", "bblh", "bpd", "lmin", "gpm", "th"].includes(targetUnit)) {
+            const supportedFlow = ["m3h", "bblh", "bpd", "lmin", "gpm", "th"];
+            const needM3hConvert =
+              !isNaN(val) &&
+              (!supportedFlow.includes(targetUnit) || (targetUnit === "th" && Math.abs(sgVal - 0.850) > 0.0005));
+            if (needM3hConvert) {
+              const rawM3h = convertValues("flow", val, fromU, "m3h", sgVal);
+              const parsedM3h = parseFloat(String(rawM3h).replace(/[\s\u00A0\u202F]/g, "").replace(",", "."));
+              if (!isNaN(parsedM3h)) {
+                sendVal = Math.round(parsedM3h * 100) / 100;
+                targetUnit = "m3h";
+              }
+            }
+            if (rateIn && !isNaN(sendVal)) rateIn.value = sendVal;
+            if (rateUnitSelect && supportedFlow.includes(targetUnit)) {
               rateUnitSelect.value = targetUnit;
             }
             lModal.classList.remove("active");
@@ -35909,6 +36178,7 @@
           } else {
             lModal.classList.remove("active");
             document.getElementById("calc-modal")?.classList.add("active");
+            runQuickEtaCalc();
           }
         });
 
@@ -37299,7 +37569,7 @@
         const pumpInput = document.getElementById("arms-pumping-rate");
         const pumpUnit = document.getElementById("arms-pumping-unit");
         pumpInput?.addEventListener("input", (e) => {
-          loadingArmsState.pumpingRate = parseFloat(e.target.value) || 0;
+          loadingArmsState.pumpingRate = Math.max(0, parseFloat(e.target.value) || 0);
           saveLoadingArmsState();
           updateLoadingArmsUI();
           updateUniversalTimerUI();
@@ -37353,7 +37623,12 @@
           `;
           surface.innerHTML = blockHtml + surface.innerHTML;
           if (typeof saveCurrentShiftTemplate === "function") saveCurrentShiftTemplate();
-          alert("Relevé des bras inséré avec succès dans le Template de Quart !");
+          const insBtn = document.getElementById("arms-insert-template-btn");
+          if (insBtn) {
+            const origLbl = insBtn.textContent;
+            insBtn.textContent = "✅ Inséré !";
+            setTimeout(() => { insBtn.textContent = origLbl; }, 1800);
+          }
         });
 
         // Synchroniser les valeurs initiales dans le DOM
